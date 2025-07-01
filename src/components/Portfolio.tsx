@@ -15,6 +15,16 @@ const Portfolio = () => {
       status: 'In Progress'
     },
     {
+      title: 'Sign Language MNIST Classifier',
+      period: '2024',
+      description: 'CNN-based model for recognizing American Sign Language letters using the Sign Language MNIST dataset. Trained to classify 28x28 grayscale images of hand signs representing letters A–Y into 24 categories.',
+      techStack: ['TensorFlow', 'CNN', 'Python', 'Image Classification', 'ASL'],
+      image: 'https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=600&h=400&fit=crop',
+      githubUrl: 'https://github.com/Sane219',
+      liveUrl: '#',
+      status: 'Completed'
+    },
+    {
       title: 'Flower Detection Using Deep Learning',
       period: 'Feb 2025 – May 2025',
       description: 'CNN-based model for classifying flower images with image augmentation and comprehensive evaluation metrics. Achieved high accuracy through transfer learning.',
@@ -147,6 +157,32 @@ const Portfolio = () => {
               </div>
             </div>
           ))}
+        </div>
+
+        {/* More Projects CTA */}
+        <div className="text-center mt-16">
+          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl p-8 border border-blue-100">
+            <h3 className="text-xl font-semibold text-gray-900 mb-4">
+              Explore More Projects
+            </h3>
+            <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
+              Discover additional projects, experiments, and open-source contributions on my GitHub profile
+            </p>
+            <Button 
+              asChild
+              className="bg-blue-600 hover:bg-blue-700 text-white"
+            >
+              <a 
+                href="https://github.com/Sane219" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 mx-auto w-fit"
+              >
+                <Github size={20} />
+                View All Projects on GitHub
+              </a>
+            </Button>
+          </div>
         </div>
       </div>
     </section>
