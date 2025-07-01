@@ -80,24 +80,24 @@ const Hero = () => {
 
           {/* Profile Image */}
           <div className="flex justify-center lg:justify-end">
-            <div className="relative">
-              <div className="w-80 h-80 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center shadow-2xl">
-                <div className="w-72 h-72 bg-white rounded-full flex items-center justify-center">
+            <div className="relative -mt-8">
+              <div className="w-64 h-64 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center shadow-2xl">
+                <div className="w-56 h-56 bg-white rounded-full flex items-center justify-center">
                   <img 
                     src="https://i.postimg.cc/fyN35vTK/2025-05-16-14-05-31-5499.png"
                     alt="Sanket Chauhan"
-                    className="w-64 h-64 rounded-full object-cover"
+                    className="w-48 h-48 rounded-full object-cover"
                   />
                 </div>
               </div>
               
               {/* Floating elements */}
-              <div className="absolute -top-4 -right-4 w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center animate-bounce">
-                <span className="text-2xl">🤖</span>
+              <div className="absolute -top-4 -right-4 w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center animate-bounce">
+                <span className="text-xl">🤖</span>
               </div>
               
-              <div className="absolute -bottom-4 -left-4 w-16 h-16 bg-green-100 rounded-full flex items-center justify-center animate-pulse">
-                <span className="text-xl">📊</span>
+              <div className="absolute -bottom-4 -left-4 w-14 h-14 bg-green-100 rounded-full flex items-center justify-center animate-pulse">
+                <span className="text-lg">📊</span>
               </div>
             </div>
           </div>
