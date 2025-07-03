@@ -1,5 +1,5 @@
 
-import { Github, Linkedin, Mail, ArrowRight } from 'lucide-react';
+import { Github, Mail, ArrowRight, Code } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const Hero = () => {
@@ -11,98 +11,134 @@ const Hero = () => {
   };
 
   return (
-    <section id="home" className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-white pt-16">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="home" className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 pt-16 relative overflow-hidden">
+      {/* Animated Background Elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+        <div className="absolute top-1/2 left-1/2 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
+      </div>
+
+      {/* Floating Particles */}
+      <div className="absolute inset-0 pointer-events-none">
+        {[...Array(20)].map((_, i) => (
+          <div
+            key={i}
+            className="absolute w-1 h-1 bg-blue-400 rounded-full opacity-60 animate-bounce"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              animationDelay: `${Math.random() * 3}s`,
+              animationDuration: `${2 + Math.random() * 2}s`
+            }}
+          ></div>
+        ))}
+      </div>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           {/* Text Content */}
-          <div className="text-center lg:text-left">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
+          <div className="text-center lg:text-left animate-fade-in">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6 animate-slide-in-right">
               Hi, I'm{' '}
-              <span className="text-blue-600">Sanket Chauhan</span>
+              <span className="text-transparent bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text animate-pulse">
+                Sanket Chauhan
+              </span>
             </h1>
             
-            <h2 className="text-xl sm:text-2xl text-gray-600 mb-6">
+            <h2 className="text-xl sm:text-2xl text-blue-200 mb-6 animate-slide-in-right" style={{ animationDelay: '0.2s' }}>
               AI & Data Science Specialist | BTech Student
             </h2>
             
-            <p className="text-lg text-gray-700 mb-8 max-w-2xl">
+            <p className="text-lg text-gray-300 mb-8 max-w-2xl animate-slide-in-right" style={{ animationDelay: '0.4s' }}>
               Passionate about building intelligent solutions through AI, ML, and data-driven insights. 
               Currently pursuing BTech in Artificial Intelligence & Data Science.
             </p>
 
             {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-8">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-8 animate-slide-in-right" style={{ animationDelay: '0.6s' }}>
               <Button 
                 onClick={() => scrollToSection('portfolio')}
-                className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-medium transition-all duration-200 flex items-center gap-2"
+                className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white px-8 py-3 rounded-lg font-medium transition-all duration-300 flex items-center gap-2 shadow-lg hover:shadow-cyan-500/25 hover:scale-105 transform"
               >
                 View Portfolio
-                <ArrowRight size={20} />
+                <ArrowRight size={20} className="animate-bounce" />
               </Button>
               
               <Button 
                 variant="outline"
                 onClick={() => scrollToSection('contact')}
-                className="border-blue-600 text-blue-600 hover:bg-blue-50 px-8 py-3 rounded-lg font-medium transition-all duration-200"
+                className="border-2 border-cyan-400 text-cyan-400 hover:bg-cyan-400 hover:text-slate-900 px-8 py-3 rounded-lg font-medium transition-all duration-300 shadow-lg hover:shadow-cyan-400/25 hover:scale-105 transform"
               >
                 Contact Me
               </Button>
             </div>
 
             {/* Social Links */}
-            <div className="flex gap-6 justify-center lg:justify-start">
+            <div className="flex gap-6 justify-center lg:justify-start animate-slide-in-right" style={{ animationDelay: '0.8s' }}>
               <a 
                 href="https://github.com/Sane219" 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="p-3 bg-gray-100 rounded-full hover:bg-gray-200 transition-colors duration-200"
+                className="p-3 bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-full hover:bg-slate-700 hover:border-cyan-400 transition-all duration-300 hover:scale-110 transform hover:shadow-lg hover:shadow-cyan-400/25"
               >
-                <Github size={24} className="text-gray-700" />
+                <Github size={24} className="text-cyan-400" />
               </a>
               
               <a 
-                href="https://linkedin.com/in/sanket-chauhan-2b8511285" 
+                href="https://leetcode.com/u/Sanket6766/" 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="p-3 bg-gray-100 rounded-full hover:bg-gray-200 transition-colors duration-200"
+                className="p-3 bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-full hover:bg-slate-700 hover:border-purple-400 transition-all duration-300 hover:scale-110 transform hover:shadow-lg hover:shadow-purple-400/25"
               >
-                <Linkedin size={24} className="text-gray-700" />
+                <Code size={24} className="text-purple-400" />
               </a>
               
               <a 
                 href="mailto:sanketchauhan0987@gmail.com"
-                className="p-3 bg-gray-100 rounded-full hover:bg-gray-200 transition-colors duration-200"
+                className="p-3 bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-full hover:bg-slate-700 hover:border-blue-400 transition-all duration-300 hover:scale-110 transform hover:shadow-lg hover:shadow-blue-400/25"
               >
-                <Mail size={24} className="text-gray-700" />
+                <Mail size={24} className="text-blue-400" />
               </a>
             </div>
           </div>
 
           {/* Profile Image */}
-          <div className="flex justify-center lg:justify-end">
+          <div className="flex justify-center lg:justify-end animate-scale-in" style={{ animationDelay: '1s' }}>
             <div className="relative">
-              <div className="w-80 h-80 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center shadow-2xl">
-                <div className="w-72 h-72 bg-white rounded-full flex items-center justify-center">
+              <div className="w-80 h-80 bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-2xl hover:shadow-cyan-500/50 transition-all duration-500 animate-pulse">
+                <div className="w-72 h-72 bg-slate-900 rounded-full flex items-center justify-center border-2 border-cyan-400/30">
                   <img 
                     src="https://i.postimg.cc/fyN35vTK/2025-05-16-14-05-31-5499.png"
                     alt="Sanket Chauhan"
-                    className="w-64 h-64 rounded-full object-cover"
+                    className="w-64 h-64 rounded-full object-cover hover:scale-105 transition-transform duration-500"
                   />
                 </div>
               </div>
               
-              {/* Floating elements */}
-              <div className="absolute -top-4 -right-4 w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center animate-bounce">
-                <span className="text-2xl">🤖</span>
+              {/* Enhanced Floating elements */}
+              <div className="absolute -top-4 -right-4 w-20 h-20 bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full flex items-center justify-center animate-bounce shadow-lg shadow-cyan-400/50">
+                <span className="text-2xl animate-pulse">🤖</span>
               </div>
               
-              <div className="absolute -bottom-4 -left-4 w-16 h-16 bg-green-100 rounded-full flex items-center justify-center animate-pulse">
-                <span className="text-xl">📊</span>
+              <div className="absolute -bottom-4 -left-4 w-16 h-16 bg-gradient-to-r from-purple-400 to-pink-500 rounded-full flex items-center justify-center animate-pulse shadow-lg shadow-purple-400/50">
+                <span className="text-xl animate-bounce">📊</span>
+              </div>
+
+              <div className="absolute top-1/2 -left-8 w-12 h-12 bg-gradient-to-r from-green-400 to-teal-500 rounded-full flex items-center justify-center animate-spin" style={{ animationDuration: '8s' }}>
+                <span className="text-sm">⚡</span>
+              </div>
+
+              <div className="absolute top-1/4 -right-8 w-14 h-14 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full flex items-center justify-center animate-bounce" style={{ animationDelay: '1.5s' }}>
+                <span className="text-lg">💡</span>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Bottom Glow Effect */}
+      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-cyan-500/20 to-transparent"></div>
     </section>
   );
 };
