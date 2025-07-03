@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { Phone, Mail, Linkedin, Github, MapPin, Send } from 'lucide-react';
+import { Phone, Mail, Linkedin, Github, MapPin, Send, Code } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -68,6 +68,12 @@ const Contact = () => {
       label: 'GitHub',
       value: 'Sane219',
       href: 'https://github.com/Sane219'
+    },
+    {
+      icon: <Code size={24} />,
+      label: 'LeetCode',
+      value: 'Sanket6766',
+      href: 'https://leetcode.com/u/Sanket6766/'
     },
     {
       icon: <MapPin size={24} />,

@@ -1,8 +1,26 @@
 
 import { Github, Mail, ArrowRight, Code } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useState, useEffect } from 'react';
 
 const Hero = () => {
+  const [typewriterText, setTypewriterText] = useState('');
+  const fullText = 'AI & Data Science Specialist | BTech Student';
+
+  useEffect(() => {
+    let index = 0;
+    const timer = setInterval(() => {
+      if (index <= fullText.length) {
+        setTypewriterText(fullText.slice(0, index));
+        index++;
+      } else {
+        clearInterval(timer);
+      }
+    }, 100);
+
+    return () => clearInterval(timer);
+  }, []);
+
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
     if (element) {
@@ -41,13 +59,14 @@ const Hero = () => {
           <div className="text-center lg:text-left animate-fade-in">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6 animate-slide-in-right">
               Hi, I'm{' '}
-              <span className="text-transparent bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text animate-pulse">
+              <span className="text-transparent bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text">
                 Sanket Chauhan
               </span>
             </h1>
             
-            <h2 className="text-xl sm:text-2xl text-blue-200 mb-6 animate-slide-in-right" style={{ animationDelay: '0.2s' }}>
-              AI & Data Science Specialist | BTech Student
+            <h2 className="text-xl sm:text-2xl text-blue-200 mb-6 animate-slide-in-right min-h-[2rem]" style={{ animationDelay: '0.2s' }}>
+              {typewriterText}
+              <span className="animate-pulse">|</span>
             </h2>
             
             <p className="text-lg text-gray-300 mb-8 max-w-2xl animate-slide-in-right" style={{ animationDelay: '0.4s' }}>
@@ -106,7 +125,7 @@ const Hero = () => {
           {/* Profile Image */}
           <div className="flex justify-center lg:justify-end animate-scale-in" style={{ animationDelay: '1s' }}>
             <div className="relative">
-              <div className="w-80 h-80 bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-2xl hover:shadow-cyan-500/50 transition-all duration-500 animate-pulse">
+              <div className="w-80 h-80 bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-2xl hover:shadow-cyan-500/50 transition-all duration-500">
                 <div className="w-72 h-72 bg-slate-900 rounded-full flex items-center justify-center border-2 border-cyan-400/30">
                   <img 
                     src="https://i.postimg.cc/fyN35vTK/2025-05-16-14-05-31-5499.png"
@@ -118,10 +137,10 @@ const Hero = () => {
               
               {/* Enhanced Floating elements */}
               <div className="absolute -top-4 -right-4 w-20 h-20 bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full flex items-center justify-center animate-bounce shadow-lg shadow-cyan-400/50">
-                <span className="text-2xl animate-pulse">🤖</span>
+                <span className="text-2xl">🤖</span>
               </div>
               
-              <div className="absolute -bottom-4 -left-4 w-16 h-16 bg-gradient-to-r from-purple-400 to-pink-500 rounded-full flex items-center justify-center animate-pulse shadow-lg shadow-purple-400/50">
+              <div className="absolute -bottom-4 -left-4 w-16 h-16 bg-gradient-to-r from-purple-400 to-pink-500 rounded-full flex items-center justify-center shadow-lg shadow-purple-400/50">
                 <span className="text-xl animate-bounce">📊</span>
               </div>
 
