@@ -50,10 +50,12 @@ const Hero = () => {
               AI & Data Science Specialist | BTech Student
             </h2>
             
-            <p className="text-lg text-gray-300 mb-8 max-w-2xl animate-slide-in-right" style={{ animationDelay: '0.4s' }}>
-              Passionate about building intelligent solutions through AI, ML, and data-driven insights. 
-              Currently pursuing BTech in Artificial Intelligence & Data Science.
-            </p>
+            <div className="text-lg text-gray-300 mb-8 max-w-2xl animate-slide-in-right" style={{ animationDelay: '0.4s' }}>
+              <span className="typewriter">
+                Passionate about building intelligent solutions through AI, ML, and data-driven insights. 
+                Currently pursuing BTech in Artificial Intelligence & Data Science.
+              </span>
+            </div>
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-8 animate-slide-in-right" style={{ animationDelay: '0.6s' }}>
@@ -106,7 +108,7 @@ const Hero = () => {
           {/* Profile Image */}
           <div className="flex justify-center lg:justify-end animate-scale-in" style={{ animationDelay: '1s' }}>
             <div className="relative">
-              <div className="w-80 h-80 bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-2xl hover:shadow-cyan-500/50 transition-all duration-500 animate-pulse">
+              <div className="w-80 h-80 bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-2xl hover:shadow-cyan-500/50 transition-all duration-500">
                 <div className="w-72 h-72 bg-slate-900 rounded-full flex items-center justify-center border-2 border-cyan-400/30">
                   <img 
                     src="https://i.postimg.cc/fyN35vTK/2025-05-16-14-05-31-5499.png"
@@ -139,6 +141,29 @@ const Hero = () => {
 
       {/* Bottom Glow Effect */}
       <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-cyan-500/20 to-transparent"></div>
+
+      <style jsx>{`
+        .typewriter {
+          overflow: hidden;
+          border-right: .15em solid #06b6d4;
+          white-space: nowrap;
+          margin: 0 auto;
+          letter-spacing: .1em;
+          animation: 
+            typing 3.5s steps(40, end),
+            blink-caret .75s step-end infinite;
+        }
+
+        @keyframes typing {
+          from { max-width: 0 }
+          to { max-width: 100% }
+        }
+
+        @keyframes blink-caret {
+          from, to { border-color: transparent }
+          50% { border-color: #06b6d4; }
+        }
+      `}</style>
     </section>
   );
 };
