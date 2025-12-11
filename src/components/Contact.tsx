@@ -78,7 +78,7 @@ const Contact = () => {
     {
       icon: <MapPin size={24} />,
       label: 'Location',
-      value: 'Delhi, India',
+      value: 'Ghaziabad, UP, India',
       href: '#'
     }
   ];

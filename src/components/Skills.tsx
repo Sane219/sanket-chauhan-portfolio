@@ -12,19 +12,19 @@ const Skills = () => {
     {
       title: 'AI/ML',
       icon: <Brain size={32} />,
-      skills: ['TensorFlow', 'Keras', 'CNN', 'FLAN-T5'],
+      skills: ['TensorFlow', 'Keras', 'CNN', 'NLP'],
       color: 'purple'
     },
     {
       title: 'Data Science',
       icon: <BarChart3 size={32} />,
-      skills: ['Data Analytics', 'Machine Learning', 'Computer Vision', 'Power BI'],
+      skills: ['Machine Learning', 'Computer Vision', 'LSTM', 'Scikit-learn'],
       color: 'green'
     },
     {
       title: 'Tools & Platforms',
       icon: <Settings size={32} />,
-      skills: ['Tesseract OCR', 'Google Colab', 'Webflow', 'GitHub'],
+      skills: ['IBM Watson', 'Streamlit', 'REST APIs', 'GitHub'],
       color: 'orange'
     }
   ];
@@ -91,22 +91,22 @@ const Skills = () => {
             {[
               {
                 title: 'AI/ML Model Development',
-                description: 'Custom models using TensorFlow, Keras, etc.',
+                description: 'LSTM, CNN models with TensorFlow & Keras',
                 icon: '🤖'
               },
               {
-                title: 'Data Analysis & Visualization',
-                description: 'Power BI dashboards, insights, and analytics',
-                icon: '📊'
+                title: 'NLP & Text Processing',
+                description: 'Resume parsing, semantic matching, BERT/GPT',
+                icon: '📝'
               },
               {
-                title: 'Web Prototyping',
-                description: 'Webflow-based UI mockups and page designs',
-                icon: '🌐'
+                title: 'Computer Vision',
+                description: 'Real-time detection with MediaPipe & OpenCV',
+                icon: '👁️'
               },
               {
-                title: 'Custom Chatbots',
-                description: 'Intelligent Q&A bots using OCR and NLP models',
+                title: 'AI Chatbots',
+                description: 'IBM Watson bots with intent recognition',
                 icon: '💬'
               }
             ].map((service, index) => (

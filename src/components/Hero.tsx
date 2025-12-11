@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 
 const Hero = () => {
   const [typewriterText, setTypewriterText] = useState('');
-  const fullText = 'AI & Data Science Specialist | BTech Student';
+  const fullText = 'AI & Data Science Student | Software Engineer';
 
   useEffect(() => {
     let index = 0;
@@ -70,8 +70,8 @@ const Hero = () => {
             </h2>
             
             <p className="text-lg text-gray-300 mb-8 max-w-2xl animate-slide-in-right" style={{ animationDelay: '0.4s' }}>
-              Passionate about building intelligent solutions through AI, ML, and data-driven insights. 
-              Currently pursuing BTech in Artificial Intelligence & Data Science.
+              AI & Data Science student with hands-on experience in machine learning, deep learning, and full-stack development. 
+              Skilled in Python, TensorFlow, and computer vision with proven ability to build production-ready solutions.
             </p>
 
             {/* CTA Buttons */}
