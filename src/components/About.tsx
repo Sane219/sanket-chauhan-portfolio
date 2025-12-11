@@ -10,10 +10,8 @@ const About = () => {
   ];
 
   const achievements = [
-    'LeetCode 50 Days Badge 2025',
-    'Big Shot Mock Stock Competition',
-    '229 LinkedIn Followers',
-    'Multiple Open Source Projects'
+    'LeetCode 100 Days Badge 2025',
+    'Big Shot Mock Stock Competition'
   ];
 
   return (
@@ -59,7 +57,7 @@ const About = () => {
                     </p>
                     <div className="flex items-center gap-2 text-gray-600 mb-3">
                       <Calendar size={16} />
-                      <span>Jul 2025 – Present</span>
+                      <span>Jul 2025 – Aug 2025</span>
                     </div>
                     <ul className="text-gray-600 text-sm space-y-1">
                       <li>• Engineered AI chatbots using IBM Watson and Python</li>
@@ -85,7 +83,7 @@ const About = () => {
                     </p>
                     <div className="flex items-center gap-2 text-gray-600 mb-3">
                       <Calendar size={16} />
-                      <span>Jul 2025 – Present</span>
+                      <span>Jul 2025 – Dec 2025</span>
                     </div>
                     <ul className="text-gray-600 text-sm space-y-1">
                       <li>• Developed NLP pipelines for resume parsing</li>

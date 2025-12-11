@@ -1,5 +1,4 @@
-
-import { Github, Mail, ArrowRight, Code } from 'lucide-react';
+import { Github, Mail, ArrowRight, Code, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 
@@ -90,6 +89,16 @@ const Hero = () => {
                 className="border-2 border-cyan-400 text-cyan-400 hover:bg-cyan-400 hover:text-slate-900 px-8 py-3 rounded-lg font-medium transition-all duration-300 shadow-lg hover:shadow-cyan-400/25 hover:scale-105 transform"
               >
                 Contact Me
+              </Button>
+
+              <Button 
+                asChild
+                className="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white px-8 py-3 rounded-lg font-medium transition-all duration-300 flex items-center gap-2 shadow-lg hover:shadow-purple-500/25 hover:scale-105 transform"
+              >
+                <a href="/Sanket_Chauhan_Resume.pdf" download>
+                  <Download size={20} />
+                  Download Resume
+                </a>
               </Button>
             </div>
 
