@@ -5,48 +5,37 @@ import { Button } from '@/components/ui/button';
 const Portfolio = () => {
   const projects = [
     {
-      title: 'AI Question Paper Chatbot',
-      period: 'Feb 2025 – Present',
-      description: 'Extracts and answers scanned questions using OCR and FLAN-T5. Built with advanced natural language processing to understand and respond to educational queries.',
-      techStack: ['Python', 'Hugging Face', 'Google Colab', 'OCR', 'FLAN-T5'],
-      image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=600&h=400&fit=crop',
-      githubUrl: 'https://github.com/Sane219/QuestionPaperSolver',
+      title: 'Deep Learning Stock Predictor',
+      period: 'Jun 2025',
+      description: 'Built LSTM-based forecasting model for top 10 profitable stocks with 50-day horizon. Engineered 20+ technical indicators (MACD, RSI, Bollinger Bands) using 5 years of data. Achieved RMSE of 0.0321 on validation set.',
+      techStack: ['Python', 'TensorFlow', 'LSTM', 'yfinance', 'Scikit-learn', 'Technical Analysis'],
+      image: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=600&h=400&fit=crop',
+      githubUrl: 'https://github.com/Sane219',
       liveUrl: '#',
-      status: 'In Progress',
+      status: 'Completed',
       gradient: 'from-cyan-500 to-blue-600'
     },
     {
-      title: 'Sign Language MNIST Classifier',
-      period: '2024',
-      description: 'CNN-based model for recognizing American Sign Language letters using the Sign Language MNIST dataset. Trained to classify 28x28 grayscale images of hand signs representing letters A–Y into 24 categories.',
-      techStack: ['TensorFlow', 'CNN', 'Python', 'Image Classification', 'ASL'],
+      title: 'Real-Time Sign Language Interpreter',
+      period: 'May 2025',
+      description: 'Developed ASL interpreter using MediaPipe for hand tracking and CNN for gesture classification. Trained on 29 classes (A-Z, space, delete, nothing) with real-time recognition and custom preprocessing pipeline.',
+      techStack: ['Python', 'OpenCV', 'MediaPipe', 'TensorFlow', 'CNN', 'Computer Vision'],
       image: 'https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=600&h=400&fit=crop',
-      githubUrl: 'https://github.com/Sane219/SignLanguage',
+      githubUrl: 'https://github.com/Sane219',
       liveUrl: '#',
       status: 'Completed',
       gradient: 'from-purple-500 to-pink-600'
     },
     {
-      title: 'Flower Detection Using Deep Learning',
-      period: 'Feb 2025 – May 2025',
-      description: 'CNN-based model for classifying flower images with image augmentation and comprehensive evaluation metrics. Achieved high accuracy through transfer learning.',
-      techStack: ['TensorFlow', 'Keras', 'Python', 'CNN', 'Image Processing'],
-      image: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=600&h=400&fit=crop',
-      githubUrl: 'https://github.com/Sane219/Flower-Detection',
+      title: 'TaxBot 2025 – Indian Income Tax Assistant',
+      period: 'Jul 2025',
+      description: 'Created interactive web app for Indian tax calculations under New Tax Regime (FY 2024-26). Implemented dynamic tax engine with salary, business, rental, and capital gains support with PDF reports.',
+      techStack: ['Python', 'Streamlit', 'Pandas', 'Plotly', 'NumPy', 'PDF Generation'],
+      image: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=600&h=400&fit=crop',
+      githubUrl: 'https://github.com/Sane219',
       liveUrl: '#',
       status: 'Completed',
       gradient: 'from-green-500 to-teal-600'
-    },
-    {
-      title: 'Email Spam Detection System',
-      period: '2024',
-      description: 'Binary classifier using KNN/SVM with strong preprocessing using TF-IDF vectorization. Implemented comprehensive feature engineering for optimal performance.',
-      techStack: ['Scikit-learn', 'NLP', 'Python', 'TF-IDF', 'SVM', 'KNN'],
-      image: 'https://images.unsplash.com/photo-1596526131083-e8c633c948d2?w=600&h=400&fit=crop',
-      githubUrl: 'https://github.com/Sane219/EmailClassifier',
-      liveUrl: '#',
-      status: 'Completed',
-      gradient: 'from-orange-500 to-red-600'
     }
   ];
 
