@@ -1,10 +1,11 @@
-
 import { useState } from 'react';
+import { motion } from 'motion/react';
 import { Phone, Mail, Linkedin, Github, MapPin, Send, Code } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import { ScrollReveal, StaggerContainer, StaggerItem } from './Animations';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -12,12 +13,12 @@ const Contact = () => {
     email: '',
     message: ''
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Basic validation
+
     if (!formData.name || !formData.email || !formData.message) {
       toast({
         title: "Error",
@@ -27,14 +28,18 @@ const Contact = () => {
       return;
     }
 
+    setIsSubmitting(true);
+
     // Simulate form submission
+    await new Promise(resolve => setTimeout(resolve, 1500));
+
     toast({
       title: "Message Sent!",
       description: "Thank you for reaching out. I'll get back to you soon.",
     });
 
-    // Reset form
     setFormData({ name: '', email: '', message: '' });
+    setIsSubmitting(false);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -46,37 +51,37 @@ const Contact = () => {
 
   const contactInfo = [
     {
-      icon: <Phone size={24} />,
+      icon: Phone,
       label: 'Phone',
       value: '+91 8700592725',
       href: 'tel:+918700592725'
     },
     {
-      icon: <Mail size={24} />,
+      icon: Mail,
       label: 'Email',
       value: 'sanketchauhan0987@gmail.com',
       href: 'mailto:sanketchauhan0987@gmail.com'
     },
     {
-      icon: <Linkedin size={24} />,
+      icon: Linkedin,
       label: 'LinkedIn',
       value: 'sanket-chauhan-2b8511285',
       href: 'https://linkedin.com/in/sanket-chauhan-2b8511285'
     },
     {
-      icon: <Github size={24} />,
+      icon: Github,
       label: 'GitHub',
       value: 'Sane219',
       href: 'https://github.com/Sane219'
     },
     {
-      icon: <Code size={24} />,
+      icon: Code,
       label: 'LeetCode',
       value: 'Sanket6766',
       href: 'https://leetcode.com/u/Sanket6766/'
     },
     {
-      icon: <MapPin size={24} />,
+      icon: MapPin,
       label: 'Location',
       value: 'Ghaziabad, UP, India',
       href: '#'
@@ -84,121 +89,197 @@ const Contact = () => {
   ];
 
   return (
-    <section id="contact" className="py-20 bg-gray-50">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
-            Get In Touch
-          </h2>
-          <div className="w-20 h-1 bg-blue-600 mx-auto rounded-full"></div>
-          <p className="text-lg text-gray-600 mt-6 max-w-2xl mx-auto">
-            I'm always open to discussing new opportunities, collaborations, or just having a chat about AI and technology
-          </p>
-        </div>
+    <section id="contact" className="py-20 bg-background relative overflow-hidden">
+      <div className="absolute inset-0 bg-grid opacity-20 dark:opacity-10"></div>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <ScrollReveal direction="up" distance={40}>
+          <div className="text-center mb-16">
+            <motion.h2
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-3xl sm:text-4xl font-bold mb-4"
+            >
+              Get In <span className="gradient-text">Touch</span>
+            </motion.h2>
+            <motion.div
+              initial={{ scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true }}
+              className="w-20 h-1 bg-gradient-to-r from-cyan-500 to-purple-600 mx-auto rounded-full"
+            />
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+              className="text-lg text-muted-foreground mt-6 max-w-2xl mx-auto"
+            >
+              I'm always open to discussing new opportunities, collaborations, or just having a chat about AI and technology
+            </motion.p>
+          </div>
+        </ScrollReveal>
 
         <div className="grid lg:grid-cols-2 gap-12">
           {/* Contact Information */}
-          <div>
-            <h3 className="text-2xl font-semibold text-gray-900 mb-8">
-              Let's Connect
-            </h3>
-            
-            <div className="space-y-6">
-              {contactInfo.map((item, index) => (
-                <div key={index} className="flex items-center gap-4 group">
-                  <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors duration-200">
-                    {item.icon}
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-500 font-medium">{item.label}</p>
-                    {item.href !== '#' ? (
-                      <a 
-                        href={item.href}
-                        target={item.href.startsWith('http') ? '_blank' : undefined}
-                        rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                        className="text-gray-900 hover:text-blue-600 transition-colors duration-200"
-                      >
-                        {item.value}
-                      </a>
-                    ) : (
-                      <span className="text-gray-900">{item.value}</span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
+          <ScrollReveal direction="left" distance={40}>
+            <div>
+              <h3 className="text-2xl font-semibold mb-8">Let's <span className="gradient-text">Connect</span></h3>
 
-            {/* Additional Info */}
-            <div className="mt-12 p-6 bg-blue-50 rounded-lg border-l-4 border-blue-600">
-              <h4 className="font-semibold text-gray-900 mb-2">Open to Opportunities</h4>
-              <p className="text-gray-700">
-                I'm actively seeking Software Engineer roles and exciting projects in AI/ML, 
-                data science, and innovative technology solutions.
-              </p>
+              <StaggerContainer staggerDelay={0.1} className="space-y-4 mb-10">
+                {contactInfo.map((item) => (
+                  <StaggerItem key={item.label} direction="left" distance={20}>
+                    <motion.div
+                      whileHover={{ x: 8 }}
+                      className="flex items-center gap-4 group"
+                    >
+                      <motion.div
+                        whileHover={{ scale: 1.1, rotate: 10 }}
+                        className="w-12 h-12 bg-gradient-to-br from-cyan-500/10 to-blue-500/10 rounded-xl flex items-center justify-center text-cyan-400 group-hover:from-cyan-500 group-hover:to-blue-600 group-hover:text-white transition-all duration-300 border border-border/50"
+                      >
+                        <item.icon size={20} />
+                      </motion.div>
+                      <div>
+                        <p className="text-sm text-muted-foreground font-medium">{item.label}</p>
+                        {item.href !== '#' ? (
+                          <a
+                            href={item.href}
+                            target={item.href.startsWith('http') ? '_blank' : undefined}
+                            rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                            className="font-medium hover:text-cyan-400 transition-colors duration-200"
+                            aria-label={`Contact via ${item.label}`}
+                          >
+                            {item.value}
+                          </a>
+                        ) : (
+                          <span className="font-medium">{item.value}</span>
+                        )}
+                      </div>
+                    </motion.div>
+                  </StaggerItem>
+                ))}
+              </StaggerContainer>
+
+              {/* Additional Info */}
+              <motion.div
+                whileHover={{ y: -5 }}
+                className="p-6 bg-gradient-to-br from-cyan-500/10 to-blue-500/10 rounded-xl border border-cyan-500/20"
+              >
+                <h4 className="font-semibold mb-2 flex items-center gap-2">
+                  <span className="text-cyan-400">✦</span>
+                  Open to Opportunities
+                </h4>
+                <p className="text-muted-foreground text-sm">
+                  I'm actively seeking Software Engineer roles and exciting projects in AI/ML,
+                  data science, and innovative technology solutions.
+                </p>
+              </motion.div>
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Contact Form */}
-          <div>
-            <h3 className="text-2xl font-semibold text-gray-900 mb-8">
-              Send a Message
-            </h3>
-            
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div>
-                <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-                  Your Name
-                </label>
-                <Input
-                  type="text"
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="Enter your full name"
-                  className="w-full"
-                />
-              </div>
+          <ScrollReveal direction="right" distance={40}>
+            <div>
+              <h3 className="text-2xl font-semibold mb-8">Send a <span className="gradient-text">Message</span></h3>
 
-              <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                  Email Address
-                </label>
-                <Input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="Enter your email"
-                  className="w-full"
-                />
-              </div>
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.1 }}
+                >
+                  <label htmlFor="name" className="block text-sm font-medium mb-2">
+                    Your Name
+                  </label>
+                  <Input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="Enter your full name"
+                    className="w-full"
+                    aria-required="true"
+                  />
+                </motion.div>
 
-              <div>
-                <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-2">
-                  Message
-                </label>
-                <Textarea
-                  id="message"
-                  name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  placeholder="Tell me about your project or how we can collaborate..."
-                  rows={6}
-                  className="w-full"
-                />
-              </div>
+                <motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.2 }}
+                >
+                  <label htmlFor="email" className="block text-sm font-medium mb-2">
+                    Email Address
+                  </label>
+                  <Input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="Enter your email"
+                    className="w-full"
+                    aria-required="true"
+                  />
+                </motion.div>
 
-              <Button 
-                type="submit"
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 flex items-center justify-center gap-2"
-              >
-                <Send size={20} />
-                Send Message
-              </Button>
-            </form>
-          </div>
+                <motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.3 }}
+                >
+                  <label htmlFor="message" className="block text-sm font-medium mb-2">
+                    Message
+                  </label>
+                  <Textarea
+                    id="message"
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
+                    placeholder="Tell me about your project or how we can collaborate..."
+                    rows={6}
+                    className="w-full"
+                    aria-required="true"
+                  />
+                </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.4 }}
+                >
+                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                    <Button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white py-3 flex items-center justify-center gap-2 shadow-lg hover:shadow-cyan-500/25 transition-all duration-300 disabled:opacity-50"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <motion.div
+                            animate={{ rotate: 360 }}
+                            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                            className="w-5 h-5 border-2 border-white border-t-transparent rounded-full"
+                          />
+                          Sending...
+                        </>
+                      ) : (
+                        <>
+                          <Send size={20} />
+                          Send Message
+                        </>
+                      )}
+                    </Button>
+                  </motion.div>
+                </motion.div>
+              </form>
+            </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>

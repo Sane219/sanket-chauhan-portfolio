@@ -1,5 +1,6 @@
-
-import { GraduationCap, Calendar, Briefcase, Award } from 'lucide-react';
+import { motion } from 'motion/react';
+import { GraduationCap, Calendar, Briefcase, Award, TrendingUp, Code2, Trophy } from 'lucide-react';
+import { ScrollReveal, StaggerContainer, StaggerItem } from './Animations';
 
 const About = () => {
   const certifications = [
@@ -14,142 +15,238 @@ const About = () => {
     'Big Shot Mock Stock Competition'
   ];
 
-  return (
-    <section id="about" className="py-20 bg-white">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
-            About Me
-          </h2>
-          <div className="w-20 h-1 bg-blue-600 mx-auto rounded-full"></div>
-        </div>
+  const stats = [
+    { icon: Code2, value: '500+', label: 'LeetCode Problems', color: 'cyan' },
+    { icon: TrendingUp, value: '10+', label: 'Projects Built', color: 'purple' },
+    { icon: Trophy, value: '4', label: 'Certifications', color: 'green' },
+    { icon: Award, value: '2', label: 'Internships', color: 'orange' },
+  ];
 
-        <div className="grid lg:grid-cols-2 gap-12 items-start">
-          {/* Biography & Experience */}
-          <div>
-            <h3 className="text-2xl font-semibold text-gray-900 mb-6">
-              Professional Summary
-            </h3>
-            <p className="text-lg text-gray-700 leading-relaxed mb-8">
+  return (
+    <section id="about" className="py-20 bg-background relative overflow-hidden">
+      <div className="absolute inset-0 bg-grid opacity-20 dark:opacity-10"></div>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <ScrollReveal direction="up" distance={40}>
+          <div className="text-center mb-16">
+            <motion.h2
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-3xl sm:text-4xl font-bold mb-4"
+            >
+              About <span className="gradient-text">Me</span>
+            </motion.h2>
+            <motion.div
+              initial={{ scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true }}
+              className="w-20 h-1 bg-gradient-to-r from-cyan-500 to-purple-600 mx-auto rounded-full"
+            />
+          </div>
+        </ScrollReveal>
+
+        {/* Stats Row */}
+        <StaggerContainer staggerDelay={0.1} className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-16">
+          {stats.map((stat) => (
+            <StaggerItem key={stat.label}>
+              <motion.div
+                whileHover={{ y: -5, scale: 1.02 }}
+                className="bg-card p-6 rounded-xl border border-border/50 text-center shadow-md hover:shadow-lg transition-all duration-300"
+              >
+                <motion.div
+                  whileHover={{ scale: 1.2, rotate: 10 }}
+                  className={`w-12 h-12 mx-auto mb-3 rounded-xl bg-gradient-to-br from-${stat.color}-500 to-${stat.color}-600 flex items-center justify-center`}
+                >
+                  <stat.icon size={20} className="text-white" />
+                </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.5 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: 0.2 }}
+                  className="text-2xl font-bold gradient-text mb-1"
+                >
+                  {stat.value}
+                </motion.div>
+                <p className="text-sm text-muted-foreground">{stat.label}</p>
+              </motion.div>
+            </StaggerItem>
+          ))}
+        </StaggerContainer>
+
+        {/* Professional Summary */}
+        <ScrollReveal direction="up" distance={40}>
+          <div className="text-center mb-12">
+            <p className="text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed">
               AI & Data Science student with hands-on experience in machine learning, deep learning, and full-stack development. 
               Skilled in Python, TensorFlow, and computer vision with proven ability to build production-ready solutions including 
               stock prediction models, real-time sign language interpreters, and tax calculation systems.
             </p>
+          </div>
+        </ScrollReveal>
 
-            {/* Professional Experience */}
-            <h3 className="text-2xl font-semibold text-gray-900 mb-6">
-              Professional Experience
-            </h3>
-            
-            <div className="space-y-6">
-              {/* IBM */}
-              <div className="bg-blue-50 p-6 rounded-lg border-l-4 border-blue-600">
-                <div className="flex items-start gap-4">
-                  <div className="p-2 bg-blue-600 rounded-lg">
-                    <Briefcase className="text-white" size={24} />
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="text-xl font-semibold text-gray-900">
-                      Summer Trainee – AI Bots
-                    </h4>
-                    <p className="text-blue-600 font-medium mb-2">
-                      IBM | Remote, Delhi, India
-                    </p>
-                    <div className="flex items-center gap-2 text-gray-600 mb-3">
-                      <Calendar size={16} />
-                      <span>Jul 2025 – Aug 2025</span>
-                    </div>
-                    <ul className="text-gray-600 text-sm space-y-1">
-                      <li>• Engineered AI chatbots using IBM Watson and Python</li>
-                      <li>• Fine-tuned transformer models (BERT, GPT) for dialogue</li>
-                      <li>• Designed RESTful APIs for bot integration</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
+        <div className="grid lg:grid-cols-2 gap-12">
+          {/* Experience */}
+          <ScrollReveal direction="left" distance={40}>
+            <div>
+              <h3 className="text-2xl font-semibold mb-8 flex items-center gap-3">
+                <motion.div
+                  whileHover={{ rotate: 15 }}
+                  className="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center"
+                >
+                  <Briefcase size={20} className="text-white" />
+                </motion.div>
+                Professional Experience
+              </h3>
 
-              {/* CantiLever */}
-              <div className="bg-purple-50 p-6 rounded-lg border-l-4 border-purple-600">
-                <div className="flex items-start gap-4">
-                  <div className="p-2 bg-purple-600 rounded-lg">
-                    <Briefcase className="text-white" size={24} />
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="text-xl font-semibold text-gray-900">
-                      Data Science Intern
-                    </h4>
-                    <p className="text-purple-600 font-medium mb-2">
-                      CantiLever.in | Remote, Delhi, India
-                    </p>
-                    <div className="flex items-center gap-2 text-gray-600 mb-3">
-                      <Calendar size={16} />
-                      <span>Jul 2025 – Dec 2025</span>
+              {/* Timeline */}
+              <div className="relative space-y-8 pl-8 border-l-2 border-border/50">
+                {[
+                  {
+                    title: 'Summer Trainee – AI Bots',
+                    company: 'IBM',
+                    location: 'Remote, Delhi, India',
+                    period: 'Jul 2025 – Aug 2025',
+                    bullets: [
+                      'Engineered AI chatbots using IBM Watson and Python',
+                      'Fine-tuned transformer models (BERT, GPT) for dialogue',
+                      'Designed RESTful APIs for bot integration',
+                    ],
+                    color: 'cyan',
+                  },
+                  {
+                    title: 'Data Science Intern',
+                    company: 'CantiLever.in',
+                    location: 'Remote, Delhi, India',
+                    period: 'Jul 2025 – Dec 2025',
+                    bullets: [
+                      'Developed NLP pipelines for resume parsing',
+                      'Built ATS optimization engine using semantic matching',
+                      'Created Streamlit interface for dynamic optimization',
+                    ],
+                    color: 'purple',
+                  },
+                ].map((exp, index) => (
+                  <motion.div
+                    key={exp.title}
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.2, duration: 0.5 }}
+                    className="relative"
+                  >
+                    {/* Timeline dot */}
+                    <motion.div
+                      whileHover={{ scale: 1.5 }}
+                      className={`absolute -left-[41px] top-1 w-5 h-5 rounded-full bg-gradient-to-br from-${exp.color}-500 to-${exp.color}-600 border-4 border-background shadow-lg`}
+                    />
+
+                    <div className="bg-card p-6 rounded-xl border border-border/50 shadow-md hover:shadow-lg transition-all duration-300 group">
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+                        <Calendar size={14} />
+                        <span>{exp.period}</span>
+                      </div>
+                      <h4 className="text-lg font-semibold group-hover:text-cyan-400 transition-colors duration-300">{exp.title}</h4>
+                      <p className="text-sm text-cyan-400 font-medium mb-3">{exp.company} | {exp.location}</p>
+                      <ul className="space-y-1">
+                        {exp.bullets.map((bullet) => (
+                          <li key={bullet} className="text-sm text-muted-foreground flex items-start gap-2">
+                            <span className="text-cyan-400 mt-1">▹</span>
+                            {bullet}
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                    <ul className="text-gray-600 text-sm space-y-1">
-                      <li>• Developed NLP pipelines for resume parsing</li>
-                      <li>• Built ATS optimization engine using semantic matching</li>
-                      <li>• Created Streamlit interface for dynamic optimization</li>
-                    </ul>
-                  </div>
-                </div>
+                  </motion.div>
+                ))}
               </div>
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Education, Certifications & Achievements */}
-          <div>
-            <h3 className="text-2xl font-semibold text-gray-900 mb-6">
-              Education
-            </h3>
-            
-            <div className="mb-8">
-              <div className="bg-blue-50 p-6 rounded-lg border-l-4 border-blue-600">
-                <div className="flex items-start gap-4">
-                  <div className="p-2 bg-blue-600 rounded-lg">
-                    <GraduationCap className="text-white" size={24} />
+          <ScrollReveal direction="right" distance={40}>
+            <div className="space-y-10">
+              {/* Education */}
+              <div>
+                <h3 className="text-2xl font-semibold mb-6 flex items-center gap-3">
+                  <motion.div
+                    whileHover={{ rotate: 15 }}
+                    className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center"
+                  >
+                    <GraduationCap size={20} className="text-white" />
+                  </motion.div>
+                  Education
+                </h3>
+
+                <motion.div
+                  whileHover={{ y: -5 }}
+                  className="bg-card p-6 rounded-xl border border-border/50 shadow-md hover:shadow-lg transition-all duration-300"
+                >
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+                    <Calendar size={14} />
+                    <span>2022 – 2026</span>
                   </div>
-                  <div className="flex-1">
-                    <h4 className="text-xl font-semibold text-gray-900">
-                      BTech in Artificial Intelligence & Data Science
-                    </h4>
-                    <p className="text-blue-600 font-medium mb-2">
-                      Maharaja Agrasen Institute of Technology, Delhi
-                    </p>
-                    <div className="flex items-center gap-2 text-gray-600">
-                      <Calendar size={16} />
-                      <span>2022 – 2026</span>
-                    </div>
-                  </div>
-                </div>
+                  <h4 className="text-lg font-semibold">BTech in Artificial Intelligence & Data Science</h4>
+                  <p className="text-sm text-purple-400 font-medium">Maharaja Agrasen Institute of Technology, Delhi</p>
+                </motion.div>
+              </div>
+
+              {/* Certifications */}
+              <div>
+                <h3 className="text-2xl font-semibold mb-6 flex items-center gap-3">
+                  <motion.div
+                    whileHover={{ rotate: 15 }}
+                    className="w-10 h-10 rounded-lg bg-gradient-to-br from-green-500 to-teal-600 flex items-center justify-center"
+                  >
+                    <Award size={20} className="text-white" />
+                  </motion.div>
+                  Certifications
+                </h3>
+
+                <StaggerContainer staggerDelay={0.1} className="grid gap-3">
+                  {certifications.map((cert) => (
+                    <StaggerItem key={cert}>
+                      <motion.div
+                        whileHover={{ x: 5 }}
+                        className="flex items-center gap-3 p-3 bg-card rounded-lg border border-border/50 hover:border-green-500/50 transition-all duration-300"
+                      >
+                        <Award size={18} className="text-green-400 flex-shrink-0" />
+                        <span className="text-sm font-medium">{cert}</span>
+                      </motion.div>
+                    </StaggerItem>
+                  ))}
+                </StaggerContainer>
+              </div>
+
+              {/* Achievements */}
+              <div>
+                <h3 className="text-2xl font-semibold mb-6 flex items-center gap-3">
+                  <motion.div
+                    whileHover={{ rotate: 15 }}
+                    className="w-10 h-10 rounded-lg bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center"
+                  >
+                    <Trophy size={20} className="text-white" />
+                  </motion.div>
+                  Achievements
+                </h3>
+
+                <StaggerContainer staggerDelay={0.1} className="grid gap-3">
+                  {achievements.map((achievement) => (
+                    <StaggerItem key={achievement}>
+                      <motion.div
+                        whileHover={{ x: 5 }}
+                        className="flex items-center gap-3 p-3 bg-card rounded-lg border border-border/50 hover:border-orange-500/50 transition-all duration-300"
+                      >
+                        <Trophy size={18} className="text-orange-400 flex-shrink-0" />
+                        <span className="text-sm font-medium">{achievement}</span>
+                      </motion.div>
+                    </StaggerItem>
+                  ))}
+                </StaggerContainer>
               </div>
             </div>
-
-            {/* Certifications */}
-            <h3 className="text-2xl font-semibold text-gray-900 mb-6">
-              Certifications
-            </h3>
-            <div className="grid grid-cols-1 gap-3 mb-8">
-              {certifications.map((cert, index) => (
-                <div key={index} className="flex items-center gap-3 p-3 bg-green-50 rounded-lg border-l-4 border-green-500">
-                  <Award size={20} className="text-green-600" />
-                  <span className="text-gray-700 font-medium">{cert}</span>
-                </div>
-              ))}
-            </div>
-
-            {/* Achievements */}
-            <h3 className="text-2xl font-semibold text-gray-900 mb-6">
-              Achievements
-            </h3>
-            <div className="grid grid-cols-1 gap-3">
-              {achievements.map((achievement, index) => (
-                <div key={index} className="flex items-center gap-3 p-3 bg-yellow-50 rounded-lg border-l-4 border-yellow-500">
-                  <span className="text-xl">🏆</span>
-                  <span className="text-gray-700 font-medium">{achievement}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>

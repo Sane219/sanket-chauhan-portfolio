@@ -1,126 +1,186 @@
-
+import { motion } from 'motion/react';
 import { Code, Brain, BarChart3, Settings } from 'lucide-react';
+import { ScrollReveal, StaggerContainer, StaggerItem } from './Animations';
 
 const Skills = () => {
   const skillCategories = [
     {
       title: 'Programming',
-      icon: <Code size={32} />,
-      skills: ['Python', 'Java', 'C++', 'SQL'],
-      color: 'blue'
+      icon: Code,
+      skills: [
+        { name: 'Python', level: 92 },
+        { name: 'Java', level: 78 },
+        { name: 'C++', level: 75 },
+        { name: 'SQL', level: 85 },
+      ],
+      gradient: 'from-cyan-500 to-blue-600',
+      bgGradient: 'from-cyan-500/10 to-blue-600/10',
     },
     {
       title: 'AI/ML',
-      icon: <Brain size={32} />,
-      skills: ['TensorFlow', 'Keras', 'CNN', 'NLP'],
-      color: 'purple'
+      icon: Brain,
+      skills: [
+        { name: 'TensorFlow', level: 88 },
+        { name: 'Keras', level: 85 },
+        { name: 'CNN', level: 82 },
+        { name: 'NLP', level: 78 },
+      ],
+      gradient: 'from-purple-500 to-pink-600',
+      bgGradient: 'from-purple-500/10 to-pink-600/10',
     },
     {
       title: 'Data Science',
-      icon: <BarChart3 size={32} />,
-      skills: ['Machine Learning', 'Computer Vision', 'LSTM', 'Scikit-learn'],
-      color: 'green'
+      icon: BarChart3,
+      skills: [
+        { name: 'Machine Learning', level: 90 },
+        { name: 'Computer Vision', level: 85 },
+        { name: 'LSTM', level: 82 },
+        { name: 'Scikit-learn', level: 88 },
+      ],
+      gradient: 'from-green-500 to-teal-600',
+      bgGradient: 'from-green-500/10 to-teal-600/10',
     },
     {
       title: 'Tools & Platforms',
-      icon: <Settings size={32} />,
-      skills: ['IBM Watson', 'Streamlit', 'REST APIs', 'GitHub'],
-      color: 'orange'
-    }
+      icon: Settings,
+      skills: [
+        { name: 'IBM Watson', level: 80 },
+        { name: 'Streamlit', level: 85 },
+        { name: 'REST APIs', level: 82 },
+        { name: 'GitHub', level: 90 },
+      ],
+      gradient: 'from-orange-500 to-red-600',
+      bgGradient: 'from-orange-500/10 to-red-600/10',
+    },
   ];
 
-  const getColorClasses = (color: string) => {
-    const colorMap: { [key: string]: string } = {
-      blue: 'bg-blue-100 text-blue-600 border-blue-200',
-      purple: 'bg-purple-100 text-purple-600 border-purple-200',
-      green: 'bg-green-100 text-green-600 border-green-200',
-      orange: 'bg-orange-100 text-orange-600 border-orange-200'
-    };
-    return colorMap[color] || colorMap.blue;
-  };
+  const services = [
+    {
+      title: 'AI/ML Model Development',
+      description: 'LSTM, CNN models with TensorFlow & Keras',
+      icon: '🤖',
+    },
+    {
+      title: 'NLP & Text Processing',
+      description: 'Resume parsing, semantic matching, BERT/GPT',
+      icon: '📝',
+    },
+    {
+      title: 'Computer Vision',
+      description: 'Real-time detection with MediaPipe & OpenCV',
+      icon: '👁️',
+    },
+    {
+      title: 'AI Chatbots',
+      description: 'IBM Watson bots with intent recognition',
+      icon: '💬',
+    },
+  ];
 
   return (
-    <section id="skills" className="py-20 bg-gray-50">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
-            Skills & Expertise
-          </h2>
-          <div className="w-20 h-1 bg-blue-600 mx-auto rounded-full"></div>
-          <p className="text-lg text-gray-600 mt-6 max-w-2xl mx-auto">
-            A comprehensive toolkit for building intelligent solutions and data-driven applications
-          </p>
-        </div>
+    <section id="skills" className="py-20 bg-background relative overflow-hidden">
+      <div className="absolute inset-0 bg-grid opacity-20 dark:opacity-10"></div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {skillCategories.map((category, index) => (
-            <div 
-              key={category.title}
-              className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2"
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <ScrollReveal direction="up" distance={40}>
+          <div className="text-center mb-16">
+            <motion.h2
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-3xl sm:text-4xl font-bold mb-4"
             >
-              <div className={`w-16 h-16 rounded-lg flex items-center justify-center mb-6 ${getColorClasses(category.color)}`}>
-                {category.icon}
-              </div>
-              
-              <h3 className="text-xl font-semibold text-gray-900 mb-4">
-                {category.title}
-              </h3>
-              
-              <div className="space-y-3">
-                {category.skills.map((skill, skillIndex) => (
-                  <div 
-                    key={skill}
-                    className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 transition-colors duration-200"
+              Skills & <span className="gradient-text">Expertise</span>
+            </motion.h2>
+            <motion.div
+              initial={{ scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true }}
+              className="w-20 h-1 bg-gradient-to-r from-cyan-500 to-purple-600 mx-auto rounded-full"
+            />
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+              className="text-lg text-muted-foreground mt-6 max-w-2xl mx-auto"
+            >
+              A comprehensive toolkit for building intelligent solutions and data-driven applications
+            </motion.p>
+          </div>
+        </ScrollReveal>
+
+        <StaggerContainer staggerDelay={0.15} className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
+          {skillCategories.map((category) => (
+            <StaggerItem key={category.title}>
+              <motion.div
+                whileHover={{ y: -8, transition: { duration: 0.3 } }}
+                className="relative bg-card rounded-2xl p-6 shadow-lg border border-border/50 hover:border-cyan-500/50 transition-all duration-300 overflow-hidden group"
+              >
+                <div className={`absolute inset-0 bg-gradient-to-br ${category.bgGradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`}></div>
+
+                <div className="relative z-10">
+                  <motion.div
+                    whileHover={{ scale: 1.1, rotate: 5 }}
+                    className={`w-14 h-14 rounded-xl bg-gradient-to-br ${category.gradient} flex items-center justify-center mb-5 shadow-lg`}
                   >
-                    <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
-                    <span className="text-gray-700 font-medium">{skill}</span>
+                    <category.icon size={24} className="text-white" />
+                  </motion.div>
+
+                  <h3 className="text-lg font-semibold mb-4">{category.title}</h3>
+
+                  <div className="space-y-3">
+                    {category.skills.map((skill) => (
+                      <div key={skill.name} className="space-y-1">
+                        <div className="flex justify-between text-sm">
+                          <span className="font-medium">{skill.name}</span>
+                          <span className="text-muted-foreground">{skill.level}%</span>
+                        </div>
+                        <div className="h-2 bg-muted rounded-full overflow-hidden">
+                          <motion.div
+                            initial={{ width: 0 }}
+                            whileInView={{ width: `${skill.level}%` }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 1, delay: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
+                            className={`h-full bg-gradient-to-r ${category.gradient} rounded-full`}
+                          />
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </div>
+                </div>
+              </motion.div>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerContainer>
 
         {/* Services Section */}
-        <div className="mt-20">
-          <h3 className="text-2xl font-bold text-gray-900 text-center mb-12">
-            Services I Offer
-          </h3>
-          
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              {
-                title: 'AI/ML Model Development',
-                description: 'LSTM, CNN models with TensorFlow & Keras',
-                icon: '🤖'
-              },
-              {
-                title: 'NLP & Text Processing',
-                description: 'Resume parsing, semantic matching, BERT/GPT',
-                icon: '📝'
-              },
-              {
-                title: 'Computer Vision',
-                description: 'Real-time detection with MediaPipe & OpenCV',
-                icon: '👁️'
-              },
-              {
-                title: 'AI Chatbots',
-                description: 'IBM Watson bots with intent recognition',
-                icon: '💬'
-              }
-            ].map((service, index) => (
-              <div 
-                key={service.title}
-                className="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300"
-              >
-                <div className="text-3xl mb-4">{service.icon}</div>
-                <h4 className="font-semibold text-gray-900 mb-2">{service.title}</h4>
-                <p className="text-gray-600 text-sm">{service.description}</p>
-              </div>
-            ))}
+        <ScrollReveal direction="up" distance={40}>
+          <div className="text-center mb-12">
+            <h3 className="text-2xl font-bold mb-2">Services I <span className="gradient-text">Offer</span></h3>
+            <div className="w-16 h-1 bg-gradient-to-r from-cyan-500 to-purple-600 mx-auto rounded-full"></div>
           </div>
-        </div>
+        </ScrollReveal>
+
+        <StaggerContainer staggerDelay={0.1} className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {services.map((service) => (
+            <StaggerItem key={service.title}>
+              <motion.div
+                whileHover={{ y: -5, transition: { duration: 0.3 } }}
+                className="bg-card p-6 rounded-xl shadow-md border border-border/50 hover:border-cyan-500/30 transition-all duration-300 group"
+              >
+                <motion.div
+                  whileHover={{ scale: 1.2 }}
+                  className="text-3xl mb-4"
+                >
+                  {service.icon}
+                </motion.div>
+                <h4 className="font-semibold mb-2 group-hover:text-cyan-400 transition-colors duration-300">{service.title}</h4>
+                <p className="text-muted-foreground text-sm">{service.description}</p>
+              </motion.div>
+            </StaggerItem>
+          ))}
+        </StaggerContainer>
       </div>
     </section>
   );
