@@ -299,14 +299,19 @@ const Hero = () => {
 
               <motion.div whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.95 }}>
                 <Button
-                  asChild
+                  onClick={() => {
+                    const link = document.createElement('a');
+                    link.href = `${import.meta.env.BASE_URL}Sanket_Chauhan_Resume.pdf`;
+                    link.download = 'Sanket_Chauhan_Resume.pdf';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                  }}
                   variant="outline"
                   className="group border-2 border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10 hover:border-cyan-400/50 px-8 py-6 rounded-xl font-semibold backdrop-blur-sm"
                 >
-                  <a href="/Sanket_Chauhan_Resume.pdf" download className="flex items-center gap-2">
-                    <Download size={18} className="group-hover:translate-y-0.5 transition-transform" />
-                    Resume
-                  </a>
+                  <Download size={18} className="group-hover:translate-y-0.5 transition-transform" />
+                  Resume
                 </Button>
               </motion.div>
             </motion.div>
