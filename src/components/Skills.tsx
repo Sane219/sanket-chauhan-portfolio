@@ -1,56 +1,64 @@
 import { motion } from 'motion/react';
-import { Code, Brain, BarChart3, Settings } from 'lucide-react';
+import { Code, Brain, BarChart3, Settings, Eye, Server, Database, Wrench } from 'lucide-react';
 import { ScrollReveal, StaggerContainer, StaggerItem } from './Animations';
 
 const Skills = () => {
   const skillCategories = [
     {
-      title: 'Programming',
+      title: 'Languages',
       icon: Code,
-      skills: [
-        { name: 'Python', level: 92 },
-        { name: 'Java', level: 78 },
-        { name: 'C++', level: 75 },
-        { name: 'SQL', level: 85 },
-      ],
+      skills: ['Python', 'TypeScript', 'JavaScript', 'Java', 'C++', 'SQL'],
       gradient: 'from-cyan-500 to-blue-600',
       bgGradient: 'from-cyan-500/10 to-blue-600/10',
     },
     {
-      title: 'AI/ML',
+      title: 'AI / ML',
       icon: Brain,
-      skills: [
-        { name: 'TensorFlow', level: 88 },
-        { name: 'Keras', level: 85 },
-        { name: 'CNN', level: 82 },
-        { name: 'NLP', level: 78 },
-      ],
+      skills: ['TensorFlow', 'Keras', 'Scikit-learn', 'vLLM', 'BERT', 'GPT', 'Transformer Fine-tuning', 'LLM Inference'],
       gradient: 'from-purple-500 to-pink-600',
       bgGradient: 'from-purple-500/10 to-pink-600/10',
     },
     {
-      title: 'Data Science',
-      icon: BarChart3,
-      skills: [
-        { name: 'Machine Learning', level: 90 },
-        { name: 'Computer Vision', level: 85 },
-        { name: 'LSTM', level: 82 },
-        { name: 'Scikit-learn', level: 88 },
-      ],
+      title: 'AI Agents & NLP',
+      icon: Server,
+      skills: ['Agentic Workflows', 'IBM Watson', 'Intent Classification', 'Entity Extraction', 'Semantic Embeddings', 'NLP Pipelines'],
+      gradient: 'from-indigo-500 to-violet-600',
+      bgGradient: 'from-indigo-500/10 to-violet-600/10',
+    },
+    {
+      title: 'Computer Vision',
+      icon: Eye,
+      skills: ['OpenCV', 'MediaPipe', 'CNN', 'Image Classification', 'Real-time Inference'],
       gradient: 'from-green-500 to-teal-600',
       bgGradient: 'from-green-500/10 to-teal-600/10',
     },
     {
-      title: 'Tools & Platforms',
-      icon: Settings,
-      skills: [
-        { name: 'IBM Watson', level: 80 },
-        { name: 'Streamlit', level: 85 },
-        { name: 'REST APIs', level: 82 },
-        { name: 'GitHub', level: 90 },
-      ],
+      title: 'Web & Backend',
+      icon: Database,
+      skills: ['React', 'NestJS', 'REST APIs', 'MongoDB', 'Microservices'],
       gradient: 'from-orange-500 to-red-600',
       bgGradient: 'from-orange-500/10 to-red-600/10',
+    },
+    {
+      title: 'DevOps & Infrastructure',
+      icon: Settings,
+      skills: ['Docker', 'Kubernetes (K8s)', 'Rancher', 'Kafka', 'Pub/Sub', 'uv', 'CI/CD'],
+      gradient: 'from-yellow-500 to-orange-600',
+      bgGradient: 'from-yellow-500/10 to-orange-600/10',
+    },
+    {
+      title: 'Data & Visualization',
+      icon: BarChart3,
+      skills: ['Pandas', 'NumPy', 'Plotly', 'Power BI', 'Streamlit'],
+      gradient: 'from-pink-500 to-rose-600',
+      bgGradient: 'from-pink-500/10 to-rose-600/10',
+    },
+    {
+      title: 'Tools',
+      icon: Wrench,
+      skills: ['Git', 'GitHub', 'VS Code', 'Jupyter Notebook', 'Postman'],
+      gradient: 'from-slate-500 to-gray-600',
+      bgGradient: 'from-slate-500/10 to-gray-600/10',
     },
   ];
 
@@ -90,7 +98,7 @@ const Skills = () => {
               viewport={{ once: true }}
               className="text-3xl sm:text-4xl font-bold mb-4"
             >
-              Skills & <span className="gradient-text">Expertise</span>
+              Technical <span className="gradient-text">Skills</span>
             </motion.h2>
             <motion.div
               initial={{ scaleX: 0 }}
@@ -105,47 +113,38 @@ const Skills = () => {
               transition={{ delay: 0.2 }}
               className="text-lg text-muted-foreground mt-6 max-w-2xl mx-auto"
             >
-              A comprehensive toolkit for building intelligent solutions and data-driven applications
+              A comprehensive toolkit spanning AI/ML, full-stack development, and DevOps infrastructure
             </motion.p>
           </div>
         </ScrollReveal>
 
-        <StaggerContainer staggerDelay={0.15} className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
+        <StaggerContainer staggerDelay={0.1} className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-20">
           {skillCategories.map((category) => (
             <StaggerItem key={category.title}>
               <motion.div
                 whileHover={{ y: -8, transition: { duration: 0.3 } }}
-                className="relative bg-card rounded-2xl p-6 shadow-lg border border-border/50 hover:border-cyan-500/50 transition-all duration-300 overflow-hidden group"
+                className="relative bg-card rounded-2xl p-5 shadow-lg border border-border/50 hover:border-cyan-500/50 transition-all duration-300 overflow-hidden group"
               >
                 <div className={`absolute inset-0 bg-gradient-to-br ${category.bgGradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`}></div>
 
                 <div className="relative z-10">
                   <motion.div
                     whileHover={{ scale: 1.1, rotate: 5 }}
-                    className={`w-14 h-14 rounded-xl bg-gradient-to-br ${category.gradient} flex items-center justify-center mb-5 shadow-lg`}
+                    className={`w-12 h-12 rounded-xl bg-gradient-to-br ${category.gradient} flex items-center justify-center mb-4 shadow-lg`}
                   >
-                    <category.icon size={24} className="text-white" />
+                    <category.icon size={22} className="text-white" />
                   </motion.div>
 
-                  <h3 className="text-lg font-semibold mb-4">{category.title}</h3>
+                  <h3 className="text-base font-semibold mb-3">{category.title}</h3>
 
-                  <div className="space-y-3">
+                  <div className="flex flex-wrap gap-1.5">
                     {category.skills.map((skill) => (
-                      <div key={skill.name} className="space-y-1">
-                        <div className="flex justify-between text-sm">
-                          <span className="font-medium">{skill.name}</span>
-                          <span className="text-muted-foreground">{skill.level}%</span>
-                        </div>
-                        <div className="h-2 bg-muted rounded-full overflow-hidden">
-                          <motion.div
-                            initial={{ width: 0 }}
-                            whileInView={{ width: `${skill.level}%` }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 1, delay: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-                            className={`h-full bg-gradient-to-r ${category.gradient} rounded-full`}
-                          />
-                        </div>
-                      </div>
+                      <span
+                        key={skill}
+                        className="px-2 py-0.5 bg-muted/50 rounded-md text-xs font-medium text-muted-foreground border border-border/30"
+                      >
+                        {skill}
+                      </span>
                     ))}
                   </div>
                 </div>

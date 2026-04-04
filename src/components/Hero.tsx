@@ -116,7 +116,7 @@ const roles = [
   { text: 'AI & Data Science Student', color: 'from-cyan-400 to-blue-500' },
   { text: 'Machine Learning Engineer', color: 'from-purple-400 to-pink-500' },
   { text: 'Full-Stack Developer', color: 'from-green-400 to-teal-500' },
-  { text: 'Python Developer', color: 'from-orange-400 to-red-500' },
+  { text: 'DevOps & Cloud Engineer', color: 'from-orange-400 to-red-500' },
 ];
 
 const CyclingRoles = () => {
@@ -149,7 +149,7 @@ const CyclingRoles = () => {
 
 // ─── Tech Marquee ────────────────────────────────────────────────────────────
 const TechMarquee = () => {
-  const techs = ['Python', 'TensorFlow', 'React', 'TypeScript', 'SQL', 'OpenCV', 'Streamlit', 'Git', 'Docker', 'Pandas', 'Keras', 'LSTM'];
+  const techs = ['Python', 'TypeScript', 'TensorFlow', 'React', 'NestJS', 'Docker', 'Kubernetes', 'Kafka', 'OpenCV', 'MongoDB', 'Streamlit', 'BERT', 'GPT', 'vLLM', 'MediaPipe', 'CI/CD'];
 
   return (
     <div className="absolute bottom-20 left-0 right-0 overflow-hidden opacity-30">
@@ -268,13 +268,13 @@ const Hero = () => {
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6, duration: 0.6 }}
+              transition={{ delay: 0.5, duration: 0.6 }}
               className="text-base sm:text-lg text-gray-400 mb-8 max-w-xl mx-auto lg:mx-0 leading-relaxed"
             >
-              Building intelligent solutions at the intersection of{' '}
-              <span className="text-cyan-400 font-medium">AI</span>,{' '}
-              <span className="text-purple-400 font-medium">Machine Learning</span>, and{' '}
-              <span className="text-green-400 font-medium">Full-Stack Development</span>.
+              Building production-ready solutions at the intersection of{' '}
+              <span className="text-cyan-400 font-medium">AI/ML</span>,{' '}
+              <span className="text-purple-400 font-medium">full-stack engineering</span>, and{' '}
+              <span className="text-green-400 font-medium">DevOps</span>. Currently reducing API latency by 45% at Codeacious.
             </motion.p>
 
             {/* CTA Buttons */}

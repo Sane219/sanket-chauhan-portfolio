@@ -99,7 +99,7 @@ const Contact = () => {
       icon: Linkedin,
       label: 'LinkedIn',
       value: 'sanket-chauhan-2b8511285',
-      href: 'https://linkedin.com/in/sanket-chauhan-2b8511285'
+      href: 'https://linkedin.com/in/sanket-chauhan-2b8511285/'
     },
     {
       icon: Github,

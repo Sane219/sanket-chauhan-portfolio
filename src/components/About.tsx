@@ -1,25 +1,25 @@
 import { motion } from 'motion/react';
-import { GraduationCap, Calendar, Briefcase, Award, TrendingUp, Code2, Trophy } from 'lucide-react';
+import { GraduationCap, Calendar, Briefcase, Award, TrendingUp, Code2, Trophy, Server, Database } from 'lucide-react';
 import { ScrollReveal, StaggerContainer, StaggerItem } from './Animations';
 
 const About = () => {
   const certifications = [
-    'Power BI Data Modelling Basics',
+    'Power BI Data Modelling (Microsoft)',
     'ChatGPT Prompt Engineering',
-    'Data Structures and Algorithms',
+    'Data Structures & Algorithms',
     'Google Analytics Certification'
   ];
 
   const achievements = [
-    'LeetCode 100 Days Badge 2025',
-    'Big Shot Mock Stock Competition'
+    'LeetCode 50 Days Badge 2025',
+    'Top Performer – Big Shot Mock Stock Competition'
   ];
 
   const stats = [
-    { icon: Code2, value: '500+', label: 'LeetCode Problems', color: 'cyan' },
-    { icon: TrendingUp, value: '10+', label: 'Projects Built', color: 'purple' },
-    { icon: Trophy, value: '4', label: 'Certifications', color: 'green' },
-    { icon: Award, value: '2', label: 'Internships', color: 'orange' },
+    { icon: Code2, value: '3', label: 'Internships', color: 'cyan' },
+    { icon: TrendingUp, value: '3', label: 'Featured Projects', color: 'purple' },
+    { icon: Award, value: '4', label: 'Certifications', color: 'green' },
+    { icon: Trophy, value: '8.2', label: 'CGPA / 10', color: 'orange' },
   ];
 
   return (
@@ -79,9 +79,12 @@ const About = () => {
         <ScrollReveal direction="up" distance={40}>
           <div className="text-center mb-12">
             <p className="text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              AI & Data Science student with hands-on experience in machine learning, deep learning, and full-stack development. 
-              Skilled in Python, TensorFlow, and computer vision with proven ability to build production-ready solutions including 
-              stock prediction models, real-time sign language interpreters, and tax calculation systems.
+              B.Tech student in Artificial Intelligence & Data Science with hands-on experience across 
+              <span className="text-cyan-400 font-medium"> ML model development</span>,{' '}
+              <span className="text-purple-400 font-medium">full-stack engineering</span>, and{' '}
+              <span className="text-green-400 font-medium">DevOps infrastructure</span>. 
+              Proven ability to build production-ready solutions — from decoupled inference services reducing API latency by 45% 
+              to real-time computer vision systems and agentic NLP pipelines.
             </p>
           </div>
         </ScrollReveal>
@@ -104,28 +107,45 @@ const About = () => {
               <div className="relative space-y-8 pl-8 border-l-2 border-border/50">
                 {[
                   {
-                    title: 'Summer Trainee – AI Bots',
-                    company: 'IBM',
-                    location: 'Remote, Delhi, India',
-                    period: 'Jul 2025 – Aug 2025',
+                    title: 'AI Intern – Full Stack & DevOps',
+                    company: 'Codeacious',
+                    location: 'Remote, India',
+                    period: 'Jan 2026 – Present',
                     bullets: [
-                      'Engineered AI chatbots using IBM Watson and Python',
-                      'Fine-tuned transformer models (BERT, GPT) for dialogue',
-                      'Designed RESTful APIs for bot integration',
+                      'Architected decoupled model inference service, reducing p95 API response time by ~45%',
+                      'Migrated Python env from venv to uv, cutting Docker build time by ~65%',
+                      'Containerized services with Docker & orchestrated K8s deployments via Rancher',
+                      'Integrated Kafka pub/sub for async data pipelines, improving system resilience',
+                      'Built end-to-end AI features: CV inference, React/TS frontends, NestJS/MongoDB backends',
                     ],
                     color: 'cyan',
+                    icon: Server,
                   },
                   {
-                    title: 'Data Science Intern',
+                    title: 'Data Science Intern – NLP & AI Agents',
                     company: 'CantiLever.in',
                     location: 'Remote, Delhi, India',
                     period: 'Jul 2025 – Dec 2025',
                     bullets: [
-                      'Developed NLP pipelines for resume parsing',
-                      'Built ATS optimization engine using semantic matching',
-                      'Created Streamlit interface for dynamic optimization',
+                      'Designed agentic NLP pipelines for automated resume parsing & entity extraction',
+                      'Built ATS optimization engine using semantic keyword matching & vector similarity',
+                      'Delivered multi-format Streamlit interface with modular ML architecture',
                     ],
                     color: 'purple',
+                    icon: Database,
+                  },
+                  {
+                    title: 'Summer Trainee – AI Agents & Automation',
+                    company: 'IBM',
+                    location: 'Remote, Delhi, India',
+                    period: 'Jun 2025 – Aug 2025',
+                    bullets: [
+                      'Engineered conversational AI agents using IBM Watson with intent classification',
+                      'Fine-tuned transformer models (BERT, GPT) for domain-specific dialogue',
+                      'Designed RESTful APIs for production-ready bot deployment at scale',
+                    ],
+                    color: 'green',
+                    icon: Briefcase,
                   },
                 ].map((exp, index) => (
                   <motion.div
@@ -133,7 +153,7 @@ const About = () => {
                     initial={{ opacity: 0, x: -20 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
-                    transition={{ delay: index * 0.2, duration: 0.5 }}
+                    transition={{ delay: index * 0.15, duration: 0.5 }}
                     className="relative"
                   >
                     {/* Timeline dot */}
@@ -187,8 +207,16 @@ const About = () => {
                     <Calendar size={14} />
                     <span>2022 – 2026</span>
                   </div>
-                  <h4 className="text-lg font-semibold">BTech in Artificial Intelligence & Data Science</h4>
+                  <h4 className="text-lg font-semibold">B.Tech – Artificial Intelligence & Data Science</h4>
                   <p className="text-sm text-purple-400 font-medium">Maharaja Agrasen Institute of Technology, Delhi</p>
+                  <div className="mt-3 flex items-center gap-2">
+                    <span className="px-3 py-1 bg-cyan-500/10 text-cyan-400 rounded-full text-sm font-medium border border-cyan-500/20">
+                      GPA: 8.2 / 10
+                    </span>
+                  </div>
+                  <div className="mt-3 text-sm text-muted-foreground">
+                    <span className="font-medium text-foreground">Coursework:</span> Machine Learning, Deep Learning, NLP, Computer Vision, DSA, DBMS
+                  </div>
                 </motion.div>
               </div>
 

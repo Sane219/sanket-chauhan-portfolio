@@ -86,7 +86,7 @@ const Index = () => {
               <div className="flex gap-3">
                 {[
                   { icon: Github, href: 'https://github.com/Sane219', label: 'GitHub' },
-                  { icon: Linkedin, href: 'https://linkedin.com/in/sanket-chauhan-2b8511285', label: 'LinkedIn' },
+                  { icon: Linkedin, href: 'https://linkedin.com/in/sanket-chauhan-2b8511285/', label: 'LinkedIn' },
                   { icon: Code, href: 'https://leetcode.com/u/Sanket6766/', label: 'LeetCode' },
                   { icon: Mail, href: 'mailto:sanketchauhan0987@gmail.com', label: 'Email' },
                 ].map((social) => (

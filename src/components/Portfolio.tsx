@@ -6,9 +6,9 @@ import { ScrollReveal, StaggerContainer, StaggerItem } from './Animations';
 const Portfolio = () => {
   const projects = [
     {
-      title: 'Nifty 500 Stock Predictor',
+      title: 'Nifty 500 Deep Learning Stock Predictor',
       period: 'Jun 2025',
-      description: 'Built LSTM-based forecasting model for Nifty 500 stocks with 50-day horizon. Engineered 20+ technical indicators (MACD, RSI, Bollinger Bands) using 5 years of data. Achieved RMSE of 0.0321 on validation set.',
+      description: 'Built a 3-layer LSTM network (128→64→32 units) to rank the top 10 most profitable Nifty 500 stocks over a 50-day horizon, achieving RMSE of 0.0321 across 3,425 validation sequences. Engineered 20+ technical indicators (SMA, EMA, RSI, MACD, Bollinger Bands, relative volume) from 5 years of historical data across 100+ stocks via a fully automated feature engineering pipeline.',
       techStack: ['Python', 'TensorFlow', 'LSTM', 'yfinance', 'Scikit-learn'],
       image: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=600&h=400&fit=crop',
       githubUrl: 'https://github.com/Sane219/Nifty-500-predictions',
@@ -19,7 +19,7 @@ const Portfolio = () => {
     {
       title: 'Real-Time Sign Language Interpreter',
       period: 'May 2025',
-      description: 'Developed ASL interpreter using MediaPipe for hand tracking and CNN for gesture classification. Trained on 29 classes (A-Z, space, delete, nothing) with real-time recognition and custom preprocessing pipeline.',
+      description: 'Developed a real-time ASL interpreter using MediaPipe hand landmark detection and a CNN trained on the Kaggle ASL Alphabet dataset across 29 gesture classes (A–Z, space, delete, nothing). Implemented a custom preprocessing pipeline with adjustable confidence thresholding for robust recognition across varied lighting conditions and hand positions via live webcam feed.',
       techStack: ['Python', 'OpenCV', 'MediaPipe', 'TensorFlow', 'CNN'],
       image: 'https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=600&h=400&fit=crop',
       githubUrl: 'https://github.com/Sane219/sign-language-interpreter',
@@ -30,8 +30,8 @@ const Portfolio = () => {
     {
       title: 'TaxBot 2025 – Indian Income Tax Assistant',
       period: 'Jul 2025',
-      description: 'Created interactive web app for Indian tax calculations under New Tax Regime (FY 2024-26). Implemented dynamic tax engine with salary, business, rental, and capital gains support with PDF reports.',
-      techStack: ['Python', 'Streamlit', 'Pandas', 'Plotly', 'NumPy'],
+      description: 'Built and deployed a web app for Indian income tax calculations under the New Tax Regime (FY 2024-25 & 2025-26) with support for salaried, freelancer, business, rental, and investor income types. Implemented Indian Lakhs/Crores number formatting, Section 87A rebate logic (up to ₹60,000), interactive tax slab visualizations, and one-click downloadable PDF reports.',
+      techStack: ['Python', 'Streamlit', 'Pandas', 'Plotly'],
       image: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=600&h=400&fit=crop',
       githubUrl: 'https://github.com/Sane219/TAXBOT',
       liveUrl: 'https://taxbot1.streamlit.app/',

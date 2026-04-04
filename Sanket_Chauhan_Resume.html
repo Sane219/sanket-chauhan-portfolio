@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sanket Chauhan – Resume</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 10.5pt;
+    color: #000;
+    background: #fff;
+    line-height: 1.45;
+  }
+
+  .page {
+    width: 8.5in;
+    min-height: 11in;
+    margin: 0 auto;
+    padding: 0.45in 0.5in;
+  }
+
+  .header { text-align: center; margin-bottom: 6px; }
+  .header h1 {
+    font-size: 22pt;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .contact { font-size: 9.5pt; }
+  .contact a { color: #000; text-decoration: underline; }
+  .contact span { margin: 0 4px; }
+
+  section { margin-top: 9px; }
+  .section-title {
+    font-size: 11pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-variant: small-caps;
+    border-bottom: 1px solid #000;
+    padding-bottom: 2px;
+    margin-bottom: 5px;
+  }
+
+  .entry { margin-bottom: 6px; }
+  .entry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .entry-title { font-weight: 700; font-size: 10.5pt; }
+  .entry-date  { font-size: 10pt; white-space: nowrap; margin-left: 8px; }
+  .entry-sub {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-style: italic;
+    font-size: 10pt;
+    margin-bottom: 2px;
+  }
+
+  ul { list-style: disc; padding-left: 18px; margin-top: 2px; }
+  ul li { font-size: 10pt; margin-bottom: 2px; line-height: 1.42; }
+
+  .project-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 2px;
+    margin-top: 4px;
+  }
+  .project-title { font-weight: 700; font-size: 10pt; }
+  .project-stack { font-style: italic; font-weight: 400; }
+  .project-links { font-size: 9.5pt; white-space: nowrap; margin-left: 8px; }
+  .project-links a { color: #000; text-decoration: underline; }
+
+  .skills-grid { display: flex; flex-direction: column; gap: 2.5px; }
+  .skill-row   { font-size: 10pt; }
+  .skill-row b { font-weight: 700; }
+
+  @media print {
+    body { background: #fff; }
+    .page { padding: 0.4in 0.45in; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <header class="header">
+    <h1>Sanket Chauhan</h1>
+    <div class="contact">
+      +91 8700592725
+      <span>|</span>
+      <a href="mailto:sanketchauhan0987@gmail.com">sanketchauhan0987@gmail.com</a>
+      <span>|</span>
+      Ghaziabad, UP, India
+      <span>|</span>
+      <a href="https://www.linkedin.com/in/sanket-chauhan-2b8511285/">LinkedIn</a>
+      <span>|</span>
+      <a href="https://github.com/Sane219">GitHub</a>
+      <span>|</span>
+      <a href="https://sanket-chauhan.lovable.app/">Portfolio</a>
+    </div>
+  </header>
+
+  <!-- EDUCATION -->
+  <section>
+    <div class="section-title">Education</div>
+    <div class="entry">
+      <div class="entry-header">
+        <span class="entry-title">Maharaja Agrasen Institute of Technology</span>
+        <span class="entry-date">2022 – 2026</span>
+      </div>
+      <div class="entry-sub">
+        <span>B.Tech – Artificial Intelligence and Data Science</span>
+        <span>Delhi, India</span>
+      </div>
+      <ul>
+        <li><b>GPA:</b> 8.2 / 10</li>
+        <li><b>Relevant Coursework:</b> Machine Learning, Deep Learning, Natural Language Processing, Computer Vision, Data Structures &amp; Algorithms, Database Management Systems</li>
+        <li><b>Certifications:</b> Power BI Data Modelling (Microsoft), ChatGPT Prompt Engineering, Data Structures &amp; Algorithms, Google Analytics</li>
+        <li><b>Achievement:</b> LeetCode 50 Days Badge 2025; Top performer in Big Shot Mock Stock Competition</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section>
+    <div class="section-title">Experience</div>
+
+    <!-- CODEACIOUS -->
+    <div class="entry">
+      <div class="entry-header">
+        <span class="entry-title">AI Intern – Full Stack &amp; DevOps</span>
+        <span class="entry-date">Jan. 2026 – Present</span>
+      </div>
+      <div class="entry-sub">
+        <span>Codeacious</span>
+        <span>Remote, India</span>
+      </div>
+      <ul>
+        <li>Architected a decoupled model inference service that separated ML workloads from the application layer, reducing p95 API response time by ~45% and enabling independent scaling of inference and backend pods.</li>
+        <li>Migrated the Python environment from venv to uv, cutting Docker image build time by ~65% and reducing cold-start environment setup from ~3 minutes to under 15 seconds across CI/CD pipelines.</li>
+        <li>Containerized services with Docker and orchestrated deployments on Kubernetes clusters managed via Rancher, implementing rolling updates and horizontal scaling for production workloads.</li>
+        <li>Integrated Kafka pub/sub event streaming to decouple microservices and manage asynchronous data pipelines, improving system resilience and throughput for high-frequency events.</li>
+        <li>Built end-to-end AI product features spanning computer vision inference, React/TypeScript frontends, and NestJS/MongoDB backends in a production environment.</li>
+      </ul>
+    </div>
+
+    <!-- CANTILEVER -->
+    <div class="entry">
+      <div class="entry-header">
+        <span class="entry-title">Data Science Intern – NLP &amp; AI Agents</span>
+        <span class="entry-date">Jul. 2025 – Dec. 2025</span>
+      </div>
+      <div class="entry-sub">
+        <span>CantiLever.in</span>
+        <span>Remote, Delhi, India</span>
+      </div>
+      <ul>
+        <li>Designed agentic NLP pipelines for automated resume parsing and structured information extraction, combining entity recognition, semantic embeddings, and rule-based orchestration.</li>
+        <li>Built an ATS optimization engine using semantic keyword matching and vector similarity to score and improve job-specific resume alignment.</li>
+        <li>Delivered a multi-format Streamlit interface (PDF, DOCX, TXT) with a modular ML architecture enabling rapid model swaps without pipeline refactoring.</li>
+      </ul>
+    </div>
+
+    <!-- IBM -->
+    <div class="entry">
+      <div class="entry-header">
+        <span class="entry-title">Summer Trainee – AI Agents &amp; Automation</span>
+        <span class="entry-date">Jun. 2025 – Aug. 2025</span>
+      </div>
+      <div class="entry-sub">
+        <span>IBM</span>
+        <span>Remote, Delhi, India</span>
+      </div>
+      <ul>
+        <li>Engineered conversational AI agents using IBM Watson with intent classification, entity extraction, and multi-turn contextual memory for enterprise task automation workflows.</li>
+        <li>Fine-tuned transformer models (BERT, GPT) for domain-specific dialogue and orchestrated agentic tool-use flows, improving task completion accuracy on complex user queries.</li>
+        <li>Designed RESTful APIs to integrate AI agents with web and mobile applications, enabling production-ready bot deployment at scale.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section>
+    <div class="section-title">Projects</div>
+
+    <div class="entry">
+      <div class="project-header">
+        <span class="project-title">Nifty 500 Deep Learning Stock Predictor &nbsp;<span class="project-stack">| Python, TensorFlow, LSTM, yfinance, Scikit-learn</span></span>
+        <span class="project-links"><a href="https://github.com/Sane219/Nifty-500-predictions">GitHub</a></span>
+      </div>
+      <ul>
+        <li>Built a 3-layer LSTM network (128→64→32 units) to rank the top 10 most profitable Nifty 500 stocks over a 50-day horizon, achieving RMSE of 0.0321 across 3,425 validation sequences.</li>
+        <li>Engineered 20+ technical indicators (SMA, EMA, RSI, MACD, Bollinger Bands, relative volume) from 5 years of historical data across 100+ stocks via a fully automated feature engineering pipeline.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="project-header">
+        <span class="project-title">Real-Time Sign Language Interpreter &nbsp;<span class="project-stack">| Python, OpenCV, MediaPipe, TensorFlow, CNN</span></span>
+        <span class="project-links"><a href="https://github.com/Sane219/sign-language-interpreter">GitHub</a></span>
+      </div>
+      <ul>
+        <li>Developed a real-time ASL interpreter using MediaPipe hand landmark detection and a CNN trained on the Kaggle ASL Alphabet dataset across 29 gesture classes (A–Z, space, delete, nothing).</li>
+        <li>Implemented a custom preprocessing pipeline with adjustable confidence thresholding for robust recognition across varied lighting conditions and hand positions via live webcam feed.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="project-header">
+        <span class="project-title">TaxBot 2025 – Indian Income Tax Assistant &nbsp;<span class="project-stack">| Python, Streamlit, Pandas, Plotly</span></span>
+        <span class="project-links">
+          <a href="https://github.com/Sane219/TAXBOT">GitHub</a>
+          &nbsp;|&nbsp;
+          <a href="https://taxbot1.streamlit.app/">Live Demo</a>
+        </span>
+      </div>
+      <ul>
+        <li>Built and deployed a web app for Indian income tax calculations under the New Tax Regime (FY 2024-25 &amp; 2025-26) with support for salaried, freelancer, business, rental, and investor income types.</li>
+        <li>Implemented Indian Lakhs/Crores number formatting, Section 87A rebate logic (up to ₹60,000), interactive tax slab visualizations, and one-click downloadable PDF reports.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- TECHNICAL SKILLS -->
+  <section>
+    <div class="section-title">Technical Skills</div>
+    <div class="skills-grid">
+      <div class="skill-row"><b>Languages:</b> Python, TypeScript, JavaScript, Java, C++, SQL</div>
+      <div class="skill-row"><b>AI / ML:</b> TensorFlow, Keras, Scikit-learn, vLLM, BERT, GPT, Transformer Fine-tuning, LLM Inference</div>
+      <div class="skill-row"><b>AI Agents &amp; NLP:</b> Agentic Workflows, IBM Watson, Intent Classification, Entity Extraction, Semantic Embeddings, NLP Pipelines</div>
+      <div class="skill-row"><b>Computer Vision:</b> OpenCV, MediaPipe, CNN, Image Classification, Real-time Inference</div>
+      <div class="skill-row"><b>Web &amp; Backend:</b> React, NestJS, REST APIs, MongoDB, Microservices</div>
+      <div class="skill-row"><b>DevOps &amp; Infrastructure:</b> Docker, Kubernetes (K8s), Rancher, Kafka, Pub/Sub, uv, CI/CD</div>
+      <div class="skill-row"><b>Data &amp; Visualization:</b> Pandas, NumPy, Plotly, Power BI, Streamlit</div>
+      <div class="skill-row"><b>Tools:</b> Git, GitHub, VS Code, Jupyter Notebook, Postman</div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
