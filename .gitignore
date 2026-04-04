@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# OpenCode local config (contains secrets)
+.opencode/
+opencode.json
+opencode.json:Zone.Identifier
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
