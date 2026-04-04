@@ -89,11 +89,11 @@ const About = () => {
           </div>
         </ScrollReveal>
 
-        <div className="grid lg:grid-cols-2 gap-12">
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
           {/* Experience */}
           <ScrollReveal direction="left" distance={40}>
             <div>
-              <h3 className="text-2xl font-semibold mb-8 flex items-center gap-3">
+              <h3 className="text-xl sm:text-2xl font-semibold mb-6 sm:mb-8 flex items-center gap-3">
                 <motion.div
                   whileHover={{ rotate: 15 }}
                   className="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center"
