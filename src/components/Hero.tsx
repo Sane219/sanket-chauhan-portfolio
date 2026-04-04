@@ -239,7 +239,7 @@ const Hero = () => {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.7 }}
-              className="text-5xl sm:text-6xl lg:text-7xl font-black text-white mb-4 leading-tight"
+              className="text-4xl sm:text-5xl lg:text-7xl font-black text-white mb-4 leading-tight"
             >
               Hi, I'm
               <br />
@@ -356,7 +356,7 @@ const Hero = () => {
               <motion.div
                 animate={{ rotate: 360 }}
                 transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-                className="absolute inset-0 -m-6 w-[calc(100%+48px)] h-[calc(100%+48px)] rounded-full border border-dashed border-cyan-500/20"
+                className="absolute inset-0 -m-4 sm:-m-6 w-[calc(100%+32px)] sm:w-[calc(100%+48px)] h-[calc(100%+32px)] sm:h-[calc(100%+48px)] rounded-full border border-dashed border-cyan-500/20"
               />
 
               {/* Orbiting Items */}
@@ -403,7 +403,7 @@ const Hero = () => {
               {/* Profile Image Container */}
               <motion.div
                 whileHover={{ scale: 1.03 }}
-                className="relative w-64 h-64 sm:w-72 sm:h-72 lg:w-80 lg:h-80"
+                className="relative w-48 h-48 sm:w-64 sm:h-64 md:w-72 md:h-72 lg:w-80 lg:h-80"
               >
                 {/* Gradient Border */}
                 <div className="absolute inset-0 rounded-full bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-600 p-[3px] shadow-2xl shadow-cyan-500/20">
