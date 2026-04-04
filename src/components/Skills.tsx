@@ -118,7 +118,7 @@ const Skills = () => {
           </div>
         </ScrollReveal>
 
-        <StaggerContainer staggerDelay={0.1} className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-20">
+        <StaggerContainer staggerDelay={0.1} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-16 sm:mb-20">
           {skillCategories.map((category) => (
             <StaggerItem key={category.title}>
               <motion.div

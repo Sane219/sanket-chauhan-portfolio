@@ -92,7 +92,7 @@ const Portfolio = () => {
           </div>
         </ScrollReveal>
 
-        <StaggerContainer staggerDelay={0.2} className="space-y-12">
+        <StaggerContainer staggerDelay={0.2} className="space-y-8 sm:space-y-12">
           {projects.map((project, index) => (
             <StaggerItem key={project.title} direction={index % 2 === 0 ? 'left' : 'right'} distance={60}>
               <motion.div
@@ -102,7 +102,7 @@ const Portfolio = () => {
                 <div className="lg:flex">
                   {/* Project Image */}
                   <div className="lg:w-1/2 relative overflow-hidden">
-                    <div className="relative h-64 lg:h-80 overflow-hidden">
+                    <div className="relative h-48 sm:h-64 lg:h-80 overflow-hidden">
                       <motion.img
                         whileHover={{ scale: 1.1 }}
                         transition={{ duration: 0.7 }}
