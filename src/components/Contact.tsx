@@ -154,11 +154,11 @@ const Contact = () => {
           </div>
         </ScrollReveal>
 
-        <div className="grid lg:grid-cols-2 gap-12">
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
           {/* Contact Information */}
           <ScrollReveal direction="left" distance={40}>
             <div>
-              <h3 className="text-2xl font-semibold mb-8">Let's <span className="gradient-text">Connect</span></h3>
+              <h3 className="text-xl sm:text-2xl font-semibold mb-6 sm:mb-8">Let's <span className="gradient-text">Connect</span></h3>
 
               <StaggerContainer staggerDelay={0.1} className="space-y-4 mb-10">
                 {contactInfo.map((item) => (
@@ -214,7 +214,7 @@ const Contact = () => {
           {/* Contact Form */}
           <ScrollReveal direction="right" distance={40}>
             <div>
-              <h3 className="text-2xl font-semibold mb-8">Send a <span className="gradient-text">Message</span></h3>
+              <h3 className="text-xl sm:text-2xl font-semibold mb-6 sm:mb-8">Send a <span className="gradient-text">Message</span></h3>
 
               <form onSubmit={handleSubmit} className="space-y-6">
                 <motion.div
