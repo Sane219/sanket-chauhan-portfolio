@@ -1,0 +1,339 @@
+- generic [ref=e2]:
+  - region "Notifications (F8)":
+    - list
+  - generic [ref=e3]:
+    - navigation [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e6]:
+          - button "SC" [ref=e490] [cursor=pointer]:
+            - generic [ref=e9]: SC
+          - button [active] [ref=e492] [cursor=pointer]:
+            - img [ref=e514]
+        - generic [ref=e494]:
+          - button "Home" [ref=e495] [cursor=pointer]:
+            - img [ref=e496]
+            - text: Home
+          - button "About" [ref=e499] [cursor=pointer]:
+            - img [ref=e500]
+            - text: About
+          - button "Skills" [ref=e503] [cursor=pointer]:
+            - img [ref=e504]
+            - text: Skills
+          - button "Portfolio" [ref=e507] [cursor=pointer]:
+            - img [ref=e508]
+            - text: Portfolio
+          - button "Contact" [ref=e510] [cursor=pointer]:
+            - img [ref=e511]
+            - text: Contact
+    - generic [ref=e37]:
+      - generic [ref=e38]:
+        - heading "Hi, I'm Sanket Chauhan" [level=1] [ref=e39]
+        - heading "AI & Data Science Student | Software Engineer|" [level=2] [ref=e469]
+        - paragraph [ref=e41]: AI & Data Science student with hands-on experience in machine learning, deep learning, and full-stack development. Skilled in Python, TensorFlow, and computer vision with proven ability to build production-ready solutions.
+        - generic [ref=e42]:
+          - button "View Portfolio" [ref=e43] [cursor=pointer]:
+            - text: View Portfolio
+            - img
+          - button "Contact Me" [ref=e44] [cursor=pointer]
+          - link "Download Resume" [ref=e45] [cursor=pointer]:
+            - /url: /Sanket_Chauhan_Resume.pdf
+            - img
+            - text: Download Resume
+        - generic [ref=e46]:
+          - link [ref=e47] [cursor=pointer]:
+            - /url: https://github.com/Sane219
+            - img [ref=e48]
+          - link [ref=e51] [cursor=pointer]:
+            - /url: https://leetcode.com/u/Sanket6766/
+            - img [ref=e52]
+          - link [ref=e55] [cursor=pointer]:
+            - /url: mailto:sanketchauhan0987@gmail.com
+            - img [ref=e56]
+      - generic [ref=e60]:
+        - img "Sanket Chauhan" [ref=e63]
+        - generic [ref=e65]: 🤖
+        - generic [ref=e67]: 📊
+        - generic [ref=e69]: ⚡
+        - generic [ref=e71]: 💡
+    - generic [ref=e74]:
+      - heading "About Me" [level=2] [ref=e76]
+      - generic [ref=e78]:
+        - generic [ref=e79]:
+          - heading "Professional Summary" [level=3] [ref=e80]
+          - paragraph [ref=e81]: AI & Data Science student with hands-on experience in machine learning, deep learning, and full-stack development. Skilled in Python, TensorFlow, and computer vision with proven ability to build production-ready solutions including stock prediction models, real-time sign language interpreters, and tax calculation systems.
+          - heading "Professional Experience" [level=3] [ref=e82]
+          - generic [ref=e83]:
+            - generic [ref=e85]:
+              - img [ref=e87]
+              - generic [ref=e90]:
+                - heading "Summer Trainee – AI Bots" [level=4] [ref=e91]
+                - paragraph [ref=e92]: IBM | Remote, Delhi, India
+                - generic [ref=e93]:
+                  - img [ref=e94]
+                  - generic [ref=e96]: Jul 2025 – Aug 2025
+                - list [ref=e97]:
+                  - listitem [ref=e98]: • Engineered AI chatbots using IBM Watson and Python
+                  - listitem [ref=e99]: • Fine-tuned transformer models (BERT, GPT) for dialogue
+                  - listitem [ref=e100]: • Designed RESTful APIs for bot integration
+            - generic [ref=e102]:
+              - img [ref=e104]
+              - generic [ref=e107]:
+                - heading "Data Science Intern" [level=4] [ref=e108]
+                - paragraph [ref=e109]: CantiLever.in | Remote, Delhi, India
+                - generic [ref=e110]:
+                  - img [ref=e111]
+                  - generic [ref=e113]: Jul 2025 – Dec 2025
+                - list [ref=e114]:
+                  - listitem [ref=e115]: • Developed NLP pipelines for resume parsing
+                  - listitem [ref=e116]: • Built ATS optimization engine using semantic matching
+                  - listitem [ref=e117]: • Created Streamlit interface for dynamic optimization
+        - generic [ref=e118]:
+          - heading "Education" [level=3] [ref=e119]
+          - generic [ref=e122]:
+            - img [ref=e124]
+            - generic [ref=e127]:
+              - heading "BTech in Artificial Intelligence & Data Science" [level=4] [ref=e128]
+              - paragraph [ref=e129]: Maharaja Agrasen Institute of Technology, Delhi
+              - generic [ref=e130]:
+                - img [ref=e131]
+                - generic [ref=e133]: 2022 – 2026
+          - heading "Certifications" [level=3] [ref=e134]
+          - generic [ref=e135]:
+            - generic [ref=e136]:
+              - img [ref=e137]
+              - generic [ref=e140]: Power BI Data Modelling Basics
+            - generic [ref=e141]:
+              - img [ref=e142]
+              - generic [ref=e145]: ChatGPT Prompt Engineering
+            - generic [ref=e146]:
+              - img [ref=e147]
+              - generic [ref=e150]: Data Structures and Algorithms
+            - generic [ref=e151]:
+              - img [ref=e152]
+              - generic [ref=e155]: Google Analytics Certification
+          - heading "Achievements" [level=3] [ref=e156]
+          - generic [ref=e157]:
+            - generic [ref=e158]:
+              - generic [ref=e159]: 🏆
+              - generic [ref=e160]: LeetCode 100 Days Badge 2025
+            - generic [ref=e161]:
+              - generic [ref=e162]: 🏆
+              - generic [ref=e163]: Big Shot Mock Stock Competition
+    - generic [ref=e165]:
+      - generic [ref=e166]:
+        - heading "Skills & Expertise" [level=2] [ref=e167]
+        - paragraph [ref=e169]: A comprehensive toolkit for building intelligent solutions and data-driven applications
+      - generic [ref=e170]:
+        - generic [ref=e171]:
+          - img [ref=e173]
+          - heading "Programming" [level=3] [ref=e176]
+          - generic [ref=e177]:
+            - generic [ref=e180]: Python
+            - generic [ref=e183]: Java
+            - generic [ref=e186]: C++
+            - generic [ref=e189]: SQL
+        - generic [ref=e190]:
+          - img [ref=e192]
+          - heading "AI/ML" [level=3] [ref=e202]
+          - generic [ref=e203]:
+            - generic [ref=e206]: TensorFlow
+            - generic [ref=e209]: Keras
+            - generic [ref=e212]: CNN
+            - generic [ref=e215]: NLP
+        - generic [ref=e216]:
+          - img [ref=e218]
+          - heading "Data Science" [level=3] [ref=e220]
+          - generic [ref=e221]:
+            - generic [ref=e224]: Machine Learning
+            - generic [ref=e227]: Computer Vision
+            - generic [ref=e230]: LSTM
+            - generic [ref=e233]: Scikit-learn
+        - generic [ref=e234]:
+          - img [ref=e236]
+          - heading "Tools & Platforms" [level=3] [ref=e239]
+          - generic [ref=e240]:
+            - generic [ref=e243]: IBM Watson
+            - generic [ref=e246]: Streamlit
+            - generic [ref=e249]: REST APIs
+            - generic [ref=e252]: GitHub
+      - generic [ref=e253]:
+        - heading "Services I Offer" [level=3] [ref=e254]
+        - generic [ref=e255]:
+          - generic [ref=e256]:
+            - generic [ref=e257]: 🤖
+            - heading "AI/ML Model Development" [level=4] [ref=e258]
+            - paragraph [ref=e259]: LSTM, CNN models with TensorFlow & Keras
+          - generic [ref=e260]:
+            - generic [ref=e261]: 📝
+            - heading "NLP & Text Processing" [level=4] [ref=e262]
+            - paragraph [ref=e263]: Resume parsing, semantic matching, BERT/GPT
+          - generic [ref=e264]:
+            - generic [ref=e265]: 👁️
+            - heading "Computer Vision" [level=4] [ref=e266]
+            - paragraph [ref=e267]: Real-time detection with MediaPipe & OpenCV
+          - generic [ref=e268]:
+            - generic [ref=e269]: 💬
+            - heading "AI Chatbots" [level=4] [ref=e270]
+            - paragraph [ref=e271]: IBM Watson bots with intent recognition
+    - generic [ref=e278]:
+      - generic [ref=e279]:
+        - generic [ref=e280]:
+          - img [ref=e281]
+          - heading "Featured Projects" [level=2] [ref=e283]
+          - img [ref=e284]
+        - paragraph [ref=e287]: Showcasing my expertise in AI, machine learning, and data science through real-world applications
+      - generic [ref=e288]:
+        - generic [ref=e290]:
+          - generic [ref=e292]:
+            - img "Deep Learning Stock Predictor" [ref=e293]
+            - generic [ref=e295]: Completed
+          - generic [ref=e298]:
+            - generic [ref=e300]:
+              - img [ref=e301]
+              - generic [ref=e303]: Jun 2025
+            - heading "Deep Learning Stock Predictor" [level=3] [ref=e304]
+            - paragraph [ref=e305]: Built LSTM-based forecasting model for top 10 profitable stocks with 50-day horizon. Engineered 20+ technical indicators (MACD, RSI, Bollinger Bands) using 5 years of data. Achieved RMSE of 0.0321 on validation set.
+            - generic [ref=e306]:
+              - heading "Technologies Used:" [level=4] [ref=e307]:
+                - img [ref=e308]
+                - text: "Technologies Used:"
+              - generic [ref=e310]:
+                - generic [ref=e311]: Python
+                - generic [ref=e312]: TensorFlow
+                - generic [ref=e313]: LSTM
+                - generic [ref=e314]: yfinance
+                - generic [ref=e315]: Scikit-learn
+                - generic [ref=e316]: Technical Analysis
+            - link "View Code" [ref=e318] [cursor=pointer]:
+              - /url: https://github.com/Sane219
+              - img
+              - text: View Code
+        - generic [ref=e320]:
+          - generic [ref=e322]:
+            - img "Real-Time Sign Language Interpreter" [ref=e323]
+            - generic [ref=e325]: Completed
+          - generic [ref=e328]:
+            - generic [ref=e330]:
+              - img [ref=e331]
+              - generic [ref=e333]: May 2025
+            - heading "Real-Time Sign Language Interpreter" [level=3] [ref=e334]
+            - paragraph [ref=e335]: Developed ASL interpreter using MediaPipe for hand tracking and CNN for gesture classification. Trained on 29 classes (A-Z, space, delete, nothing) with real-time recognition and custom preprocessing pipeline.
+            - generic [ref=e336]:
+              - heading "Technologies Used:" [level=4] [ref=e337]:
+                - img [ref=e338]
+                - text: "Technologies Used:"
+              - generic [ref=e340]:
+                - generic [ref=e341]: Python
+                - generic [ref=e342]: OpenCV
+                - generic [ref=e343]: MediaPipe
+                - generic [ref=e344]: TensorFlow
+                - generic [ref=e345]: CNN
+                - generic [ref=e346]: Computer Vision
+            - link "View Code" [ref=e348] [cursor=pointer]:
+              - /url: https://github.com/Sane219
+              - img
+              - text: View Code
+        - generic [ref=e350]:
+          - generic [ref=e352]:
+            - img "TaxBot 2025 – Indian Income Tax Assistant" [ref=e353]
+            - generic [ref=e355]: Completed
+          - generic [ref=e358]:
+            - generic [ref=e360]:
+              - img [ref=e361]
+              - generic [ref=e363]: Jul 2025
+            - heading "TaxBot 2025 – Indian Income Tax Assistant" [level=3] [ref=e364]
+            - paragraph [ref=e365]: Created interactive web app for Indian tax calculations under New Tax Regime (FY 2024-26). Implemented dynamic tax engine with salary, business, rental, and capital gains support with PDF reports.
+            - generic [ref=e366]:
+              - heading "Technologies Used:" [level=4] [ref=e367]:
+                - img [ref=e368]
+                - text: "Technologies Used:"
+              - generic [ref=e370]:
+                - generic [ref=e371]: Python
+                - generic [ref=e372]: Streamlit
+                - generic [ref=e373]: Pandas
+                - generic [ref=e374]: Plotly
+                - generic [ref=e375]: NumPy
+                - generic [ref=e376]: PDF Generation
+            - link "View Code" [ref=e378] [cursor=pointer]:
+              - /url: https://github.com/Sane219
+              - img
+              - text: View Code
+      - generic [ref=e382]:
+        - generic [ref=e383]:
+          - img [ref=e384]
+          - heading "Explore More Projects" [level=3] [ref=e386]
+          - img [ref=e387]
+        - paragraph [ref=e389]: Discover additional projects, experiments, and open-source contributions on my GitHub profile
+        - link "View All Projects on GitHub" [ref=e390] [cursor=pointer]:
+          - /url: https://github.com/Sane219
+          - img
+          - text: View All Projects on GitHub
+          - img
+    - generic [ref=e392]:
+      - generic [ref=e393]:
+        - heading "Get In Touch" [level=2] [ref=e394]
+        - paragraph [ref=e396]: I'm always open to discussing new opportunities, collaborations, or just having a chat about AI and technology
+      - generic [ref=e397]:
+        - generic [ref=e398]:
+          - heading "Let's Connect" [level=3] [ref=e399]
+          - generic [ref=e400]:
+            - generic [ref=e401]:
+              - img [ref=e403]
+              - generic [ref=e405]:
+                - paragraph [ref=e406]: Phone
+                - link "+91 8700592725" [ref=e407] [cursor=pointer]:
+                  - /url: tel:+918700592725
+            - generic [ref=e408]:
+              - img [ref=e410]
+              - generic [ref=e413]:
+                - paragraph [ref=e414]: Email
+                - link "sanketchauhan0987@gmail.com" [ref=e415] [cursor=pointer]:
+                  - /url: mailto:sanketchauhan0987@gmail.com
+            - generic [ref=e416]:
+              - img [ref=e418]
+              - generic [ref=e422]:
+                - paragraph [ref=e423]: LinkedIn
+                - link "sanket-chauhan-2b8511285" [ref=e424] [cursor=pointer]:
+                  - /url: https://linkedin.com/in/sanket-chauhan-2b8511285
+            - generic [ref=e425]:
+              - img [ref=e427]
+              - generic [ref=e430]:
+                - paragraph [ref=e431]: GitHub
+                - link "Sane219" [ref=e432] [cursor=pointer]:
+                  - /url: https://github.com/Sane219
+            - generic [ref=e433]:
+              - img [ref=e435]
+              - generic [ref=e438]:
+                - paragraph [ref=e439]: LeetCode
+                - link "Sanket6766" [ref=e440] [cursor=pointer]:
+                  - /url: https://leetcode.com/u/Sanket6766/
+            - generic [ref=e441]:
+              - img [ref=e443]
+              - generic [ref=e446]:
+                - paragraph [ref=e447]: Location
+                - text: Ghaziabad, UP, India
+          - generic [ref=e448]:
+            - heading "Open to Opportunities" [level=4] [ref=e449]
+            - paragraph [ref=e450]: I'm actively seeking Software Engineer roles and exciting projects in AI/ML, data science, and innovative technology solutions.
+        - generic [ref=e451]:
+          - heading "Send a Message" [level=3] [ref=e452]
+          - generic [ref=e453]:
+            - generic [ref=e454]:
+              - generic [ref=e455]: Your Name
+              - textbox "Your Name" [ref=e456]:
+                - /placeholder: Enter your full name
+            - generic [ref=e457]:
+              - generic [ref=e458]: Email Address
+              - textbox "Email Address" [ref=e459]:
+                - /placeholder: Enter your email
+            - generic [ref=e460]:
+              - generic [ref=e461]: Message
+              - textbox "Message" [ref=e462]:
+                - /placeholder: Tell me about your project or how we can collaborate...
+            - button "Send Message" [ref=e463] [cursor=pointer]:
+              - img
+              - text: Send Message
+    - contentinfo [ref=e464]:
+      - generic [ref=e466]:
+        - paragraph [ref=e467]: © 2025 Sanket Chauhan. All rights reserved.
+        - paragraph [ref=e468]: Built with React, TypeScript, and Tailwind CSS

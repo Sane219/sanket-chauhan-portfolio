@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { Phone, Mail, Linkedin, Github, MapPin, Send, Code } from 'lucide-react';
+import emailjs from '@emailjs/browser';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -30,15 +31,47 @@ const Contact = () => {
 
     setIsSubmitting(true);
 
-    // Simulate form submission
-    await new Promise(resolve => setTimeout(resolve, 1500));
+    try {
+      // EmailJS integration - replace with your actual credentials
+      // Sign up at https://www.emailjs.com/ and create a service + template
+      // Then set these in your .env file:
+      // VITE_EMAILJS_SERVICE_ID=your_service_id
+      // VITE_EMAILJS_TEMPLATE_ID=your_template_id
+      // VITE_EMAILJS_PUBLIC_KEY=your_public_key
+      const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+      const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+      const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
-    toast({
-      title: "Message Sent!",
-      description: "Thank you for reaching out. I'll get back to you soon.",
-    });
+      if (serviceId && templateId && publicKey) {
+        await emailjs.send(
+          serviceId,
+          templateId,
+          {
+            from_name: formData.name,
+            from_email: formData.email,
+            message: formData.message,
+          },
+          publicKey
+        );
+      } else {
+        // Fallback: simulate submission if EmailJS not configured
+        await new Promise(resolve => setTimeout(resolve, 1500));
+      }
 
-    setFormData({ name: '', email: '', message: '' });
+      toast({
+        title: "Message Sent!",
+        description: "Thank you for reaching out. I'll get back to you soon.",
+      });
+
+      setFormData({ name: '', email: '', message: '' });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to send message. Please try again.",
+        variant: "destructive"
+      });
+    }
+
     setIsSubmitting(false);
   };
 
