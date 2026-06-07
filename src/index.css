@@ -129,6 +129,128 @@
    ──────────────────────────────────────────────────────────── */
 
 @layer components {
+  /* Macro-typography — display headings, Swiss industrial scale.
+     Letter-spacing capped at -0.04em so glyphs don't touch. */
+  .macro {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-weight: 800;
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+  }
+
+  .macro-tight {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+  }
+
+  /* Section numeral — architectural anchor at top-left of each section */
+  .section-numeral {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-weight: 700;
+    font-size: clamp(3.5rem, 8vw, 6.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section-numeral-amber {
+    color: var(--amber-dim);
+  }
+
+  /* Industrial marker — REV, UNIT/D-01, REC, TYP — used as structural decoration */
+  .industrial-marker {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .industrial-marker-amber {
+    color: var(--amber-dim);
+  }
+
+  /* Crosshair — rendered as ::before/::after pair at grid intersections */
+  .crosshair {
+    position: relative;
+  }
+  .crosshair::before,
+  .crosshair::after {
+    content: "+";
+    position: absolute;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px;
+    color: var(--ink-faint);
+    line-height: 1;
+  }
+  .crosshair::before {
+    top: -6px;
+    left: -7px;
+  }
+  .crosshair::after {
+    bottom: -10px;
+    right: -7px;
+  }
+
+  /* Barcode — repeating vertical lines, used as side ornament */
+  .barcode {
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--ink-faint) 0 1px,
+      transparent 1px 3px,
+      var(--ink-faint) 3px 4px,
+      transparent 4px 7px
+    );
+  }
+
+  .barcode-amber {
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--amber-dim) 0 1px,
+      transparent 1px 3px,
+      var(--amber-dim) 3px 4px,
+      transparent 4px 7px
+    );
+  }
+
+  /* Halftone dot field — for image and large-typography treatment */
+  .halftone {
+    background-image: radial-gradient(
+      circle at 1px 1px,
+      var(--amber-dim) 1px,
+      transparent 1.5px
+    );
+    background-size: 5px 5px;
+  }
+
+  .halftone-dim {
+    background-image: radial-gradient(
+      circle at 1px 1px,
+      var(--ink-faint) 1px,
+      transparent 1.5px
+    );
+    background-size: 5px 5px;
+  }
+
+  /* Terminal-green signal — ONE specific use only per the brutalist rule */
+  .signal-green {
+    color: var(--ok);
+  }
+
+  /* Registry / copyright as structural mark */
+  .reg-mark {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--ink-faint);
+  }
+
   /* Phosphor text glow — used sparingly on display headings */
   .phosphor {
     text-shadow:
@@ -266,8 +388,190 @@
     .animate-phosphor-flicker,
     .animate-scan-drift,
     .animate-reel,
-    .animate-glow-pulse {
+    .animate-glow-pulse,
+    .animate-hero-rise,
+    .animate-syscall-in,
+    .animate-boot-in,
+    .animate-scroll-hint,
+    .animate-git-pulse,
+    .animate-marquee {
       animation: none !important;
     }
+    .animate-hero-rise,
+    .animate-syscall-in,
+    .animate-boot-in {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+}
+
+/* ────────────────────────────────────────────────────────────
+   ANIMATIONS — terminal-native motion library
+   ──────────────────────────────────────────────────────────── */
+
+@layer utilities {
+  /* Hero block: rise + reveal on mount */
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+      filter: blur(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+  }
+  .animate-hero-rise {
+    opacity: 0;
+    animation: hero-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  /* Syscall line: type-style slide-in */
+  @keyframes syscall-in {
+    from {
+      opacity: 0;
+      transform: translateX(-6px);
+      background: var(--bg-hover);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+      background: transparent;
+    }
+  }
+  .animate-syscall-in {
+    animation: syscall-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Boot line: subtle fade + slide */
+  @keyframes boot-in {
+    from {
+      opacity: 0;
+      transform: translateY(2px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .animate-boot-in {
+    animation: boot-in 220ms ease-out both;
+  }
+
+  /* Scroll hint: gentle bob */
+  @keyframes scroll-hint {
+    0%,
+    100% {
+      opacity: 0.4;
+      transform: translateY(0);
+    }
+    50% {
+      opacity: 0.9;
+      transform: translateY(4px);
+    }
+  }
+  .animate-scroll-hint {
+    animation: scroll-hint 2.4s ease-in-out infinite;
+  }
+
+  /* Git HEAD halo */
+  @keyframes git-pulse {
+    0% {
+      transform: scale(1);
+      opacity: 0.45;
+    }
+    70% {
+      transform: scale(1.8);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 0;
+    }
+  }
+  .animate-git-pulse {
+    animation: git-pulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* Endless horizontal scroll for status marquees */
+  @keyframes marquee {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+  .animate-marquee {
+    animation: marquee 38s linear infinite;
+  }
+
+  /* Soft card glow on hover (used by project cards) */
+  .card-hover-glow {
+    transition: border-color 200ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 240ms ease;
+  }
+  .card-hover-glow:hover {
+    transform: translateY(-2px);
+    border-color: var(--amber);
+    box-shadow: 0 12px 32px -20px var(--amber-glow), inset 0 0 0 1px var(--amber-dim);
+  }
+
+  /* Sweep-in shimmer used on featured cards & buttons */
+  @keyframes sweep {
+    0% {
+      transform: translateX(-120%) skewX(-12deg);
+      opacity: 0;
+    }
+    40% {
+      opacity: 0.6;
+    }
+    100% {
+      transform: translateX(220%) skewX(-12deg);
+      opacity: 0;
+    }
+  }
+  .sweep-on-hover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 30%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--amber-glow),
+      transparent
+    );
+    pointer-events: none;
+    opacity: 0;
+  }
+  .sweep-on-hover:hover::after {
+    animation: sweep 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Section eyebrow — animated underline on hover/view */
+  .section-divider {
+    position: relative;
+  }
+  .section-divider::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto auto 0;
+    height: 1px;
+    width: 100%;
+    background: linear-gradient(
+      to right,
+      transparent 0%,
+      var(--amber-dim) 12%,
+      var(--amber) 50%,
+      var(--amber-dim) 88%,
+      transparent 100%
+    );
+    opacity: 0.5;
   }
 }
