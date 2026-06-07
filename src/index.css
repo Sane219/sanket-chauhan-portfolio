@@ -2,142 +2,272 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ────────────────────────────────────────────────────────────
+   OPERATOR TERMINAL — design tokens
+   Palette: IBM 3270 amber on warm near-black phosphor.
+   One alarm-red (alert), one status-green (ok). No purples, no neon glow.
+   ──────────────────────────────────────────────────────────── */
+
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.75rem;
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --bg-base:      oklch(0.13 0.008 80);
+    --bg-panel:     oklch(0.165 0.010 80);
+    --bg-elevated:  oklch(0.205 0.012 80);
+    --bg-hover:     oklch(0.235 0.014 80);
+    --rule:         oklch(0.28 0.010 80);
+    --rule-bright:  oklch(0.42 0.015 80);
+    --ink:          oklch(0.94 0.020 80);
+    --ink-dim:      oklch(0.78 0.060 75);
+    --ink-muted:    oklch(0.58 0.030 80);
+    --ink-faint:    oklch(0.40 0.020 80);
+    --amber:        oklch(0.82 0.165 75);
+    --amber-dim:    oklch(0.68 0.140 75);
+    --amber-glow:   oklch(0.82 0.165 75 / 0.35);
+    --alert:        oklch(0.66 0.230 28);
+    --ok:           oklch(0.78 0.150 145);
+
+    /* shadcn surface tokens — re-mapped to terminal */
+    --background: 70 6% 10%;
+    --foreground: 60 8% 92%;
+    --card: 70 7% 13%;
+    --card-foreground: 60 8% 92%;
+    --popover: 70 7% 13%;
+    --popover-foreground: 60 8% 92%;
+    --primary: 38 88% 60%;
+    --primary-foreground: 70 12% 10%;
+    --secondary: 70 6% 18%;
+    --secondary-foreground: 60 8% 92%;
+    --muted: 70 6% 18%;
+    --muted-foreground: 50 6% 60%;
+    --accent: 70 6% 20%;
+    --accent-foreground: 60 8% 92%;
+    --destructive: 12 80% 55%;
+    --destructive-foreground: 60 8% 92%;
+    --border: 70 6% 22%;
+    --input: 70 6% 22%;
+    --ring: 38 88% 60%;
+    --radius: 0px;
+    --sidebar-background: 70 8% 10%;
+    --sidebar-foreground: 60 6% 80%;
+    --sidebar-primary: 38 88% 60%;
+    --sidebar-primary-foreground: 70 12% 10%;
+    --sidebar-accent: 70 8% 18%;
+    --sidebar-accent-foreground: 60 8% 92%;
+    --sidebar-border: 70 8% 18%;
+    --sidebar-ring: 38 88% 60%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* Identical to :root — site is locked to terminal dark.
+       Class still applied for shadcn dark: variants to engage. */
+    --background: 70 6% 10%;
+    --foreground: 60 8% 92%;
+    --card: 70 7% 13%;
+    --card-foreground: 60 8% 92%;
+    --popover: 70 7% 13%;
+    --popover-foreground: 60 8% 92%;
+    --primary: 38 88% 60%;
+    --primary-foreground: 70 12% 10%;
+    --secondary: 70 6% 18%;
+    --secondary-foreground: 60 8% 92%;
+    --muted: 70 6% 18%;
+    --muted-foreground: 50 6% 60%;
+    --accent: 70 6% 20%;
+    --accent-foreground: 60 8% 92%;
+    --destructive: 12 80% 55%;
+    --destructive-foreground: 60 8% 92%;
+    --border: 70 6% 22%;
+    --input: 70 6% 22%;
+    --ring: 38 88% 60%;
   }
 }
 
 @layer base {
   * {
     @apply border-border;
-  }
-
-  body {
-    @apply bg-background text-foreground;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    -webkit-tap-highlight-color: transparent;
   }
 
   html {
     scroll-behavior: smooth;
+    background-color: var(--bg-base);
   }
 
-  /* Custom scrollbar */
-  ::-webkit-scrollbar {
-    width: 8px;
+  body {
+    @apply font-mono;
+    background-color: var(--bg-base);
+    color: var(--ink);
+    font-feature-settings: "calt" 1, "ss01" 1, "cv01" 1, "cv02" 1, "zero" 1;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
-  ::-webkit-scrollbar-track {
-    @apply bg-muted;
+  ::selection {
+    background-color: var(--amber);
+    color: var(--bg-base);
   }
 
+  /* Scrollbar — terminal style */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg-base); }
   ::-webkit-scrollbar-thumb {
-    @apply bg-muted-foreground/30 rounded-full;
+    background: var(--rule);
+    border: 2px solid var(--bg-base);
   }
+  ::-webkit-scrollbar-thumb:hover { background: var(--amber-dim); }
 
-  ::-webkit-scrollbar-thumb:hover {
-    @apply bg-muted-foreground/50;
+  /* Focus rings — amber, sharp */
+  :focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
   }
 }
 
+/* ────────────────────────────────────────────────────────────
+   COMPONENTS
+   ──────────────────────────────────────────────────────────── */
+
 @layer components {
-  .gradient-text {
-    @apply bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text text-transparent;
+  /* Phosphor text glow — used sparingly on display headings */
+  .phosphor {
+    text-shadow:
+      0 0 14px var(--amber-glow),
+      0 0 32px oklch(0.82 0.165 75 / 0.12);
   }
 
-  .glass {
-    @apply bg-white/10 backdrop-blur-xl border border-white/20;
+  .phosphor-soft {
+    text-shadow: 0 0 10px var(--amber-glow);
   }
 
-  .dark .glass {
-    @apply bg-black/20 border-white/10;
+  /* Blinking block cursor */
+  .term-cursor::after {
+    content: "▍";
+    color: var(--amber);
+    margin-left: 0.15em;
+    animation: cursor-blink 1.05s steps(1) infinite;
   }
 
-  .glow-cyan {
-    box-shadow: 0 0 20px rgba(6, 182, 212, 0.3);
+  .term-cursor-inline::after {
+    content: "▍";
+    color: var(--amber);
+    display: inline-block;
+    margin-left: 0.1em;
+    animation: cursor-blink 1.05s steps(1) infinite;
   }
 
-  .glow-blue {
-    box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+  /* Section heading — `$ command` style */
+  .prompt::before {
+    content: "$ ";
+    color: var(--amber);
   }
 
-  .glow-purple {
-    box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+  .prompt-user::before {
+    content: "sanket@chauhan:~$ ";
+    color: var(--amber);
+    opacity: 0.75;
   }
 
-  .text-gradient {
-    @apply bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text text-transparent;
+  /* Hairline divider — used in `display:grid; gap:1px` constructions */
+  .hairline {
+    background: var(--rule);
+    height: 1px;
+    width: 100%;
   }
 
-  .border-gradient {
-    border-image: linear-gradient(to right, #06b6d4, #3b82f6, #8b5cf6) 1;
+  .vhairline {
+    background: var(--rule);
+    width: 1px;
+    height: 100%;
   }
 
-  .bg-grid {
-    background-size: 50px 50px;
-    background-image: linear-gradient(to right, rgba(6, 182, 212, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(6, 182, 212, 0.05) 1px, transparent 1px);
+  /* Tag pill — square, brutalist */
+  .tag {
+    @apply inline-flex items-center px-1.5 py-0.5 text-[11px] uppercase tracking-wider;
+    color: var(--ink-dim);
+    border: 1px solid var(--rule);
+    background: var(--bg-panel);
   }
 
-  .dark .bg-grid {
-    background-image: linear-gradient(to right, rgba(6, 182, 212, 0.1) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(6, 182, 212, 0.1) 1px, transparent 1px);
+  .tag-amber {
+    @apply inline-flex items-center px-1.5 py-0.5 text-[11px] uppercase tracking-wider;
+    color: var(--amber);
+    border: 1px solid var(--amber);
+    background: transparent;
+  }
+
+  /* Status dot */
+  .status-dot {
+    @apply inline-block h-2 w-2 align-middle;
+  }
+}
+
+/* ────────────────────────────────────────────────────────────
+   UTILITIES — scanlines, CRT overlay, terminal frame
+   All applied to FIXED, pointer-events-none layers (perf rule).
+   ──────────────────────────────────────────────────────────── */
+
+@layer utilities {
+  /* Subtle CRT scanlines — fixed overlay, very low opacity */
+  .scanlines {
+    background-image: repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 2px,
+      rgba(0, 0, 0, 0.18) 3px,
+      rgba(0, 0, 0, 0.18) 4px
+    );
+  }
+
+  /* CRT vignette — radial darken at edges */
+  .crt-vignette {
+    background: radial-gradient(
+      ellipse at center,
+      transparent 55%,
+      rgba(0, 0, 0, 0.42) 100%
+    );
+  }
+
+  /* Faint dot grid — replaces the cyan grid */
+  .dotgrid {
+    background-image: radial-gradient(
+      circle at 1px 1px,
+      var(--rule) 1px,
+      transparent 0
+    );
+    background-size: 32px 32px;
+  }
+
+  /* Noise / grain overlay (fixed) */
+  .noise {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.45 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    background-size: 160px 160px;
+    mix-blend-mode: overlay;
+  }
+
+  /* Underline that draws on hover */
+  .underline-amber {
+    background-image: linear-gradient(var(--amber), var(--amber));
+    background-position: 0 100%;
+    background-size: 0 1px;
+    background-repeat: no-repeat;
+    transition: background-size 0.28s ease-out;
+  }
+  .underline-amber:hover,
+  .underline-amber:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  /* Reduced-motion override */
+  @media (prefers-reduced-motion: reduce) {
+    .term-cursor::after,
+    .term-cursor-inline::after,
+    .animate-cursor-blink,
+    .animate-phosphor-flicker,
+    .animate-scan-drift,
+    .animate-reel,
+    .animate-glow-pulse {
+      animation: none !important;
+    }
   }
 }

@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import animate from "tailwindcss-animate";
 
 export default {
 	darkMode: ["class"],
@@ -12,12 +13,17 @@ export default {
 	theme: {
 		container: {
 			center: true,
-			padding: '2rem',
+			padding: '1.5rem',
 			screens: {
 				'2xl': '1400px'
 			}
 		},
 		extend: {
+			fontFamily: {
+				mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+				display: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+				vt: ['"VT323"', 'ui-monospace', 'monospace'],
+			},
 			colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
@@ -52,61 +58,77 @@ export default {
 					DEFAULT: 'hsl(var(--card))',
 					foreground: 'hsl(var(--card-foreground))'
 				},
-				sidebar: {
-					DEFAULT: 'hsl(var(--sidebar-background))',
-					foreground: 'hsl(var(--sidebar-foreground))',
-					primary: 'hsl(var(--sidebar-primary))',
-					'primary-foreground': 'hsl(var(--sidebar-primary-foreground))',
-					accent: 'hsl(var(--sidebar-accent))',
-					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
-					border: 'hsl(var(--sidebar-border))',
-					ring: 'hsl(var(--sidebar-ring))'
-				}
+				/* Terminal palette — semantic tokens */
+				bg: {
+					base: 'var(--bg-base)',
+					panel: 'var(--bg-panel)',
+					elevated: 'var(--bg-elevated)',
+					hover: 'var(--bg-hover)',
+				},
+				rule: 'var(--rule)',
+				'rule-bright': 'var(--rule-bright)',
+				ink: {
+					DEFAULT: 'var(--ink)',
+					dim: 'var(--ink-dim)',
+					muted: 'var(--ink-muted)',
+					faint: 'var(--ink-faint)',
+				},
+				amber: {
+					DEFAULT: 'var(--amber)',
+					dim: 'var(--amber-dim)',
+					glow: 'var(--amber-glow)',
+				},
+				alert: 'var(--alert)',
+				ok: 'var(--ok)',
 			},
 			borderRadius: {
-				lg: 'var(--radius)',
-				md: 'calc(var(--radius) - 2px)',
-				sm: 'calc(var(--radius) - 4px)'
+				lg: '0px',
+				md: '0px',
+				sm: '0px',
+				none: '0px',
+				DEFAULT: '0px',
 			},
-		keyframes: {
-			'accordion-down': {
-				from: { height: '0' },
-				to: { height: 'var(--radix-accordion-content-height)' }
+			keyframes: {
+				'accordion-down': {
+					from: { height: '0' },
+					to: { height: 'var(--radix-accordion-content-height)' }
+				},
+				'accordion-up': {
+					from: { height: 'var(--radix-accordion-content-height)' },
+					to: { height: '0' }
+				},
+				'cursor-blink': {
+					'0%, 49%': { opacity: '1' },
+					'50%, 100%': { opacity: '0' },
+				},
+				'phosphor-flicker': {
+					'0%, 100%': { opacity: '1' },
+					'94%': { opacity: '0.96' },
+					'96%': { opacity: '0.9' },
+				},
+				'scan-drift': {
+					'0%': { transform: 'translateY(0)' },
+					'100%': { transform: 'translateY(4px)' },
+				},
+				'reel': {
+					'0%': { transform: 'translateX(0)' },
+					'100%': { transform: 'translateX(-50%)' },
+				},
+				'glow-pulse': {
+					'0%, 100%': { opacity: '0.85' },
+					'50%': { opacity: '1' },
+				},
 			},
-			'accordion-up': {
-				from: { height: 'var(--radix-accordion-content-height)' },
-				to: { height: '0' }
+			animation: {
+				'accordion-down': 'accordion-down 0.2s ease-out',
+				'accordion-up': 'accordion-up 0.2s ease-out',
+				'cursor-blink': 'cursor-blink 1.05s steps(1) infinite',
+				'phosphor-flicker': 'phosphor-flicker 6s ease-in-out infinite',
+				'scan-drift': 'scan-drift 8s linear infinite alternate',
+				'reel': 'reel 40s linear infinite',
+				'glow-pulse': 'glow-pulse 3.2s ease-in-out infinite',
 			},
-			'float': {
-				'0%, 100%': { transform: 'translateY(0px)' },
-				'50%': { transform: 'translateY(-20px)' },
-			},
-			'glow': {
-				'0%, 100%': { opacity: '0.4' },
-				'50%': { opacity: '0.8' },
-			},
-			'shimmer': {
-				'0%': { backgroundPosition: '-200% 0' },
-				'100%': { backgroundPosition: '200% 0' },
-			},
-			'orbit': {
-				'0%': { transform: 'rotate(0deg) translateX(120px) rotate(0deg)' },
-				'100%': { transform: 'rotate(360deg) translateX(120px) rotate(-360deg)' },
-			},
-		},
-		animation: {
-			'accordion-down': 'accordion-down 0.2s ease-out',
-			'accordion-up': 'accordion-up 0.2s ease-out',
-			'float': 'float 6s ease-in-out infinite',
-			'glow': 'glow 3s ease-in-out infinite',
-			'shimmer': 'shimmer 2s linear infinite',
-			'orbit': 'orbit 20s linear infinite',
-		},
-		backgroundImage: {
-			'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-			'gradient-conic': 'conic-gradient(var(--tw-gradient-stops))',
-		}
 		}
 	},
-	plugins: [require("tailwindcss-animate")],
+	plugins: [animate],
 } satisfies Config;

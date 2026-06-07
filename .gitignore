@@ -17,6 +17,10 @@ dist-ssr
 opencode.json
 opencode.json:Zone.Identifier
 
+# Agent skills — local tooling, not part of the site
+.agents/
+skills-lock.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

@@ -1,188 +1,197 @@
-import { motion } from 'motion/react';
-import { Code, Brain, BarChart3, Settings, Eye, Server, Database, Wrench } from 'lucide-react';
-import { ScrollReveal, StaggerContainer, StaggerItem } from './Animations';
+import { useState } from "react";
+import { cn } from "@/lib/utils";
+import { TerminalChrome } from "@/components/TerminalChrome";
 
-const Skills = () => {
-  const skillCategories = [
-    {
-      title: 'Languages',
-      icon: Code,
-      skills: ['Python', 'TypeScript', 'JavaScript', 'Java', 'C++', 'SQL'],
-      gradient: 'from-cyan-500 to-blue-600',
-      bgGradient: 'from-cyan-500/10 to-blue-600/10',
-    },
-    {
-      title: 'AI / ML',
-      icon: Brain,
-      skills: ['TensorFlow', 'Keras', 'Scikit-learn', 'vLLM', 'BERT', 'GPT', 'Transformer Fine-tuning', 'LLM Inference'],
-      gradient: 'from-purple-500 to-pink-600',
-      bgGradient: 'from-purple-500/10 to-pink-600/10',
-    },
-    {
-      title: 'AI Agents & NLP',
-      icon: Server,
-      skills: ['Agentic Workflows', 'IBM Watson', 'Intent Classification', 'Entity Extraction', 'Semantic Embeddings', 'NLP Pipelines'],
-      gradient: 'from-indigo-500 to-violet-600',
-      bgGradient: 'from-indigo-500/10 to-violet-600/10',
-    },
-    {
-      title: 'Computer Vision',
-      icon: Eye,
-      skills: ['OpenCV', 'MediaPipe', 'CNN', 'Image Classification', 'Real-time Inference'],
-      gradient: 'from-green-500 to-teal-600',
-      bgGradient: 'from-green-500/10 to-teal-600/10',
-    },
-    {
-      title: 'Web & Backend',
-      icon: Database,
-      skills: ['React', 'NestJS', 'REST APIs', 'MongoDB', 'Microservices'],
-      gradient: 'from-orange-500 to-red-600',
-      bgGradient: 'from-orange-500/10 to-red-600/10',
-    },
-    {
-      title: 'DevOps & Infrastructure',
-      icon: Settings,
-      skills: ['Docker', 'Kubernetes (K8s)', 'Rancher', 'Kafka', 'Pub/Sub', 'uv', 'CI/CD'],
-      gradient: 'from-yellow-500 to-orange-600',
-      bgGradient: 'from-yellow-500/10 to-orange-600/10',
-    },
-    {
-      title: 'Data & Visualization',
-      icon: BarChart3,
-      skills: ['Pandas', 'NumPy', 'Plotly', 'Power BI', 'Streamlit'],
-      gradient: 'from-pink-500 to-rose-600',
-      bgGradient: 'from-pink-500/10 to-rose-600/10',
-    },
-    {
-      title: 'Tools',
-      icon: Wrench,
-      skills: ['Git', 'GitHub', 'VS Code', 'Jupyter Notebook', 'Postman'],
-      gradient: 'from-slate-500 to-gray-600',
-      bgGradient: 'from-slate-500/10 to-gray-600/10',
-    },
-  ];
+interface SkillNode {
+  name: string;
+  level: "daily" | "proficient" | "familiar";
+  note?: string;
+}
 
-  const services = [
-    {
-      title: 'AI/ML Model Development',
-      description: 'LSTM, CNN models with TensorFlow & Keras',
-      icon: '🤖',
-    },
-    {
-      title: 'NLP & Text Processing',
-      description: 'Resume parsing, semantic matching, BERT/GPT',
-      icon: '📝',
-    },
-    {
-      title: 'Computer Vision',
-      description: 'Real-time detection with MediaPipe & OpenCV',
-      icon: '👁️',
-    },
-    {
-      title: 'AI Chatbots',
-      description: 'IBM Watson bots with intent recognition',
-      icon: '💬',
-    },
-  ];
+interface SkillBranch {
+  name: string;
+  description: string;
+  items: SkillNode[];
+}
+
+const BRANCHES: SkillBranch[] = [
+  {
+    name: "ml",
+    description: "models i actually train or serve, not just import",
+    items: [
+      { name: "pytorch", level: "proficient" },
+      { name: "transformers", level: "proficient" },
+      { name: "legal-bert · bart", level: "proficient" },
+      { name: "vllm · ollama", level: "proficient" },
+      { name: "faiss · rag", level: "daily" },
+      { name: "spacy · nltk", level: "proficient" },
+      { name: "langgraph", level: "familiar", note: "shipping SyntaxAgent on top" },
+    ],
+  },
+  {
+    name: "systems",
+    description: "what i reach for when things have to be reliable",
+    items: [
+      { name: "python", level: "daily" },
+      { name: "typescript", level: "daily" },
+      { name: "rust", level: "familiar", note: "comfortable reading, slow writing" },
+      { name: "go", level: "familiar" },
+      { name: "fastapi", level: "proficient" },
+      { name: "nestjs", level: "proficient" },
+      { name: "next.js 15", level: "proficient" },
+    ],
+  },
+  {
+    name: "infra",
+    description: "where i spend more weekends than i should",
+    items: [
+      { name: "kubernetes", level: "proficient" },
+      { name: "argo cd", level: "proficient" },
+      { name: "kustomize", level: "proficient" },
+      { name: "docker · compose", level: "daily" },
+      { name: "kafka", level: "familiar" },
+      { name: "edgedb", level: "familiar" },
+      { name: "robyn", level: "familiar", note: "build ForgeOps webhooks on it" },
+    ],
+  },
+  {
+    name: "tooling",
+    description: "things that make the day-to-day bearable",
+    items: [
+      { name: "git · gh", level: "daily" },
+      { name: "tmux · vim", level: "daily" },
+      { name: "obsidian", level: "daily" },
+      { name: "playwright", level: "proficient" },
+      { name: "tailwind · radix", level: "proficient" },
+      { name: "tanstack query", level: "proficient" },
+    ],
+  },
+];
+
+const levelColor: Record<SkillNode["level"], string> = {
+  daily: "var(--ok)",
+  proficient: "var(--amber)",
+  familiar: "var(--ink-muted)",
+};
+
+export const Skills = () => {
+  const [open, setOpen] = useState<Set<string>>(
+    new Set(BRANCHES.map((b) => b.name))
+  );
+
+  const toggle = (n: string) => {
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(n)) next.delete(n);
+      else next.add(n);
+      return next;
+    });
+  };
 
   return (
-    <section id="skills" className="py-20 bg-background relative overflow-hidden">
-      <div className="absolute inset-0 bg-grid opacity-20 dark:opacity-10"></div>
+    <section
+      id="skills"
+      aria-labelledby="skills-title"
+      className="relative border-b border-[var(--rule-bright)] py-20 md:py-28"
+    >
+      <div className="mx-auto max-w-6xl px-4">
+        <header className="mb-8 flex items-baseline gap-3">
+          <span className="font-mono text-[12px] uppercase tracking-[0.24em] text-[var(--ink-faint)]">
+            [04]
+          </span>
+          <h2
+            id="skills-title"
+            className="font-display text-[26px] font-bold tracking-[-0.03em] text-[var(--ink)] sm:text-[32px]"
+          >
+            <span className="text-[var(--amber)]">$</span> tree ~/skills
+          </h2>
+          <button
+            type="button"
+            onClick={() => {
+              if (open.size === BRANCHES.length) setOpen(new Set());
+              else setOpen(new Set(BRANCHES.map((b) => b.name)));
+            }}
+            className="ml-auto font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--ink-dim)] underline-amber"
+          >
+            {open.size === BRANCHES.length ? "collapse" : "expand"}
+          </button>
+        </header>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <ScrollReveal direction="up" distance={40}>
-          <div className="text-center mb-16">
-            <motion.h2
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-3xl sm:text-4xl font-bold mb-4"
-            >
-              Technical <span className="gradient-text">Skills</span>
-            </motion.h2>
-            <motion.div
-              initial={{ scaleX: 0 }}
-              whileInView={{ scaleX: 1 }}
-              viewport={{ once: true }}
-              className="w-20 h-1 bg-gradient-to-r from-cyan-500 to-purple-600 mx-auto rounded-full"
-            />
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-              className="text-lg text-muted-foreground mt-6 max-w-2xl mx-auto"
-            >
-              A comprehensive toolkit spanning AI/ML, full-stack development, and DevOps infrastructure
-            </motion.p>
-          </div>
-        </ScrollReveal>
-
-        <StaggerContainer staggerDelay={0.1} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-16 sm:mb-20">
-          {skillCategories.map((category) => (
-            <StaggerItem key={category.title}>
-              <motion.div
-                whileHover={{ y: -8, transition: { duration: 0.3 } }}
-                className="relative bg-card rounded-2xl p-5 shadow-lg border border-border/50 hover:border-cyan-500/50 transition-all duration-300 overflow-hidden group"
-              >
-                <div className={`absolute inset-0 bg-gradient-to-br ${category.bgGradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`}></div>
-
-                <div className="relative z-10">
-                  <motion.div
-                    whileHover={{ scale: 1.1, rotate: 5 }}
-                    className={`w-12 h-12 rounded-xl bg-gradient-to-br ${category.gradient} flex items-center justify-center mb-4 shadow-lg`}
+        <TerminalChrome hint="tree">
+          <ul className="divide-y divide-[var(--rule)] font-mono text-[13px]">
+            {BRANCHES.map((branch) => {
+              const isOpen = open.has(branch.name);
+              return (
+                <li key={branch.name}>
+                  <button
+                    type="button"
+                    onClick={() => toggle(branch.name)}
+                    className="flex w-full items-baseline gap-2 px-3 py-2.5 text-left transition-colors hover:bg-[var(--bg-hover)] sm:px-5"
+                    aria-expanded={isOpen}
                   >
-                    <category.icon size={22} className="text-white" />
-                  </motion.div>
+                    <span
+                      className={cn(
+                        "inline-block w-3 select-none text-[var(--amber)] transition-transform",
+                        isOpen ? "rotate-90" : ""
+                      )}
+                      aria-hidden
+                    >
+                      ▸
+                    </span>
+                    <span className="text-[var(--ink)]">skills/</span>
+                    <span className="font-bold text-[var(--amber)]">{branch.name}/</span>
+                    <span className="hidden text-[12px] text-[var(--ink-muted)] sm:inline">
+                      — {branch.description}
+                    </span>
+                    <span className="ml-auto text-[10px] uppercase tracking-[0.18em] text-[var(--ink-faint)]">
+                      {branch.items.length} items
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <ul className="bg-[var(--bg-base)]/40 pb-2">
+                      {branch.items.map((item) => (
+                        <li
+                          key={item.name}
+                          className="grid items-baseline gap-3 px-3 py-1.5 sm:grid-cols-[1.5rem_1fr_5.5rem] sm:px-12"
+                        >
+                          <span className="hidden text-[var(--ink-faint)] sm:inline">│</span>
+                          <div>
+                            <span className="text-[var(--ink)]">{item.name}</span>
+                            {item.note && (
+                              <span className="ml-2 text-[11px] text-[var(--ink-muted)]">
+                                // {item.note}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2 sm:justify-end">
+                            <span
+                              className="h-1.5 w-1.5"
+                              style={{ background: levelColor[item.level] }}
+                              aria-hidden
+                            />
+                            <span
+                              className="text-[10px] uppercase tracking-[0.18em]"
+                              style={{ color: levelColor[item.level] }}
+                            >
+                              {item.level}
+                            </span>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </TerminalChrome>
 
-                  <h3 className="text-base font-semibold mb-3">{category.title}</h3>
-
-                  <div className="flex flex-wrap gap-1.5">
-                    {category.skills.map((skill) => (
-                      <span
-                        key={skill}
-                        className="px-2 py-0.5 bg-muted/50 rounded-md text-xs font-medium text-muted-foreground border border-border/30"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
-            </StaggerItem>
-          ))}
-        </StaggerContainer>
-
-        {/* Services Section */}
-        <ScrollReveal direction="up" distance={40}>
-          <div className="text-center mb-12">
-            <h3 className="text-2xl font-bold mb-2">Services I <span className="gradient-text">Offer</span></h3>
-            <div className="w-16 h-1 bg-gradient-to-r from-cyan-500 to-purple-600 mx-auto rounded-full"></div>
-          </div>
-        </ScrollReveal>
-
-        <StaggerContainer staggerDelay={0.1} className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {services.map((service) => (
-            <StaggerItem key={service.title}>
-              <motion.div
-                whileHover={{ y: -5, transition: { duration: 0.3 } }}
-                className="bg-card p-6 rounded-xl shadow-md border border-border/50 hover:border-cyan-500/30 transition-all duration-300 group"
-              >
-                <motion.div
-                  whileHover={{ scale: 1.2 }}
-                  className="text-3xl mb-4"
-                >
-                  {service.icon}
-                </motion.div>
-                <h4 className="font-semibold mb-2 group-hover:text-cyan-400 transition-colors duration-300">{service.title}</h4>
-                <p className="text-muted-foreground text-sm">{service.description}</p>
-              </motion.div>
-            </StaggerItem>
-          ))}
-        </StaggerContainer>
+        <p className="mt-4 font-mono text-[11px] text-[var(--ink-faint)]">
+          legend: <span className="text-[var(--ok)]">●</span> daily ·{" "}
+          <span className="text-[var(--amber)]">●</span> proficient ·{" "}
+          <span className="text-[var(--ink-muted)]">●</span> familiar
+        </p>
       </div>
     </section>
   );
 };
-
-export default Skills;
