@@ -18,7 +18,7 @@ def capacitor():
     p = Part("capacitor")
     p.lathe("plastic", [(0, 0), (0.43, 0), (0.43, 0.1), (0.41, 0.14)], sides=36)
     p.lathe("steel", [(0.385, 0.08), (0.4, 0.12), (0.4, 0.2), (0.375, 0.235), (0.375, 0.27), (0.4, 0.305), (0.4, 1.08), (0.392, 1.12), (0.37, 1.145), (0.335, 1.15), (0.325, 1.135), (0, 1.135)], sides=44)
-    p.extrude("mark", [(0.31 * math.cos(a), 0.31 * math.sin(a)) for a in (PI * 0.62 + k * PI * 0.76 / 14 for k in range(15))], 0.004, at=(0, 0, 1.134), bevel=0)
+    p.extrude("tin", [(0.31 * math.cos(a), 0.31 * math.sin(a)) for a in (PI * 0.62 + k * PI * 0.76 / 14 for k in range(15))], 0.004, at=(0, 0, 1.134), bevel=0)
     for k in range(3):
         p.box("mark", (0.16 - 0.04 * (k == 2), 0.022, 0.003), at=(0.1, 0.09 - k * 0.075, 1.134), bevel=0)
     return p.weld()
@@ -92,7 +92,7 @@ def toroid():
     turns = 58
     gap = 0.16
     for layer, (count, grow, wire) in enumerate(((turns, 0.075, 0.078), (turns // 2, 0.225, 0.074))):
-        steps = count * 22
+        steps = count * 24
         points = []
         for i in range(steps + 1):
             t = i / steps
@@ -103,7 +103,7 @@ def toroid():
             k = (abs(c) ** 3.2 + abs(s) ** 3.2) ** (-1 / 3.2)
             r = big + (wide * 0.9 + grow) * c * k
             points.append((r * math.cos(along), r * math.sin(along), (tall * 0.9 + grow) * s * k))
-        p.tube("copper", points, wire, sides=8)
+        p.tube("copper", points, wire, sides=10)
     return p.weld(60)
 
 

@@ -16,6 +16,7 @@ import layout
 import parts
 import parts_board
 import parts_die
+import parts_start
 
 RAW = HERE / "out"
 RAW.mkdir(exist_ok=True)
@@ -24,14 +25,14 @@ want = set(sys.argv) & {"parts", "floors"} or {"parts", "floors"}
 kit.reset()
 kit.use_gpu(32)
 made = {}
-for module in (parts, parts_board, parts_die):
+for module in (parts, parts_board, parts_die, parts_start):
     for make in module.PARTS:
         made[make.__name__] = make()
 total = sum(len(p.vertices) - 2 for o in made.values() for p in o.data.polygons)
 print("BUILT", len(made), "parts,", total, "triangles")
 
 # Parts that hang in the air, so no floor may darken them.
-AIRBORNE = {"toroid", "fan_rotor", "fan_frame", "cooler_fins", "cooler_pipes", "cpu_lid"}
+AIRBORNE = {"toroid", "fan_rotor", "fan_frame", "cooler_fins", "cooler_pipes", "cpu_lid", "coil_strap", "coil_terminals", "fan_guard", "fuse", "braid", "work_lamp", "net_plug"}
 # Parts too far above the board to shade it.
 HIGH = {"cooler_fins", "cooler_pipes", "memory", "fan_frame", "fan_rotor"}
 
@@ -39,7 +40,7 @@ HIGH = {"cooler_fins", "cooler_pipes", "memory", "fan_frame", "fan_rotor"}
 def shade_parts():
     for name, obj in made.items():
         reach = min(max(max(obj.dimensions) * 0.22, 0.12), 1.4)
-        kit.bake_shade(obj, ground=name not in AIRBORNE, distance=reach)
+        kit.bake_shade(obj, ground=name not in AIRBORNE and not name.startswith("glyph"), distance=reach)
         print("SHADED", name)
     kit.export(made.values(), str(RAW / "machine-raw.glb"))
 

@@ -4,7 +4,7 @@ import type { Uniforms } from "./materials";
 export interface Trace {
   /** Width. */
   w: number;
-  /** 0 signal, 1 power, 2 printed line. */
+  /** 0 signal, 1 power, 2 printed line, 3 a dark groove with nothing but current in it. */
   k: number;
   p: number[][];
 }
@@ -57,24 +57,26 @@ export function createCopper(uniforms: Uniforms) {
       "#include <begin_vertex>",
       "#include <begin_vertex>\nvRun = aRun; vWorld = (modelMatrix * vec4(position, 1.0)).xyz;",
     );
-    shader.fragmentShader = `uniform float uTime, uPower, uHotSize; uniform vec3 uAmber, uHot; varying vec4 vRun; varying vec3 vWorld;\n${shader.fragmentShader}`
+    shader.fragmentShader = `uniform float uTime, uPower, uHotSize, uFront; uniform vec3 uAmber, uHot, uHotShape; varying vec4 vRun; varying vec3 vWorld;\n${shader.fragmentShader}`
       .replace("#include <color_fragment>", `
         float power = step(0.5, vRun.w) - step(1.5, vRun.w);
-        float ink = step(1.5, vRun.w);
+        float ink = step(1.5, vRun.w) - step(2.5, vRun.w);
+        float groove = step(2.5, vRun.w);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.004), groove);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.21, 0.085), power * 0.9);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.34, 0.37, 0.38), ink);
         /* Thin lines far away would shimmer, so they sink into the board instead. */
         float seen = clamp(1.0 / (fwidth(vRun.y) * 1.1), 0.0, 1.0);
         diffuseColor.rgb *= mix(0.4, 1.0, seen);`)
       .replace("#include <emissivemap_fragment>", `
-        float pace = mix(2.6 + vRun.z * 2.2, 5.0, power);
-        float gap = mix(5.0 + vRun.z * 9.0, 7.0, power);
+        float pace = mix(2.6 + vRun.z * 2.2, 5.0, max(power, groove));
+        float gap = mix(5.0 + vRun.z * 9.0, 7.0 - 3.6 * groove, max(power, groove));
         float head = fract((vRun.x - uTime * pace) / gap + vRun.z * 7.0);
-        float tail = pow(head, mix(26.0, 9.0, power)) * (1.0 - smoothstep(0.955, 1.0, head));
+        float tail = pow(head, mix(26.0, 9.0 - 5.0 * groove, max(power, groove))) * (1.0 - smoothstep(0.955, 1.0, head));
         float busy = step(0.45, fract(vRun.z * 13.7));
-        float load = exp(-pow(length(vWorld - uHot) / (uHotSize * 1.6), 2.0));
-        float live = uPower * seen * (1.0 - ink);
-        totalEmissiveRadiance += uAmber * live * (tail * (busy * 3.4 + power * 1.6) + 0.02 + load * 0.35);
+        float load = exp(-pow(length((vWorld - uHot) * uHotShape) / (uHotSize * 1.6), 2.0));
+        float live = uPower * seen * (1.0 - ink) * (1.0 - smoothstep(uFront - 1.0, uFront, vRun.x));
+        totalEmissiveRadiance += uAmber * live * (tail * (busy * 3.4 * (1.0 - groove) + power * 1.6 + groove * 5.0) + 0.02 + load * 0.35);
         totalEmissiveRadiance += vec3(1.0, 0.8, 0.55) * live * pow(head, 160.0) * busy * 5.0;`);
   };
   return material;

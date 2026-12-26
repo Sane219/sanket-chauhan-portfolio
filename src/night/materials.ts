@@ -11,7 +11,11 @@ export const createUniforms = (wear: Texture) => ({
   /** Middle and radius of the part of the machine under load. */
   uHot: new Uniform(new Vector3(0, -99, 0)),
   uHotSize: new Uniform(1),
+  /** Squeezes the load along an axis, so it can follow a long part. */
+  uHotShape: new Uniform(new Vector3(1, 1, 1)),
   uPower: new Uniform(0),
+  /** How far along each trace the current has got. Only the opening holds it back. */
+  uFront: new Uniform(1e4),
   uAmber: new Uniform(AMBER),
 });
 export type Uniforms = ReturnType<typeof createUniforms>;
@@ -52,6 +56,12 @@ interface Recipe {
   /** Wear pattern repeats per centimetre. */
   scale: number;
   coat?: number;
+  /** Light the surface gives off by itself, so the name can be read in the dark. */
+  lit?: number;
+  /** Clear when seen straight on, bright at the edges. */
+  clear?: boolean;
+  /** Broken into marks as fine as laser etching when seen close. */
+  etched?: boolean;
 }
 const RECIPES: Record<string, Recipe> = {
   steel: { color: "#b9bcc2", metalness: 1, roughness: 0.27, wear: [0.4, 0.3, 0.16], scale: 0.32 },
@@ -66,7 +76,9 @@ const RECIPES: Record<string, Recipe> = {
   ceramic: { color: "#8d6a45", metalness: 0, roughness: 0.46, wear: [0, 0.2, 0], scale: 0.8 },
   tape: { color: "#a8660e", metalness: 0, roughness: 0.3, wear: [0.1, 0.25, 0], scale: 0.3, coat: 0.6 },
   pcb: { color: "#0c1417", metalness: 0, roughness: 0.4, wear: [0.12, 0.2, 0], scale: 0.09, coat: 0.35 },
-  mark: { color: "#aeb4b8", metalness: 0, roughness: 0.6, wear: [0, 0.2, 0], scale: 0.5 },
+  mark: { color: "#aeb4b8", metalness: 0, roughness: 0.6, wear: [0, 0.2, 0], scale: 0.5, etched: true },
+  enamel: { color: "#efe9dc", metalness: 0, roughness: 0.42, wear: [0.3, 0.14, 0], scale: 0.9, lit: 0.2 },
+  glass: { color: "#26343b", metalness: 0, roughness: 0.04, wear: [0.05, 0.15, 0], scale: 0.4, clear: true },
   glow: { color: "#1a0d04", metalness: 0, roughness: 0.5, wear: [0, 0, 0], scale: 1 },
 };
 export type MaterialName = keyof typeof RECIPES;
@@ -86,7 +98,7 @@ function dress(material: MeshStandardMaterial, uniforms: Uniforms, recipe: Recip
         vWorld = (modelMatrix * placed).xyz;`);
     shader.fragmentShader = `
       uniform sampler2D uWear;
-      uniform vec3 uMarks, uHot, uAmber;
+      uniform vec3 uMarks, uHot, uHotShape, uAmber;
       uniform float uScale, uHotSize, uPower, uTime;
       varying vec3 vWorld, vLocal, vFacing;
       varying float vLanding;
@@ -100,13 +112,17 @@ function dress(material: MeshStandardMaterial, uniforms: Uniforms, recipe: Recip
           float shade = vColor.r;
           diffuseColor.rgb *= mix(0.5, 1.0, shade);
         #endif
-        diffuseColor.rgb *= 1.0 - uMarks.y * 0.55 * (1.0 - marks.g);`)
+        diffuseColor.rgb *= 1.0 - uMarks.y * 0.55 * (1.0 - marks.g);
+        ${recipe.etched ? `vec2 point = floor(spot / 0.0125);
+        float ink = step(0.45, fract(sin(dot(point, vec2(12.9898, 78.233))) * 43758.5453));
+        diffuseColor.rgb = mix(vec3(0.02), diffuseColor.rgb, mix(ink, 0.5, smoothstep(0.35, 0.9, fwidth(spot.x + spot.y) / 0.0125)));` : ""}`)
       .replace("#include <roughnessmap_fragment>", `
         float roughnessFactor = roughness + (marks.g - 0.5) * uMarks.y * 0.7 + (marks.b - 0.5) * uMarks.z - marks.r * uMarks.x * 0.35;
         roughnessFactor = clamp(roughnessFactor, 0.09, 1.0);`)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
         vec2 lean = vec2(dFdx(marks.r + marks.b * 0.35), dFdy(marks.r + marks.b * 0.35));
-        normal = normalize(normal - vec3(lean, 0.0) * (uMarks.x + uMarks.z) * 0.5);`)
+        normal = normalize(normal - vec3(lean, 0.0) * (uMarks.x + uMarks.z) * 0.5);
+        ${recipe.clear ? "diffuseColor.a = mix(0.2, 0.9, pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.0));" : ""}`)
       .replace("#include <aomap_fragment>", `
         #ifdef USE_COLOR
           reflectedLight.indirectDiffuse *= shade;
@@ -115,8 +131,10 @@ function dress(material: MeshStandardMaterial, uniforms: Uniforms, recipe: Recip
         #endif
         #include <aomap_fragment>`)
       .replace("#include <emissivemap_fragment>", `
-        float load = exp(-pow(length(vWorld - uHot) / uHotSize, 2.0)) * uPower;
+        float load = exp(-pow(length((vWorld - uHot) * uHotShape) / uHotSize, 2.0)) * uPower;
         ${glow ? "totalEmissiveRadiance += uAmber * (0.7 + 2.0 * load) * (0.25 + 0.75 * uPower);" : "totalEmissiveRadiance += uAmber * diffuseColor.rgb * load * 0.2;"}
+        ${recipe.etched ? "totalEmissiveRadiance += uAmber * load * ink * 0.9;" : ""}
+        ${recipe.lit ? `totalEmissiveRadiance += diffuseColor.rgb * ${recipe.lit.toFixed(2)};` : ""}
         totalEmissiveRadiance += uAmber * vLanding * 0.6;`);
   };
 }
@@ -128,6 +146,7 @@ export function createMaterials(uniforms: Uniforms) {
     const material = recipe.coat
       ? new MeshPhysicalMaterial({ ...base, clearcoat: recipe.coat, clearcoatRoughness: 0.22 })
       : new MeshStandardMaterial(base);
+    if (recipe.clear) Object.assign(material, { transparent: true, depthWrite: false, envMapIntensity: 3.5 });
     dress(material, uniforms, recipe, name === "glow");
     material.name = name;
     made.set(name, material);

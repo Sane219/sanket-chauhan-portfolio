@@ -2,10 +2,12 @@ import {
   BoxGeometry, BufferGeometry, CircleGeometry, Group, InstancedBufferAttribute, InstancedMesh, LinearMipmapLinearFilter, Matrix4, Mesh,
   Quaternion, SRGBColorSpace, Vector3, type Color, type Material, type Object3D, type Texture,
 } from "three";
+import { createCase } from "./case";
 import dieData from "./die.json";
 import { createCopper, createRibbons, type Trace } from "./copper";
 import { createArrivals, up } from "./journey";
 import layout from "./layout.json";
+import { createOpening, hangFromLayout, type Seat } from "./opening";
 import { createMaterials, type Uniforms } from "./materials";
 
 type Spot = [part: string, x: number, y: number, z: number, turn: number, zone: string];
@@ -59,7 +61,7 @@ export function buildMachine(model: Object3D, floors: { board: Texture; supply: 
       const mesh = new InstancedMesh(own, materials.get(material), spots.length);
       spots.forEach((m, i) => mesh.setMatrixAt(i, m));
       mesh.frustumCulled = false;
-      mesh.castShadow = casts && !small.has(part);
+      mesh.castShadow = casts && !small.has(part) && material !== "glass";
       mesh.receiveShadow = true;
       mesh.customDepthMaterial = materials.shadow;
       group.add(mesh);
@@ -76,14 +78,18 @@ export function buildMachine(model: Object3D, floors: { board: Texture; supply: 
   const turnTo = (degrees: number) => new Quaternion().setFromAxisAngle(UP, (degrees * Math.PI) / 180);
   const spotOf = ([part, x, y, z, turn]: Spot) => {
     const q = turnTo(turn);
-    // The coil is wound lying down and stands on its rim, facing the flight.
-    if (part === "toroid") q.multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), Math.PI / 2));
     if (part.startsWith("fan")) q.multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2));
     return new Matrix4().compose(up(x, y, z), q, ONE);
   };
   const byPart = new Map<string, Spot[]>();
+  /** The big parts of the power supply seat themselves in the opening. */
+  const seats: Seat[] = [];
   for (const spot of layout.places as Spot[]) {
     if (tier === "lite" && small.has(spot[0]) && byPart.get(spot[0])?.length === 90) continue;
+    if (spot[5] === "supply" && !small.has(spot[0])) {
+      seats.push(hangFromLayout(spot[0], spot[1], spot[2], spot[3], spot[4], seats.length));
+      continue;
+    }
     byPart.set(spot[0], [...(byPart.get(spot[0]) ?? []), spot]);
   }
   const movers = new Map<string, Batch>();
@@ -92,7 +98,7 @@ export function buildMachine(model: Object3D, floors: { board: Texture; supply: 
     // Whatever the first room shows is in place from the start; the rest lands just ahead of the camera.
     const land = MOVERS.has(part) ? () => -2 : (at: Vector3, i: number) => {
       const seen = arrival(at);
-      return seen <= 0.02 ? -0.62 + jitter(i) * 5 : Math.max(seen - 0.05 + jitter(i), 0.12);
+      return seen <= 0.02 ? -9 : Math.max(seen - 0.05 + jitter(i), 0.12);
     };
     const b = batch(part, spots.map(spotOf), land);
     machine.add(b.group);
@@ -113,6 +119,14 @@ export function buildMachine(model: Object3D, floors: { board: Texture; supply: 
   const [sx, sy] = layout.supply;
   const rails = Array.from({ length: 9 }, (_, i): Trace => ({ w: 0.3, k: 1, p: [[sx + 9, sy - 1.1 + i * 0.27], [sx - 9.6, sy - 1.1 + i * 0.27]] }));
   machine.add(ribbons(rails, 0.004));
+  const opening = createOpening((part, spots) => batch(part, spots, () => -9), seats, copper, tier);
+  machine.add(opening.group);
+  trash.push(opening);
+  const shell = createCase((part, spots) => batch(part, spots, () => -9), materials.get("alu"));
+  machine.add(shell.group);
+  trash.push(shell);
+  const plug = batch("net_plug", [new Matrix4()], () => -9);
+  machine.add(plug.group);
 
   const floor = (w: number, h: number, x: number, y: number, shade: Texture) => {
     shade.colorSpace = SRGBColorSpace;
@@ -192,6 +206,6 @@ export function buildMachine(model: Object3D, floors: { board: Texture; supply: 
   for (const [part, spots] of gateSpots) gate.add(batch(part, spots, () => -9).group);
 
   const places = { machine, die, gate };
-  return { places, movers, copper, dispose: () => trash.forEach((t) => t.dispose()) };
+  return { places, movers, opening, shell, plug, dispose: () => trash.forEach((t) => t.dispose()) };
 }
 export type Built = ReturnType<typeof buildMachine>;

@@ -268,7 +268,7 @@ def supply():
     at("toroid", 0, 0, 0, z=2.75)
     at("transformer", -5.2, 3.3, 0)
     at("transformer", -5.2, -3.3, 0)
-    for x, y in ((0.4, 5.0), (3.7, 5.6), (-1.4, -5.6), (-9.0, 4.4), (-9.0, -4.4)):
+    for x, y in ((0.4, 5.0), (3.7, 5.6), (-1.8, 6.1), (-9.0, 4.4), (-9.4, -2.9)):
         at("bulk", x, y, rand.randrange(360))
     for i in range(5):
         at("capacitor", 1.9 + i * 0.98, 3.1, 90)
@@ -294,6 +294,7 @@ if __name__ == "__main__":
     data = {
         "places": places, "traces": traces, "vias": vias,
         "cpu": CPU, "phases": PHASES, "dimms": DIMMS, "supply": PSU,
+        "ports": {"ethernet": 2.2, "usb": [5.0, 7.4, 9.8]},
     }
     out.write_text(json.dumps(data, separators=(",", ":")) + "\n")
     print(len(places), "places", len(traces), "traces", len(vias), "vias", out.stat().st_size, "bytes")

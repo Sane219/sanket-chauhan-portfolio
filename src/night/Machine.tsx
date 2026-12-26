@@ -1,19 +1,20 @@
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import {
-  AdditiveBlending, AgXToneMapping, BackSide, BoxGeometry, BufferAttribute, BufferGeometry, Color, DirectionalLight, FogExp2, MathUtils, Matrix4, Mesh,
-  HalfFloatType, LinearMipmapLinearFilter, MeshBasicMaterial, OrthographicCamera, PCFShadowMap, PMREMGenerator, PerspectiveCamera, PlaneGeometry, PointLight, Points, Quaternion, RepeatWrapping, Scene,
+  AdditiveBlending, AgXToneMapping, BackSide, BoxGeometry, BufferAttribute, BufferGeometry, Color, DirectionalLight, FogExp2, MathUtils, Matrix4, Mesh, Object3D,
+  HalfFloatType, LinearMipmapLinearFilter, MeshBasicMaterial, OrthographicCamera, PCFShadowMap, PMREMGenerator, PerspectiveCamera, PlaneGeometry, PointLight, Points, SpotLight, Quaternion, RepeatWrapping, Scene,
   ShaderMaterial, SphereGeometry, TextureLoader, Vector3, WebGLRenderTarget, type WebGLRenderer,
 } from "three";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { Governor } from "@/scene/governor";
 import { buildMachine } from "./build";
-import { createPose, DIE, DIE_TOP, sampleJourney, up } from "./journey";
+import { createPose, DIE, DIE_TOP, frameStart, sampleJourney, startPose, up } from "./journey";
 import layout from "./layout.json";
 import { Lens, type Focus } from "./Lens";
 import { createUniforms } from "./materials";
-import { ROOMS, type NightWorld, type Room } from "./world";
+import { OPENING } from "./opening";
+import { ROOMS, type Letter, type NightWorld, type Room } from "./world";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -77,6 +78,10 @@ function createDust(count: number) {
 const UPRIGHT = new Vector3(0, 1, 0);
 const AXLE = new Vector3(1, 0, 0);
 const ONE = new Vector3(1, 1, 1);
+/** How strongly the current lights its surroundings in each room. */
+const LAMP_POWER = [3, 34, 26, 10, 8];
+/** The load runs the whole length of a memory stick. */
+const STICK = new Vector3(1, 1, 0.09);
 
 function Rig({ world, focus }: { world: NightWorld; focus: Focus }) {
   const gl = useThree((s) => s.gl);
@@ -105,8 +110,10 @@ function Rig({ world, focus }: { world: NightWorld; focus: Focus }) {
   }, []);
   const dust = useMemo(() => createDust(world.tier === "full" ? 420 : 140), [world.tier]);
   const sun = useRef<DirectionalLight>(null);
+  const rim = useRef<DirectionalLight>(null);
   const lamp = useRef<PointLight>(null);
   const torch = useRef<PointLight>(null);
+  const work = useRef<SpotLight>(null);
 
   useEffect(() => () => built.dispose(), [built]);
   useEffect(() => () => dust.dispose(), [dust]);
@@ -124,7 +131,7 @@ function Rig({ world, focus }: { world: NightWorld; focus: Focus }) {
   }, [gl, scene]);
 
   const s = useMemo(
-    () => ({ p: 0, last: 0, boot: 0, project: 0, pose: createPose(), lean: { x: 0, y: 0 }, shift: 0, lift: 0, hot: new Vector3(), m: new Matrix4(), q: new Quaternion(), spin: new Quaternion(), v: new Vector3(), sticks: [0, 0, 0, 0], place: "machine", ready: false, drawn: false, frames: 0, room: null as Room | null }),
+    () => ({ p: 0, last: 0, boot: 0, clock: OPENING, lit: 0, name: null as Letter[] | null, wide: 0, tall: 0, project: 0, pose: createPose(), lean: { x: 0, y: 0 }, shift: 0, lift: 0, hot: new Vector3(), m: new Matrix4(), q: new Quaternion(), spin: new Quaternion(), v: new Vector3(), sticks: [0, 0, 0, 0], link: 0, place: "machine", ready: false, drawn: false, frames: 0, room: null as Room | null }),
     [],
   );
 
@@ -136,6 +143,7 @@ function Rig({ world, focus }: { world: NightWorld; focus: Focus }) {
       s.ready = true;
       s.p = s.last = world.target;
       s.boot = world.moving ? 0 : 1;
+      s.clock = world.moving && s.p < 0.02 ? 0 : OPENING;
     }
     // Slow frames while everything is still landing say nothing about the GPU.
     const scale = s.boot === 1 ? governor.push(delta) : null;
@@ -150,6 +158,21 @@ function Rig({ world, focus }: { world: NightWorld; focus: Focus }) {
     const speed = Math.abs(s.p - s.last) / Math.max(dt, 1e-3);
     s.last = s.p;
     s.project = world.moving ? MathUtils.damp(s.project, world.project, 3.2, dt) : world.project;
+    const { width, height } = state.size;
+    const start = startPose(width, height);
+    if (s.wide !== width || s.tall !== height || s.name !== world.name) {
+      Object.assign(s, { wide: width, tall: height, name: world.name });
+      frameStart(start);
+      // It comes from above and in front, higher than the lamp you can see.
+      work.current?.position.copy(start.lamp);
+      built.opening.setName(world.name, width, height);
+    }
+    // Leaving early hurries the opening along, and it is always over before the camera reaches the coil.
+    if (s.frames > 6) s.clock = Math.min(Math.max(s.clock + dt * (world.target > 0.02 ? 5 : 1), (s.p / 0.16) * OPENING), OPENING);
+    const beat = built.opening.play(s.clock, world.moving ? time : 4);
+    /** 1 in the first room, 0 once the flight is under way. */
+    const dusk = 1 - MathUtils.smoothstep(s.p, 0.22, 0.6);
+    built.opening.group.visible = s.frames < 4 || s.p < 0.95;
     const pose = sampleJourney(s.p, s.project, s.pose);
     const resting = 1 - MathUtils.clamp(Math.abs(s.p - Math.round(s.p)) * 7, 0, 1);
 
@@ -160,7 +183,8 @@ function Rig({ world, focus }: { world: NightWorld; focus: Focus }) {
     if (here !== s.room) world.arrive((s.room = here));
 
     const { machine, die, gate } = built.places;
-    if (!s.drawn && sun.current) {
+    // Not on the very first frame: the shadow maps and the studio are not there yet.
+    if (!s.drawn && s.frames === 3 && sun.current) {
       s.drawn = true;
       machine.visible = gate.visible = chip.mesh.visible = false;
       die.visible = true;
@@ -171,6 +195,8 @@ function Rig({ world, focus }: { world: NightWorld; focus: Focus }) {
       sun.current.position.set(-9, 15, -7);
       sun.current.target.position.set(0, 0, 0);
       sun.current.target.updateMatrixWorld();
+      sun.current.intensity = 2.6;
+      scene.environmentIntensity = 1.05;
       const half = (20 * DIE.d) / DIE.w;
       const above = new OrthographicCamera(-20, 20, half, -half, 1, 60);
       above.position.set(0, 40, 0);
@@ -202,37 +228,50 @@ function Rig({ world, focus }: { world: NightWorld; focus: Focus }) {
       camera.lookAt(pose.look);
     }
     camera.rotateZ(MathUtils.degToRad(pose.roll));
-    const aspect = state.size.width / state.size.height;
-    camera.fov = pose.fov * (aspect < 1 ? 1.28 : 1);
+    camera.rotateX(beat.kick);
+    camera.translateY(beat.kick * 4);
+    camera.fov = pose.fov * (width < height ? MathUtils.lerp(1.28, 1, dusk) : 1);
     camera.near = pose.place === "machine" ? 0.05 : 0.1;
     // Text sits on the left, so at rest the picture slides right without turning the camera.
-    s.shift += ((world.beside ? 0.21 * resting : 0) - s.shift) * ease;
-    s.lift += ((world.beside ? 0 : 0.2 * resting) - s.lift) * ease;
-    const { width, height } = state.size;
+    s.shift += ((world.beside ? (near ? 0.21 : start.shift) * resting : 0) - s.shift) * ease;
+    s.lift += (((near ? (world.beside ? 0 : 0.2) : start.lift) * resting) - s.lift) * ease;
     camera.setViewOffset(width, height, -s.shift * width, s.lift * height, width, height);
 
     uniforms.uReach.value = world.moving ? -0.8 + s.boot * 0.8 + s.p + 0.12 * s.boot : 9;
     uniforms.uTime.value = world.moving ? time : 4;
-    uniforms.uPower.value = MathUtils.smoothstep(s.boot, 0.55, 1) * (1 + world.flare);
+    uniforms.uPower.value = Math.min(MathUtils.smoothstep(s.boot, 0.55, 1), s.clock < OPENING ? beat.power : 1) * (1 + world.flare);
+    uniforms.uFront.value = s.clock < OPENING ? beat.front : 1e4;
 
     // What the visitor picked carries the load.
     const { hot } = s;
     const room = near;
     if (pose.place === "die") hot.set(MathUtils.lerp(-12, 12, s.project / 3), 1, world.project % 2 ? 5 : -5);
     else if (room === 0) hot.copy(up(layout.supply[0], layout.supply[1], 2.7));
-    else if (room === 1) hot.copy(up(layout.dimms[world.job], 7, 3.4));
+    else if (room === 1) hot.copy(up(layout.dimms[3 - world.job], 7, 4.4));
     else if (room === 4) hot.copy(up(-11.6, 2.2, 0.9));
     else hot.copy(up(-7.4, layout.phases[world.skill], 0.5));
     if (s.place === pose.place) uniforms.uHot.value.lerp(hot, 1 - Math.exp(-7 * dt));
     else uniforms.uHot.value.copy(hot);
     s.place = pose.place;
-    uniforms.uHotSize.value = pose.place === "die" ? 3.4 : room === 0 ? 4.4 : room === 1 ? 2.2 : 1.1;
+    uniforms.uHotSize.value = pose.place === "die" ? 3.4 : room === 0 ? 2.1 : room === 1 ? 1.5 : 1.1;
+
+    const stretch = room === 1 && pose.place === "machine" ? STICK : ONE;
+    uniforms.uHotShape.value.lerp(stretch, s.place === pose.place ? 1 - Math.exp(-7 * dt) : 1);
+    if (pose.place === "machine") built.shell.turn(uniforms.uTime.value);
+
+    // The plug waits outside the port. Every field that is filled in brings it nearer.
+    const link = Math.max(world.link * 0.8, Math.min(world.flare * 6, 1));
+    s.link = world.moving ? MathUtils.damp(s.link, link, link > 0.9 ? 16 : 4, dt) : link;
+    // It stays well back until the camera has come out past it.
+    const out = MathUtils.smoothstep(s.p, 3.83, 3.97);
+    built.plug.move(0, s.m.compose(up(-10.85 - MathUtils.lerp(4.4, 2.5 * (1 - s.link), out), layout.ports.ethernet, 0), s.q.setFromAxisAngle(UPRIGHT, -Math.PI / 2), ONE));
+    built.plug.touch();
 
     // Memory: the stick for the open job stands proud of the others.
     const sticks = built.movers.get("memory");
     if (sticks) {
       layout.dimms.forEach((x, i) => {
-        const raise = room === 1 && i === world.job ? 1.25 : 0;
+        const raise = room === 1 && i === 3 - world.job ? 1.9 : 0;
         s.sticks[i] = MathUtils.damp(s.sticks[i], raise, 6, dt);
         const land = MathUtils.smoothstep(s.p + (s.boot - 1) * 0.5, 0.42 + i * 0.07, 0.72 + i * 0.07);
         s.m.compose(up(x, 7, 0.34 + s.sticks[i] + (1 - land) ** 2 * 9), s.q.setFromAxisAngle(UPRIGHT, Math.PI / 2), ONE);
@@ -266,15 +305,35 @@ function Rig({ world, focus }: { world: NightWorld; focus: Focus }) {
       sun.current.position.copy(middle).add({ x: -9, y: 15, z: -7 });
       sun.current.target.updateMatrixWorld();
     }
+    if (sun.current) sun.current.intensity = MathUtils.lerp(MathUtils.lerp(2.6, 0.9, MathUtils.smoothstep(s.p, 3.7, 3.86)), 0.4 * (0.15 + 0.85 * beat.lamp), dusk);
+    // In the first room the sun is almost out, so its old shadows will do.
+    if (sun.current) sun.current.shadow.autoUpdate = warming || dusk < 1;
+    if (rim.current) rim.current.intensity = MathUtils.lerp(0.9, 0.3 * beat.lamp, dusk);
+    scene.environmentIntensity = MathUtils.lerp(1.05, 0.1 + 0.32 * beat.lamp, dusk);
+    if (work.current) {
+      work.current.intensity = 420 * dusk * beat.lamp;
+      // Nothing under the lamp moves once the parts have seated, so its shadows are kept.
+      // While they fall, every second frame is enough.
+      work.current.shadow.autoUpdate = warming || (s.clock < OPENING && s.frames % 2 === 0);
+      work.current.shadow.needsUpdate ||= s.clock >= OPENING && s.lit < OPENING;
+      s.lit = s.clock;
+    }
     if (torch.current) {
       torch.current.position.copy(camera.position).lerp(pose.look, 0.25).add({ x: 0, y: reach * 0.22 + 0.3, z: 0 });
       // The sticks turn their backs to the sun, so the camera brings its own light there.
       const aisle = MathUtils.smoothstep(s.p, 0.6, 0.95) * (1 - MathUtils.smoothstep(s.p, 1.5, 1.75));
-      torch.current.intensity = (5 + reach * 3.2) * (1 + 1.8 * aisle);
+      torch.current.intensity = (5 + reach * 3.2) * (1 + 1.8 * aisle) * MathUtils.lerp(1, 0.12, dusk);
     }
     if (lamp.current) {
       lamp.current.position.copy(uniforms.uHot.value).add({ x: 0, y: room === 0 ? 0 : 0.9, z: 0 });
-      lamp.current.intensity = (room === 0 ? 24 : 10) * uniforms.uPower.value * (0.9 + 0.1 * Math.sin(time * 5));
+      if (room === 1) lamp.current.position.add({ x: 1.5, y: 0.2, z: 3.5 });
+      if (room === 4) lamp.current.position.set(-13.9, 2.1, -layout.ports.ethernet);
+      lamp.current.intensity = LAMP_POWER[room] * uniforms.uPower.value * (0.9 + 0.1 * Math.sin(time * 5));
+      // Until the current wakes, this light belongs to the sparks.
+      if (beat.flash > 0.02 && beat.power < 0.3) {
+        lamp.current.position.copy(beat.spot).add({ x: 1.2, y: 0.5, z: 0.6 });
+        lamp.current.intensity = 70 * beat.flash;
+      }
     }
     dust.points.visible = pose.place === "machine";
     dust.paint.uniforms.uTime.value = time;
@@ -288,6 +347,11 @@ function Rig({ world, focus }: { world: NightWorld; focus: Focus }) {
   });
 
   const shadows = world.tier === "full";
+  const aim = useMemo(() => {
+    const o = new Object3D();
+    o.position.copy(up(layout.supply[0] - 0.6, layout.supply[1] - 1.8, 2.4));
+    return o;
+  }, []);
   return (
     <>
       <primitive object={built.places.machine} />
@@ -299,7 +363,9 @@ function Rig({ world, focus }: { world: NightWorld; focus: Focus }) {
       <directionalLight ref={sun} intensity={2.6} color="#cfe3f5" castShadow={shadows} shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.02}>
         <orthographicCamera attach="shadow-camera" args={[-13, 13, 13, -13, 1, 46]} />
       </directionalLight>
-      <directionalLight position={[14, 5, 9]} intensity={0.9} color="#ffb572" />
+      <directionalLight ref={rim} position={[14, 5, 9]} intensity={0.9} color="#ffb572" />
+      <spotLight ref={work} angle={0.74} penumbra={0.75} decay={2} distance={30} color="#ffe2bd" castShadow={shadows} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0006} shadow-normalBias={0.03} target={aim} />
+      <primitive object={aim} />
       <pointLight ref={lamp} distance={12} decay={1.8} color="#ff8a2a" />
     </>
   );

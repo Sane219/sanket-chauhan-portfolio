@@ -1,4 +1,4 @@
-import { Component, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Component, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import corpus from "@/content/corpus.json";
 import log from "@/content/log.json";
 import { jobs, powers, profile } from "@/content/profile";
@@ -7,8 +7,7 @@ import { latestCommit } from "@/content/repos";
 import { gsap } from "@/ui/motion";
 import { Flip } from "gsap/Flip";
 import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
-import type { NightWorld } from "./world";
-import { ROOMS, type Room } from "./world";
+import { ROOMS, type Letter, type NightWorld, type Room } from "./world";
 import "./night.css";
 
 gsap.registerPlugin(Flip, ScrambleTextPlugin);
@@ -28,24 +27,61 @@ const Out = ({ href, children }: { href: string; children: ReactNode }) => (
   <a className="n-link" href={href} target="_blank" rel="noreferrer">{children}</a>
 );
 
-/** Commits by hour of the day, on one strip. */
+const hourRange = (h: number) => `${clock(h)} to ${clock((h + 1) % 24)}`;
+
+/** An instrument for one quantity: every commit is one mark, stacked over the hour it was made in. */
 function HourStrip() {
   const top = Math.max(...hours);
+  const [read, setRead] = useState(busiest);
+  const point = (e: React.PointerEvent<HTMLElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    setRead(Math.min(Math.max(Math.floor(((e.clientX - box.left) / box.width) * 24), 0), 23));
+  };
   return (
     <figure className="n-hours" data-deal>
-      <div role="img" aria-label={`${commits} commits in my public projects by hour of the day. Most were made around ${clock(busiest)}.`}>
+      <div
+        className="n-dial"
+        role="img"
+        aria-label={`${commits} commits in my public projects by hour of the day, India time. Most, ${hours[busiest]}, were made between ${hourRange(busiest)}.`}
+        style={{ "--top": top, "--read": read } as CSSProperties}
+        onPointerMove={point}
+        onPointerDown={point}
+        onPointerLeave={() => setRead(busiest)}
+      >
         {hours.map((n, h) => (
-          <i key={h} style={{ height: `${Math.max((n / top) * 100, 3)}%` }} data-top={h === busiest || undefined} />
+          <i key={h} style={{ "--n": n } as CSSProperties} data-read={h === read || undefined} />
         ))}
+        <b />
       </div>
+      <div className="n-scale" aria-hidden>{[0, 6, 12, 18].map((h) => <span key={h}>{clock(h)}</span>)}<span>24:00</span></div>
       <figcaption>
-        <span>00:00</span>
-        <span>{commits} commits by hour, India time. Busiest at {clock(busiest)}.</span>
-        <span>23:00</span>
+        <strong>{hours[read]}</strong> of {commits} commits made {hourRange(read)}, India time{read === busiest ? ", my busiest hour" : ""}
       </figcaption>
     </figure>
   );
 }
+
+/** Where the page set each letter of the name. The baseline follows from the font: 0.9 em up, 0.3 em down. */
+function measureName(h1: HTMLElement): Letter[] {
+  const em = parseFloat(getComputedStyle(h1).fontSize);
+  const range = document.createRange();
+  const letters: Letter[] = [];
+  const walk = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const text = walk.currentNode;
+    [...(text.textContent ?? "")].forEach((char, i) => {
+      range.setStart(text, i);
+      range.setEnd(text, i + 1);
+      const box = range.getBoundingClientRect();
+      letters.push({ char: char.toUpperCase(), x: box.left + scrollX, base: box.top + (box.height * 0.9) / 1.2 + (getComputedStyle(h1.closest(".n-stage")!).position === "fixed" ? 0 : scrollY), em });
+    });
+  }
+  return letters;
+}
+
+/** The measured results inside a sentence stand out, so a file can be skimmed. */
+const FIGURE = /((?<![A-Za-z\d.])\d[\d.]*(?:%|[KB]\b)?(?: (?:seconds|GB GPU|tokens a second))?)/;
+const Point = ({ text }: { text: string }) => <li>{text.split(FIGURE).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}</li>;
 
 /** Three case files in one stack. The top one is dealt to the back. */
 function CaseFiles({ world, moving }: { world: NightWorld; moving: boolean }) {
@@ -79,7 +115,7 @@ function CaseFiles({ world, moving }: { world: NightWorld; moving: boolean }) {
             <article key={job.org} className="n-file n-plate" data-place={place} inert={place > 0}>
               <h3>{job.org}</h3>
               <p className="n-post">{job.role}. {job.from} to {job.to}.</p>
-              <ul>{job.points.map((p) => <li key={p}>{p}</li>)}</ul>
+              <ul>{job.points.map((p) => <Point key={p} text={p} />)}</ul>
               {job.links && <p className="n-links">{job.links.map((l) => <Out key={l.href} href={l.href}>{l.label}</Out>)}</p>}
             </article>
           );
@@ -200,9 +236,13 @@ function Line({ world }: { world: NightWorld }) {
       location.href = `mailto:${profile.email}?subject=${encodeURIComponent(`Message from ${data.get("name")}`)}&body=${encodeURIComponent(body)}`;
     }, world.moving ? 900 : 0);
   };
+  const fill = (e: FormEvent<HTMLFormElement>) => {
+    const fields = [...e.currentTarget.elements].filter((f): f is HTMLInputElement | HTMLTextAreaElement => f instanceof HTMLInputElement || f instanceof HTMLTextAreaElement);
+    world.link = fields.filter((f) => f.value.trim() && f.validity.valid).length / fields.length;
+  };
   return (
     <>
-      <form className="n-form n-plate" onSubmit={send} data-deal>
+      <form className="n-form n-plate" onSubmit={send} onInput={fill} data-deal>
         <label>Your name<input name="name" autoComplete="name" required maxLength={80} /></label>
         <label>Your email<input name="email" type="email" autoComplete="email" required maxLength={120} /></label>
         <label className="n-wide">Message<textarea name="message" rows={4} required maxLength={1500} /></label>
@@ -247,16 +287,19 @@ export interface NightProps {
 export default function Night({ tier, moving, onReady, onLeave }: NightProps) {
   const [room, setRoom] = useState<Room>(roomFromHash);
   /** The room whose panels are out. None while the camera is on its way. */
-  const [stage, setStage] = useState<Room | null>(null);
+  const [stage, setStage] = useState<Room | null>(roomFromHash);
   const [chosen, setChosen] = useState(0);
   const [staged, setStaged] = useState(() => matchMedia(STAGE).matches);
   const [machine, setMachine] = useState(tier !== null);
+  /** True once the machine has drawn, so its own letters can take over from the printed name. */
+  const [drawn, setDrawn] = useState(false);
   const page = useRef<HTMLElement>(null);
   const shown = useRef<Room | null>(null);
+  const settled = useRef(false);
   /** The room whose heading takes focus as soon as it can be seen. */
   const wanted = useRef<Room | null>(null);
   const world = useMemo<NightWorld>(
-    () => ({ tier: tier ?? "lite", target: ROOMS.indexOf(roomFromHash()), job: 0, skill: 0, project: 0, flare: 0, beside: true, moving, arrive: setStage }),
+    () => ({ name: [], tier: tier ?? "lite", target: ROOMS.indexOf(roomFromHash()), job: 0, skill: 0, project: 0, flare: 0, link: 0, beside: true, moving, arrive: setStage }),
     [tier, moving],
   );
   world.project = chosen;
@@ -271,6 +314,29 @@ export default function Night({ tier, moving, onReady, onLeave }: NightProps) {
   useEffect(() => {
     if (!machine) onReady();
   }, [machine, onReady]);
+
+  const ready = useCallback(() => {
+    setDrawn(true);
+    onReady();
+  }, [onReady]);
+  // The machine stands the letters of the name exactly where the page set them.
+  useLayoutEffect(() => {
+    const h1 = page.current?.querySelector<HTMLElement>("h1");
+    if (!h1) return;
+    let live = true;
+    const measure = () => {
+      if (live) world.name = measureName(h1);
+    };
+    measure();
+    document.fonts.ready.then(measure);
+    document.fonts.addEventListener("loadingdone", measure);
+    addEventListener("resize", measure);
+    return () => {
+      live = false;
+      document.fonts.removeEventListener("loadingdone", measure);
+      removeEventListener("resize", measure);
+    };
+  }, [world, staged]);
 
   const travel = useCallback((to: Room, focus: boolean) => {
     const section = page.current?.querySelector<HTMLElement>(`#${to}`);
@@ -344,10 +410,17 @@ export default function Night({ tier, moving, onReady, onLeave }: NightProps) {
     const root = page.current;
     if (!root) return;
     const from = shown.current;
+    const first = !settled.current;
+    settled.current = true;
     shown.current = stage;
     const rooms = gsap.utils.toArray<HTMLElement>(".n-room", root);
     if (!staged) {
       gsap.set([...rooms, ...gsap.utils.toArray<HTMLElement>("[data-deal]", root)], { clearProps: "all" });
+      return;
+    }
+    if (first) {
+      // Whoever just arrived reads at once. Nothing is dealt in.
+      for (const r of rooms) gsap.set(r, { autoAlpha: r.id === stage ? 1 : 0 });
       return;
     }
     const cards = (name: Room) => gsap.utils.toArray<HTMLElement>(`#${name} [data-deal]`, root);
@@ -396,12 +469,12 @@ export default function Night({ tier, moving, onReady, onLeave }: NightProps) {
   );
 
   return (
-    <main className="night" ref={page} data-staged={staged} data-machine={machine} data-resting={stage !== null} onFocus={follow}>
+    <main className="night" ref={page} data-staged={staged} data-machine={machine} data-drawn={machine && drawn} data-room={stage ?? undefined} data-resting={stage !== null} onFocus={follow}>
       {machine && (
         <div className="n-machine" aria-hidden>
           <Guard onError={() => setMachine(false)}>
             <Suspense fallback={null}>
-              <Machine world={world} onReady={onReady} onLost={() => setMachine(false)} />
+              <Machine world={world} onReady={ready} onLost={() => setMachine(false)} />
             </Suspense>
           </Guard>
         </div>
@@ -421,7 +494,7 @@ export default function Night({ tier, moving, onReady, onLeave }: NightProps) {
       {staged && <div className="n-track" aria-hidden>{ROOMS.map((r) => <div key={r} data-stop={r} />)}</div>}
       <div className="n-stage">
         <section id="intro" className="n-room">
-          <h1 tabIndex={-1} aria-label={profile.name} data-deal><span aria-hidden data-lock={profile.name}>{profile.name}</span></h1>
+          <h1 tabIndex={-1} aria-label={profile.name}>{profile.name.split(" ").map((word) => <span key={word} aria-hidden>{word}</span>)}</h1>
           <div className="n-pitch" data-deal>
             <p>{profile.role} at {profile.employer}. I build Coot AI: agents, voice and local models that run on your own machine.</p>
             <p className="n-actions">
@@ -430,6 +503,10 @@ export default function Night({ tier, moving, onReady, onLeave }: NightProps) {
             </p>
           </div>
           <HourStrip />
+          <a className="n-follow" href="#experience" onClick={visit("experience")} data-deal>
+            Scroll to follow the current
+            <svg viewBox="0 0 12 40" width="12" height="40" aria-hidden><path d="M6 0v37M1 32l5 6 5-6" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
+          </a>
         </section>
         <section id="experience" className="n-room"><Title id="experience" /><CaseFiles world={world} moving={moving} /></section>
         <section id="skills" className="n-room"><Title id="skills" /><Loadout world={world} moving={moving} /></section>
