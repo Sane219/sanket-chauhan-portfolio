@@ -1,6 +1,6 @@
 ---
 name: Sanket Chauhan, portfolio
-description: One page told as one day of sky, with text on woven cloth and a caped figure whose cape is made of source code.
+description: "One page in two themes. Superhero: one day of sky, text on woven cloth, a cape made of source code. Hacker: a machine of armour plates that rebuilds itself per section."
 colors:
   crimson: "#b5122b"
   crimson-deep: "#6f0a1e"
@@ -30,17 +30,33 @@ colors:
   pattern-paper: "#ecdcbc"
   pattern-piece: "#f8eed8"
   fold-button: "#f6ead0"
+  name-cream: "#fff6e6"
+  night-switch: "#ffb04f"
+  night-void: "#07090d"
+  night-plate: "#11161d"
+  night-edge: "#2c3641"
+  night-bone: "#e9e5db"
+  night-dim: "#aeb7c1"
+  night-amber: "#ff9d2e"
+  night-amber-hover: "#ffb45f"
+  night-amber-ink: "#170c00"
+  night-steel: "#8fc7d9"
+  night-quiet: "#27303b"
+  night-field: "#080b0f"
+  night-field-border: "#66737f"
 typography:
   name:
-    fontFamily: "Jacquard 24, Hanken Grotesk, serif"
-    fontSize: "round(down, min(17.6vw, 37svh), 21.5px)"
-    fontWeight: 400
-    lineHeight: 1
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "clamp(4.2rem, min(13.4vw, 27svh), 15rem)"
+    fontWeight: 850
+    lineHeight: 0.84
+    letterSpacing: "-0.055em"
   section-title:
-    fontFamily: "Jacquard 24, Hanken Grotesk, serif"
-    fontSize: "clamp(3rem, 7vw, 6.5rem)"
-    fontWeight: 400
-    lineHeight: 0.9
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "clamp(2.6rem, 5.6vw, 5.2rem)"
+    fontWeight: 850
+    lineHeight: 1
+    letterSpacing: "-0.045em"
   product-name:
     fontFamily: "Hanken Grotesk, system-ui, sans-serif"
     fontSize: "clamp(3rem, 6vw, 5.6rem)"
@@ -83,11 +99,49 @@ typography:
     fontSize: "clamp(0.7rem, 0.95vw, 0.86rem)"
     fontWeight: 400
     lineHeight: 1.15
+  night-name:
+    fontFamily: "Sofia Condensed, Arial Narrow, sans-serif"
+    fontSize: "clamp(5.2rem, min(14.2vw, 29vh), 15rem)"
+    fontWeight: 900
+    lineHeight: 0.82
+    letterSpacing: "-0.012em"
+  night-title:
+    fontFamily: "Sofia Condensed, Arial Narrow, sans-serif"
+    fontSize: "clamp(3.4rem, min(7vw, 13vh), 6.6rem)"
+    fontWeight: 900
+    lineHeight: 0.82
+    letterSpacing: "-0.012em"
+  night-panel-title:
+    fontFamily: "Sofia Condensed, Arial Narrow, sans-serif"
+    fontSize: "clamp(2.2rem, 3.1vw, 3.1rem)"
+    fontWeight: 900
+    lineHeight: 0.92
+  night-pitch:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "1.28rem"
+    fontWeight: 500
+    lineHeight: 1.45
+  night-body:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "1.09rem"
+    fontWeight: 430
+    lineHeight: 1.55
+  night-button:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "1.12rem"
+    fontWeight: 750
+  night-code:
+    fontFamily: "Plex Mono, ui-monospace, monospace"
+    fontSize: "0.9rem"
+    fontWeight: 400
+    lineHeight: 1.75
 rounded:
   hem: "3px"
   key: "4px"
   patch: "5px 7px 6px 8px / 7px 5px 8px 6px"
   keycap: "7px"
+  night-control: "3px"
+  night-plate: "4px"
 spacing:
   gutter: "clamp(1.1rem, 5vw, 6rem)"
   hem-inset: "9px"
@@ -135,19 +189,55 @@ components:
     backgroundColor: "{colors.key-face}"
     textColor: "{colors.ink}"
     rounded: "{rounded.key}"
+  button-hacker-mode:
+    backgroundColor: "{colors.night-plate}"
+    textColor: "{colors.night-switch}"
+  night-switch-button:
+    backgroundColor: "{colors.night-bone}"
+    textColor: "{colors.night-plate}"
+    rounded: "{rounded.night-control}"
+    padding: "0 1.15rem"
+    height: "2.8rem"
+  night-button-primary:
+    backgroundColor: "{colors.night-amber}"
+    textColor: "{colors.night-amber-ink}"
+    typography: "{typography.night-button}"
+    rounded: "{rounded.night-control}"
+    padding: "0 1.8rem"
+    height: "3.2rem"
+  night-button-primary-hover:
+    backgroundColor: "{colors.night-amber-hover}"
+    textColor: "{colors.night-amber-ink}"
+  night-button-quiet:
+    backgroundColor: "{colors.night-quiet}"
+    textColor: "{colors.night-bone}"
+    rounded: "{rounded.night-control}"
+    padding: "0 1.8rem"
+    height: "3.2rem"
+  night-panel:
+    backgroundColor: "{colors.night-plate}"
+    textColor: "{colors.night-bone}"
+    rounded: "{rounded.night-plate}"
+  night-field:
+    backgroundColor: "{colors.night-field}"
+    textColor: "{colors.night-bone}"
+    rounded: "{rounded.night-control}"
+    padding: "0.7rem 0.85rem"
 ---
 
 # Design System: Sanket Chauhan, portfolio
 
-Recorded on 2026-12-26 from the code on branch `redesign/woven`. Where this file and the code disagree, the code is right and this file needs an update.
+Recorded on 2026-12-26 from the code on branch `redesign/film`, working tree. Where this file and the code disagree, the code is right and this file needs an update.
 
 ## Overview
+
+The site has two themes. The superhero ("day") theme is the default and the one that is prerendered. The hacker ("night") theme is a second page behind the "Hacker mode" button. The sections from here to "Do's and Don'ts" describe the day theme. The hacker theme has its own section at the end.
 
 **Creative North Star: "The Woven Day"**
 
 The page is one day of open sky, from dawn to night. A caped figure stands in it, and his cape carries lines of Sanket's own source code. Scrolling moves the day forward and weaves more of the cape.
 
-Three materials carry the page: cloth, thread and stone. Text sits on cloth, or on pattern paper in the "Lay it flat" view. Two things sit straight on the sky, and both are thread: the woven name, and the gold message above the contact letter. Thread marks edges, links and joins. Stone is for keys: the keycaps in the scene and the Projects button.
+Three materials carry the page: cloth, thread and stone. Text sits on cloth, or on pattern paper in the "Lay it flat" view. Two things sit straight on the sky: the name, and the gold thread message above the contact letter. Thread marks edges, links and joins. Stone is for keys: the keycaps in the scene and the Projects button.
 
 The HTML page is complete without the 3D scene. The scene is a layer behind it, and still frames of the same scene stand in when it is not running.
 
@@ -155,8 +245,8 @@ The HTML page is complete without the 3D scene. The scene is a layer behind it, 
 - Five sections, each tied to a time of day.
 - Crimson cloth and gold thread at every hour. The sky changes, they do not.
 - Dashed stitches as the border language.
-- Blackletter for large titles, a plain sans for everything a visitor must read exactly.
-- Night is deep indigo, never black.
+- One plain sans for names, titles and text, set heavy and tight when large.
+- In this theme, night is deep indigo, never black.
 
 ## Colors
 
@@ -164,24 +254,24 @@ The sky colours belong to the scene and change with the hour. The cloth colours 
 
 ### The day
 
-The sky palette lives in `PALETTES` in `src/scene/sky/air.ts`. The scene mixes between its stops in OKLab. `DAY_AT_ACT` in `src/scene/driver.ts` sets the hour each section reaches.
+The sky has no hand-picked palette. `src/scene/sky/air.ts` models the atmosphere (Rayleigh, haze and ozone) and works out the sky from where the sun is. The same model gives the key light, the fill light, the fog and the light on the clouds, and it sets the camera exposure. `src/scene/sky/glsl.ts` draws it into a small sky map that the sky and clouds share. `DAY_AT_ACT` in `src/scene/driver.ts` sets the hour each section reaches, and `SUN_PATH` in `air.ts` places the sun.
 
-| Section | Day value | Hour | Zenith | Upper | Low | Horizon |
-|---|---|---|---|---|---|---|
-| Dawn (`#top`) | 0 | Dawn: peach under slate blue | `#456aa8` | `#8089b8` | `#dd9a9e` | `#f6bd94` |
-| Experience (`#story`) | 0.22 | Morning, next to the stop at 0.21 | `#3a70b8` | `#6b9ad0` | `#b4c2e0` | `#f4d8c6` |
-| Powers (`#powers`) | 0.42 | Noon, next to the stop at 0.4 | `#1d62b4` | `#3f8dd2` | `#8fc3e8` | `#dcebf4` |
-| Projects (`#projects`) | 0.72 | Dusk, close to the stop at 0.75 | `#2e265f` | `#5e3f86` | `#b9566e` | `#f08c55` |
-| Contact (`#contact`) | 1 | Night, with stars and a moon | `#0c1238` | `#141c50` | `#22306c` | `#3a4a86` |
+| Section | Day value | Hour | Sun above the horizon, about |
+|---|---|---|---|
+| Dawn (`#top`) | 0 | Dawn, sun ahead of the camera | 3 degrees |
+| Experience (`#story`) | 0.22 | Morning | 23 degrees |
+| Powers (`#powers`) | 0.42 | High day, sun to the side | 38 degrees |
+| Projects (`#projects`) | 0.72 | Dusk | 2 degrees |
+| Contact (`#contact`) | 1 | Night, with stars, a moon and moonlight | 16 degrees below |
 
-The scene holds each hour for the first 55% of its section, then travels to the next one. "More projects" comes at the end of the Projects section, so it is read as dusk turns to night.
+The scene holds each hour for the first 55% of its section, then travels to the next one. Night colours are added from day 0.8 to 0.98, because the sun model alone would leave the sky black. "More projects" comes at the end of the Projects section, so it is read as dusk turns to night.
 
 `src/index.css` names the two sky colours the page itself uses: `--dawn-peach` and `--night-indigo`.
 
 ### Primary
 - **Crimson** (#b5122b): text caret, field focus and error borders, the stitch on linen, scrollbar, favicon ground.
 - **Crimson Cloth** (#a81029): the dyed panels. The lead job, legoOS, two of the seven ribbons, the cloth buttons and the four main pattern pieces.
-- **Deep Crimson** (#6f0a1e): the name, the name on the pattern sheet, and the stitch on gold cloth.
+- **Deep Crimson** (#6f0a1e): the title on the pattern sheet and the stitch on gold cloth.
 - **Label Crimson** (#8c0f24): the "Lay it flat" label on the linen header.
 
 ### Secondary
@@ -199,6 +289,8 @@ The scene holds each hour for the first 55% of its section, then travels to the 
 - **Linen** (#f4ecdf): default cloth. Header, introduction, contact letter, "More projects", care label, tags.
 - **Ink** (#1c1533): default text, and text on linen, gold and stone.
 - **Cream** (#fdf3e4): text on crimson. Violet uses #f8eee2 and indigo uses linen.
+- **Name Cream** (#fff6e6): the name on the sky, with a soft indigo glow behind it.
+- **Switch** (#ffb04f on #11161d): the "Hacker mode" button. It is the one piece of the hacker theme in the day header.
 - **Field Paper** (#fffaf1) with a brown-grey border (#7c6c62): form fields.
 - **Stone** (#e9e1d2, #c4baa8, #a99e8c, with side wall #6d6458 to #4d463f): the stone button. Key hints use #ddd3c2.
 - **Pattern Paper** (#ecdcbc) with pieces in #f8eed8: the flat view only.
@@ -206,38 +298,36 @@ The scene holds each hour for the first 55% of its section, then travels to the 
 ### Named Rules
 **The Dye and Thread Rule.** A cloth variant sets its dye, its text and its thread together. Use a variant from `src/ui/cloth.css`; do not recolour one of the three alone. The one exception is a featured project, which brings its own thread colour from `src/content/projects.ts`.
 
-**The No Black Rule.** Night backgrounds are deep indigo. Shadows are tinted with ink or indigo.
+**The No Black Rule.** In the day theme, night backgrounds are deep indigo, and shadows are tinted with ink or indigo. The hacker theme, the shutters and the "Hacker mode" button are outside this rule.
 
 **The Constant Cloth Rule.** The hour changes the sky, not the page cloth. A panel keeps its dye wherever the day has got to.
 
 ## Typography
 
-**Display Font:** Jacquard 24, falling back to Hanken Grotesk, then serif.
-**Body Font:** Hanken Grotesk, variable, 100 to 900, falling back to system-ui.
+**Display and Body Font:** Hanken Grotesk, variable, 100 to 900, falling back to system-ui.
 **Code Font:** IBM Plex Mono 400, declared as "Plex Mono", falling back to ui-monospace.
 
-Jacquard 24 is a blackletter drawn on a grid of 43 cells to the em. That grid is why it suits a woven name. Its capital O reads like a D, and its C is also hard to read, so it is not used where a reader needs the exact word.
-
-All three are served from `public/fonts` under the SIL Open Font License, with the texts in `licenses/`.
+Both are served from `public/fonts` under the SIL Open Font License, with the texts in `licenses/`.
 
 ### Hierarchy
-- **Name** (Jacquard 24, 400, `min(17.6vw, 37svh)` rounded down to steps of 21.5px, line-height 1): the h1. Up to 760px wide it is `min(29vw, 24svh)` in steps of 10.75px. The steps are half and quarter of 43, which keeps the letter grid even.
-- **Section title** (Jacquard 24, 400, `clamp(3rem, 7vw, 6.5rem)`, 0.9): Experience, Powers and Projects, on gold tape. "Contact" and "More projects" use the same face at smaller sizes, on their own cloth.
-- **Product name** (Hanken Grotesk 800, `clamp(3rem, 6vw, 5.6rem)`, 0.95, -0.035em): the four featured projects.
-- **Employer** (Hanken Grotesk 800, lead job `clamp(3rem, 6.4vw, 5.6rem)`, others `clamp(2rem, 3vw, 2.7rem)`).
-- **Tagline** (Hanken Grotesk 650, `clamp(1.3rem, 2vw, 1.75rem)`, 1.25).
-- **Pitch** (Hanken Grotesk 500, `clamp(1.2rem, 1.6vw, 1.45rem)`, 1.4): the sentence under the name.
-- **Body** (Hanken Grotesk 400, 1.0625rem, 1.55): project descriptions stop at 60ch, job points at 40rem.
+- **Name** (850, `clamp(4.2rem, min(13.4vw, 27svh), 15rem)`, 0.84, -0.055em): the h1, one word per line. Up to 760px wide the size is `min(23.5vw, 24svh)`.
+- **Section title** (850, `clamp(2.6rem, 5.6vw, 5.2rem)`, 1, -0.045em): Experience, Powers and Projects, on gold tape. "Contact" is 850 at `clamp(2.7rem, 4.4vw, 4rem)`, "More projects" 800 at `clamp(2rem, 3.2vw, 2.9rem)`, and the pattern sheet title 850 at `clamp(2.2rem, 3vw, 3.2rem)`.
+- **Product name** (800, `clamp(3rem, 6vw, 5.6rem)`, 0.95, -0.035em): the four featured projects.
+- **Employer** (800, lead job `clamp(3rem, 6.4vw, 5.6rem)`, others `clamp(2rem, 3vw, 2.7rem)`).
+- **Skill name** (800, `clamp(2rem, 3.5vw, 3.5rem)`, -0.04em; the first two `clamp(2.7rem, 5vw, 5rem)`).
+- **Tagline** (650, `clamp(1.3rem, 2vw, 1.75rem)`, 1.25).
+- **Pitch** (500, `clamp(1.2rem, 1.6vw, 1.45rem)`, 1.4): the sentence under the name.
+- **Body** (400, 1.0625rem, 1.55): project descriptions are 1.12rem and stop at 56ch, job points stop at 40rem.
 - **Code** (IBM Plex Mono 400, `clamp(0.7rem, 0.95vw, 0.86rem)`, 1.15): source lines and file paths on the lining. The same font file draws the code on the cape.
 
 Headings use balanced wrapping. Paragraphs and list items use pretty wrapping. Job dates use tabular figures.
 
 ### Named Rules
-**The Exact Word Rule.** Jacquard 24 is for the name and section titles only. Product names, employer names, labels, links and sentences use Hanken Grotesk.
+**The One Sans Rule.** Names, titles, labels, links and sentences in the day theme use Hanken Grotesk. Large type gets its character from weight 800 to 850 and tight tracking, not from a second face.
 
 **The Real Code Rule.** IBM Plex Mono is only for real source lines and their file paths. They come from `src/content/corpus.json`. It is not used for labels, tool lists or key hints.
 
-The build has two uses of Jacquard 24 on the page outside the first rule: the seven skill names on the ribbons, and the visitor's own words on the gold thread, which are hidden from assistive technology and repeat the message field. They are existing exceptions, not a pattern to extend. In the scene, the ruined keycaps also use Jacquard 24, while the live R, P and C keys use Roman capitals (Georgia bold) because Jacquard's capitals cannot be read at a glance.
+The keycaps in the scene are carved, not set in page type. The live R, P and C keys use Roman capitals (Georgia bold).
 
 ## Layout
 
@@ -251,7 +341,7 @@ One page, five sections, in this order: Dawn, Experience, Powers, Projects, Cont
 - **Contact:** the letter (at most 30rem) at the left and the contact details at the right, with the signal between them.
 - **Open sky:** Experience ends with 95svh of padding, Powers with 100svh and Projects with 90svh. That space is where the scene is seen and the hour changes.
 
-The header is fixed at the top right and always shows Resume, Projects, Contact and "Lay it flat".
+The header is fixed at the top right and always has Resume, Projects, Contact, "Lay it flat" and "Hacker mode".
 
 **"Lay it flat"** opens a full-screen dialog. The cape becomes a sewing pattern showing all 11 projects, one piece each. The jobs are a separate list in the sheet header, never between projects, because that would suggest the projects were done at those jobs. The care label holds the resume, degree, email and profiles. A sheet 1000px or wider uses four rows (2, 2, 3 and 4 pieces); a narrower one uses eight rows.
 
@@ -259,7 +349,7 @@ The header is fixed at the top right and always shows Resume, Projects, Contact 
 - **1081px and up:** the Experience title hangs 4rem to the left of the quilt.
 - **1080px and down:** ribbons stack their two columns, the contact cards stack, and "More projects" drops the language column.
 - **999px and down:** the pattern sheet becomes a scrolling column with a 1290px cape, at most 620px wide.
-- **760px and down:** the header spans the width and drops its icon, jobs stack, panels go full width, ribbons are 94% wide, file paths are hidden and the name and email fields stack.
+- **760px and down:** the header spans the width, "Lay it flat" shows its icon only and "Hacker mode" reads "Hacker", jobs stack, panels go full width, ribbons are 94% wide, file paths are hidden and the name and email fields stack.
 - **Portrait:** the name goes to the top and the introduction to the bottom of the first screen, with the figure between them. Portrait also selects the tall stills.
 - **1000px and up with height 800px or less:** the pattern sheet uses tighter text.
 - **Fine pointer and 760px or wider:** key hints show and key shortcuts work.
@@ -308,7 +398,7 @@ The base of every surface that holds text. Folds, weave and dye are three stacke
 Weight 600 with a 1px underline. On hover and focus a dashed stitch in the local thread colour runs across in 0.5s and replaces the underline.
 
 ### Navigation
-One linen label, fixed, with a 2px dashed divider before "Lay it flat". Every control in it is 2.9rem tall.
+One linen label, fixed, with a 2px dashed divider before "Lay it flat". Every control in it is 2.9rem tall. "Hacker mode" closes the label as a dark block (#11161d, amber text) with a moon icon.
 
 ### Title tape (`.tape`)
 A gold strip with a swallowtail end that holds a section title. Used for Experience, Powers and Projects.
@@ -330,21 +420,23 @@ A cloth panel over a night indigo lining. Its tag, "Pull the thread", removes 14
 | LexisLocal | Violet | `#ef9a62` |
 
 ### Fields
-Cream paper, 1.5px border, 3px radius, with a visible label above in weight 650. Focus is a 3px crimson outline. After the visitor has interacted, an invalid field gets a 2px dashed crimson border.
+Field paper, 1.5px border, 3px radius, with a visible label above in weight 650. Focus is a 3px crimson outline. After the visitor has interacted, an invalid field gets a 2px dashed crimson border.
 
 ### Contact letter
-The message being typed also appears as gold thread above the letter. On send the thread rises, the signal in the sky lights, and the visitor's own mail app opens. The page says that the visitor sends the mail from there.
+The message being typed also appears as gold thread above the letter, in Hanken Grotesk 700. On send the thread rises, the signal in the sky lights, and the visitor's own mail app opens. The page says that the visitor sends the mail from there.
 
-### The name (`Loom`)
-A real h1. When Jacquard 24 has loaded, canvases over the letters weave the name row by row in 1.3s. The second word starts when the first is half done. If the browser returns false pixels, or canvas is missing, the plain heading stays visible.
+### The name
+A plain h1 in Hanken Grotesk 850, set straight on the sky in Name Cream with a soft indigo text shadow.
 
 ### The scene (`src/scene`)
-- **Contents:** sky, clouds, stone keycaps joined by thread, the figure, the cape and the night signal.
+- **Contents:** sky, clouds, birds, dust, stone keycaps joined by thread, the figure, the cape and the night signal.
+- **Stone:** the keycaps are textured with CC0 photographs of rock from `public/textures`. A plain stone colour stands in until they load, or for good if they fail.
 - **Cape:** a cloth simulation. Its bands hold real lines from the repositories: gold thread for two rows of every three and darker crimson for the middle one. It is 25% woven at dawn and 100% at night. When a project is in focus and has a band, that band glows and the others go quiet.
 - **Keys:** pressing R, P or C sinks the matching keycap. So do the links to the same places.
 - **Signal:** curly braces around an S in gold thread. It lights when a message is sent.
-- **Camera:** one shot per section, joined by a smooth path, with a small lean towards the pointer. Portrait screens pull it back and centre it.
-- **Tiers:** `full` for most laptops, with light shafts, bloom, grading and a pixel ratio up to 1.5. `lite` for coarse pointers, widths under 760px, or four cores or fewer, at pixel ratio 1 without those effects. `full` lowers its resolution when frames run long and raises it again when they are smooth.
+- **Camera:** one film shot per section, joined by a smooth path. While a shot holds, the camera drifts slowly and sways a little, like a camera on a shoulder. It leans into a fast move and follows the pointer slightly. Portrait screens pull it back and centre it.
+- **Lens and film (`Post.tsx`, `full` only):** light shafts, lens flare, depth of field focused on the figure, bloom, AgX tone mapping, a film grade with cool shadows and warm lights, dark corners, grain at 24 frames a second and SMAA. The depth of field closes from day 0.76 to 0.9, so the stars stay points.
+- **Tiers:** `full` for most laptops, with the lens and film stack and a pixel ratio up to 1.5. `lite` for coarse pointers, widths under 760px, or four cores or fewer, at pixel ratio 1 without that stack. It still tone maps with AgX. `full` lowers its resolution when frames run long and raises it again when they are smooth.
 - **One loop, one writer:** `driver.ts` owns the frame loop and is the only writer of `world`. Scene modules read it.
 
 ### The stand-in (`Backdrop`)
@@ -375,7 +467,8 @@ One still frame per section, wide for landscape and tall for portrait. The still
 |---|---|
 | `public/stills/wide-0.webp` to `wide-4.webp` (1680 by 1050) | Frames captured from this site's own 3D scene on 2026-12-26 |
 | `public/stills/tall-0.webp` to `tall-4.webp` (800 by 1500) | Frames captured from this site's own 3D scene on 2026-12-26 |
-| `public/og-image.png` (1200 by 630) | A frame captured from this site's own scene on 2026-12-26, with the woven name and the introduction cloth in front |
+| `public/og-image.png` (1200 by 630) | A frame captured from this site's own scene on 2026-12-26, with the name and the introduction cloth in front |
+| `public/textures/*.webp` (1024 px) | Poly Haven rock scans, CC0, scaled and graded. See `public/textures/CREDITS.md` |
 | `public/favicon.svg` and the icons in the interface | Drawn as SVG for this site |
 | `public/apple-touch-icon.png` (180 by 180) | The PNG form of the drawn site icon |
 | `public/models/hero.glb` | Not a raster. From the Universal Base Characters by Quaternius, CC0 1.0, `licenses/hero-model-CC0.txt` |
@@ -395,11 +488,97 @@ The numbers 0 to 4 follow the section order: dawn, story, powers, work, signal. 
 - **Do** change the sky in `src/scene/sky/air.ts`, then capture the stills again.
 
 ### Don't:
-- **Don't** set product names, employer names, labels, links or sentences in Jacquard 24.
+- **Don't** add a second display face to the day theme.
 - **Don't** use IBM Plex Mono as decoration.
-- **Don't** set text straight on the sky. Only the woven name and the gold message thread do that.
+- **Don't** set text straight on the sky. Only the name and the gold message thread do that.
 - **Don't** use black for night or for shadows.
 - **Don't** place jobs between projects in the flat view.
 - **Don't** hide text at opacity 0 in the first render.
 - **Don't** make any link or fact depend on the 3D scene.
 - **Don't** add an image without a line in the provenance table.
+
+## Night theme (hacker mode)
+
+The same facts in a second identity: a dark workshop, a wet city and one machine. The code is in `src/night/`. Every style is scoped to `.night`, so the two themes do not touch. The `night-*` tokens in the frontmatter belong to it.
+
+**The No Borrowed Marks Rule.** The theme carries no Batman, Superman or Iron Man marks or characters. Keep it that way. The mask is this site's own cowl with no ears, and the contact emblem is the same braces and S that the day theme lights in the sky.
+
+### Switching
+"Hacker mode" in the day header and "Back to daylight" in the night header swap themes. Sixteen armoured shutters (eight columns, two rows) close over one theme and open on the other. They close in 0.46s (`power4.in`) and open in 0.7s (`expo.inOut`), from the centre out. With reduced motion the swap is instant. The choice is kept in `localStorage` under `sanket-chauhan-portfolio:theme`. The day theme is what gets prerendered, so the night theme needs JavaScript.
+
+### Colors
+- **Void** (#07090d): the page. **Plate** (#11161d) with an **Edge** (#2c3641) border: panels, drawn as a 168 degree gradient from #1a212a to #0d1117.
+- **Bone** (#e9e5db): text, the daylight button and the chosen tab. **Dim** (#aeb7c1): secondary text.
+- **Amber** (#ff9d2e, hover #ffb45f, text on it #170c00): the main button, links, focus, the current section mark, the lead skill tile and the busiest hour. Link hover is #ffc078.
+- **Steel** (#8fc7d9): the hour bars.
+- **Quiet** (#27303b, hover #364250): the second button. **Field** (#080b0f, border #66737f): form fields.
+- The machine's own glow is #ff8a1e, set in `Machine.tsx`.
+
+### Typography
+- **Label font:** Sofia Sans Extra Condensed, declared as "Sofia Condensed", falling back to Arial Narrow. Weight 900, uppercase. SIL Open Font License.
+- **Name** (`clamp(5.2rem, min(14.2vw, 29vh), 15rem)`, 0.82, at most 5em wide).
+- **Section title** (`clamp(3.4rem, min(7vw, 13vh), 6.6rem)`, 0.82; 3.6rem on a staged screen 860px high or less).
+- **Panel title** (`clamp(2.2rem, 3.1vw, 3.1rem)`, 0.92). The project title keeps its own case.
+- **Tile name** (1.85rem, the lead tile 3.6rem).
+- **Text** is Hanken Grotesk: body 430 at 1.09rem, pitch 500 at 1.28rem, tagline 650 at 1.24rem.
+- **Code** is IBM Plex Mono 400 at 0.9rem, for real source lines only.
+
+### Layout
+Five sections, called rooms in the code: Start, Experience, Skills, Projects, Contact. The address bar holds the current one as a hash.
+
+- **Staged** (at least 1000px wide and 660px high, motion allowed): one fixed stage. The panels sit in a column at the left, `min(52vw, 52rem)` wide (Start: `min(62vw, 64rem)`), and the machine stands at the right. An invisible track one screen tall per section lets the real scrollbar choose the section.
+- **Not staged:** a normal scrolling page, one section per screen or more, with 46svh of room at the top of each for the machine behind. Without WebGL2 the machine and that room are gone.
+- **999px and down:** the header turns solid, skill tiles use two columns, the project list stacks.
+- **620px and down:** the menu is one row that slides and brings the current section into view, "Back to daylight" reads "Daylight", the form is one column and code file names are hidden.
+- **Low screens:** a staged screen 1000px high or less shows six code lines, and 860px or less shows five, with tighter type.
+
+### Elevation and shapes
+Panels are metal plates: a 1px edge, 4px corners, `inset 0 1px 0 rgb(255 255 255 / 0.09), 0 24px 40px -22px #000`. Buttons, tabs and fields have 3px corners.
+
+### Components
+- **Header:** text links for the five sections and Resume, with a 3px amber bar under the current one, and the bone "Back to daylight" button with a sun icon.
+- **Buttons:** amber for Resume and sending, quiet for Projects. They move 2px down when pressed.
+- **Hour strip:** 24 steel bars of real commits by hour from `src/content/log.json`, India time. The busiest hour is amber. It has a text label for screen readers.
+- **Case files (Experience):** a tab per job over a stack of three plates. The chosen file is dealt to the top, and the two behind are inert.
+- **Loadout (Skills):** seven tiles on a six-column grid. The chosen tile takes the whole top row in amber and the others reshuffle. The tile under the pointer lifts its sector of the machine.
+- **Project bench:** a tab per featured project, a brief, up to nine real source lines with file names, and a closed list of the other projects.
+- **Contact form:** name, email and message. It opens the visitor's mail app. The address and profile links sit below it.
+- **Focus:** a 3px amber outline, 3px out. Headings take focus without an outline.
+
+### The machine
+`Machine.tsx` and `formations.ts`. One machine of 3,000 armour plates, 1,300 on the `lite` tier, rebuilds itself into a different object for each section and each featured project.
+
+| Section | Formation |
+|---|---|
+| Start | An armoured mask with collar and shoulders |
+| Experience | A city at night, with a tall tower for each job |
+| Skills | A core with rings in seven sectors, one per skill |
+| legoOS | Studded bricks pulled apart |
+| Klypup | Market candles |
+| OmniVault | A knowledge graph |
+| LexisLocal | A document fanned into pages |
+| Contact | The braces and S emblem |
+
+Behind it are three rows of city towers in mist and falling rain. Plates lift under the pointer. The `full` tier adds bloom, AgX tone mapping, a film grade with grain and SMAA at a pixel ratio up to 1.5. `lite` stops at 1.25 and has no effects.
+
+### Motion
+- **Rebuild:** 1.25s. Plates leave in a sweep, travel in blocks along arcs and stop like a latch. Rebuilds never queue: the next one goes to where the visitor is now.
+- **Section change (staged):** old panels turn away in 0.34s (`power3.in`), new ones land in 0.8s (`expo.out`), 0.07s apart. The title letters scramble into place in 0.6s.
+- **Inside a section:** case files deal in 0.6s, tiles reshuffle in 0.75s (`expo.inOut`), source lines flip down in 0.5s.
+- **Send:** a searchlight climbs behind the machine and the plates burn brighter. The mail app opens after 0.9s.
+- **Reduced motion:** no shutters, no staging, no rain or drift, and plates change place without travelling. Every action works at once.
+
+### Do:
+- **Do** keep new styles scoped under `.night`.
+- **Do** put text on a plate, or give it a dark backing where the machine passes behind it.
+- **Do** add `data-deal` to a new panel so it joins the section change.
+- **Do** give a new section or featured project its own formation and pose.
+- **Do** take numbers and code lines from `src/content`.
+- **Do** keep the page usable without WebGL2 and on small screens.
+
+### Don't:
+- **Don't** use Batman, Superman or Iron Man marks or characters.
+- **Don't** use cloth, stitches or the day's colour tokens here.
+- **Don't** use amber for decoration that means nothing. It marks action, focus or a highest value.
+- **Don't** set sentences in the label font.
+- **Don't** make any link or fact depend on the machine.

@@ -1,6 +1,6 @@
 # Sanket Chauhan, portfolio
 
-The site at <https://sane219.github.io/sanket-chauhan-portfolio/>. It is one page about my work as an AI engineer, told as one day of sky: a caped figure wears cloth woven from lines of my own source code, and scrolling weaves more of it. The text, resume and contact links work without the 3D scene and without JavaScript.
+The site at <https://sane219.github.io/sanket-chauhan-portfolio/>. It is one page about my work as an AI engineer, told as one day of sky: a caped figure wears cloth woven from lines of my own source code, and scrolling weaves more of it. "Hacker mode" in the header switches to a second theme: a night city where one machine of 3,000 armour plates rebuilds itself for every section. The text, resume and contact links work without the 3D scene and without JavaScript.
 
 Built with React, TypeScript, Vite and three.js. Static files only, no server.
 
