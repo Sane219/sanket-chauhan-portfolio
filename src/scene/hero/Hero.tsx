@@ -6,7 +6,7 @@ import { type GLTF, GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
 import type { BodyProps, HeroBody, Tier, World } from "../world";
 import { growHair } from "./hair";
 import { bodyMaterial, type HairUniforms, hairMaterial, suitMaterial } from "./materials";
-import { claimBody, poseRig, writeBody } from "./pose";
+import { claimBody, HIPS, poseRig, writeBody } from "./pose";
 import { bakeGeometry, createRig, findSkinned } from "./rig";
 import { tailorSuit } from "./suit";
 
@@ -18,6 +18,9 @@ function buildHero(gltf: GLTF, tier: Tier) {
   const boneIndex = (name: string) => rig.skeleton.bones.indexOf(rig.bones[name]);
   const root = new Group();
   // The model is authored facing +Z; he looks towards the sun at -Z.
+  const flight = new Group();
+  flight.rotation.order = "YXZ";
+  flight.add(root);
   root.rotation.y = Math.PI;
   root.add(rig.root);
 
@@ -44,12 +47,17 @@ function buildHero(gltf: GLTF, tier: Tier) {
 
   const update = (world: World, out: HeroBody) => {
     poseRig(rig, world);
-    root.updateMatrixWorld(true);
-    writeBody(rig, suit.pins, out);
+    // He turns about his hips, not his feet.
+    const { at, turn } = world.saga.hero;
+    flight.rotation.set(-turn[0], turn[1], -turn[2]);
+    root.position.set(0, -HIPS, 0);
+    flight.position.set(at[0], at[1] + HIPS, at[2]);
+    flight.updateMatrixWorld(true);
+    writeBody(rig, suit.pins, out, world.saga.hero.at);
     hairUniforms.uTime.value = world.time;
     hairUniforms.uWind.value = world.wind;
   };
-  return { root, update, dispose: () => owned.forEach((o) => o.dispose()) };
+  return { root: flight, update, dispose: () => owned.forEach((o) => o.dispose()) };
 }
 
 export function Hero({ world, body }: BodyProps) {

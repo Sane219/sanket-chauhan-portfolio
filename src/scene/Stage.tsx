@@ -3,8 +3,10 @@ import { Suspense, useState } from "react";
 import { AgXToneMapping } from "three";
 import { CameraRig } from "./Camera";
 import { Cape } from "./cape/Cape";
+import { Fx } from "./fx/Fx";
 import { Hero } from "./hero/Hero";
 import { Keycaps } from "./keycaps/Keycaps";
+import { Null } from "./null/Null";
 import { Post } from "./Post";
 import { Clouds } from "./sky/Clouds";
 import { Life } from "./sky/Life";
@@ -47,6 +49,8 @@ export default function Stage({ world, shown, onReady, onGrounded, onLost }: Sta
         <Keycaps world={world} onGrounded={onGrounded} onFailed={onLost} />
         <Hero world={world} body={body} />
         <Cape world={world} body={body} />
+        <Null world={world} />
+        <Fx world={world} body={body} />
       </Suspense>
       <Post world={world} shown={shown} />
     </Canvas>

@@ -68,6 +68,7 @@ class Rig {
     wovenRow: 0,
     push: { p: [0, 1, 0.4], v: [0, 0, 0], radius: 0.34 },
     capsules: [],
+    origin: [0, 0, 0],
   };
   private readonly ray = new Vector3();
   private readonly hand = new Vector3();
@@ -137,9 +138,13 @@ class Rig {
   private feelPointer(camera: Camera, dt: number) {
     const { push } = this.env;
     this.ray.set(this.world.pointer.x, this.world.pointer.y, 0.5).unproject(camera).sub(camera.position).normalize();
-    const reach = (0.35 - camera.position.z) / this.ray.z;
+    const { at } = this.world.saga.hero;
+    const reach = (at[2] + 0.35 - camera.position.z) / this.ray.z;
     if (!Number.isFinite(reach) || reach <= 0) return;
     this.hand.copy(camera.position).addScaledVector(this.ray, reach);
+    this.hand.x -= at[0];
+    this.hand.y -= at[1];
+    this.hand.z -= at[2];
     const rate = dt > 0 ? 1.6 / dt : 0;
     push.v[0] = MathUtils.clamp((this.hand.x - push.p[0]) * rate, -7, 7);
     push.v[1] = MathUtils.clamp((this.hand.y - push.p[1]) * rate, -7, 7);
@@ -162,6 +167,13 @@ class Rig {
     env.wind[2] = 0.35 + 5.2 * air * lull;
     env.gust = 0.03 + 0.6 * air;
     env.spread = MathUtils.lerp(5.5, 6.5, air);
+    // In flight the air comes at him from above his head, which is where he is going.
+    const { at, turn, air: aloft } = world.saga.hero;
+    const rush = 9 * aloft * Math.min(1.4 * (1 - Math.cos(turn[0])), 1);
+    env.wind[0] += rush * Math.sin(turn[0]) * Math.sin(turn[1]);
+    env.wind[1] -= rush * Math.cos(turn[0]);
+    env.wind[2] += rush * Math.sin(turn[0]) * Math.cos(turn[1]);
+    env.origin = at;
     env.capsules = body.capsules;
 
     const edge = sample(EDGE_AT_WEAVE, ((world.weave - 0.25) / 0.75) * (EDGE_AT_WEAVE.length - 1));
@@ -193,8 +205,8 @@ class Rig {
     uniforms.uCaps.value = count;
     for (let i = 0; i < count; i++) {
       const { a, b, r } = body.capsules[i];
-      uniforms.uCapA.value[i].set(a[0], a[1], a[2], r);
-      uniforms.uCapB.value[i].set(b[0], b[1], b[2], r);
+      uniforms.uCapA.value[i].set(a[0] + at[0], a[1] + at[1], a[2] + at[2], r);
+      uniforms.uCapB.value[i].set(b[0] + at[0], b[1] + at[1], b[2] + at[2], r);
     }
   }
 }

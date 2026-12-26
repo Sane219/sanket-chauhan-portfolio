@@ -1,9 +1,11 @@
+import { createSaga, type Saga } from "./saga";
+
 /**
  * Shared scene contract. One World object exists per page. Only the driver
  * (driver.ts) writes to it, once per frame. Scene modules read it inside useFrame.
  *
  * Space: metres, y up. The hero's feet are at the origin on top of the Enter
- * keycap, and the hero faces -Z, towards the sun. The camera starts at +Z.
+ * keycap while a section is read, and he faces -Z, towards the sun. The camera starts at +Z.
  * The cloud sea sits around y = -14.
  */
 export const ACTS = ["dawn", "story", "powers", "work", "signal"] as const;
@@ -17,6 +19,8 @@ export interface World {
   readonly tier: Tier;
   /** Continuous position in the story: 0 dawn, 1 story, 2 powers, 3 work, 4 signal. */
   act: number;
+  /** Where the fight stands at this act. See saga.ts. */
+  saga: Saga;
   /** Time of day: 0 dawn, 0.4 noon, 0.75 dusk, 1 night. */
   day: number;
   /** How much of the cape is woven: 0.25 at the top of the page, 1 at the end. */
@@ -44,6 +48,7 @@ export type Command =
 export const createWorld = (tier: Tier): World => ({
   tier,
   act: 0,
+  saga: createSaga(),
   day: 0,
   weave: 0.25,
   wind: 0.6,
@@ -55,7 +60,7 @@ export const createWorld = (tier: Tier): World => ({
   dt: 1 / 60,
 });
 
-/** Capsules the cape collides with, plus where it is pinned. World space. */
+/** Capsules the cape collides with, plus where it is pinned. Measured from the hero's place in saga.ts. */
 export interface Capsule {
   a: [number, number, number];
   b: [number, number, number];

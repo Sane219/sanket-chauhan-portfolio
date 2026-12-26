@@ -103,9 +103,13 @@ export function Page({ live, dispatch, scrollTo, onNight }: PageProps) {
         </button>
       </header>
       <Dawn onResume={pressResume} onProjects={travel("p")} shortcuts={shortcuts} onShortcuts={chooseShortcuts} />
+      <div className="gap" data-gap="rise" />
       <Story />
+      <div className="gap" data-gap="strike" />
       <Powers />
+      <div className="gap" data-gap="thread" />
       <Work dispatch={dispatch} />
+      <div className="gap" data-gap="knot" />
       <Signal dispatch={dispatch} />
       <Pattern open={flat} onClose={() => setFlat(false)} />
     </main>

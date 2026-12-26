@@ -100,8 +100,8 @@ class Grade extends Effect {
   }
 }
 
-/** The camera focuses on the hero. */
-const CHEST = new Vector3(0, 1.3, 0);
+/** Hero's chest above his place. */
+const CHEST = 1.3;
 
 interface PostProps extends SceneProps {
   /** False while the scene is still loading, when slow frames say nothing about the GPU. */
@@ -119,6 +119,7 @@ function Stack({ world, shown }: PostProps) {
     },
     [shafts, grade],
   );
+  const chest = useMemo(() => new Vector3(), []);
   const lens = useRef<DepthOfFieldEffect>(null);
   const setDpr = useThree((s) => s.setDpr);
   const governor = useMemo(() => new Governor(), []);
@@ -128,7 +129,9 @@ function Stack({ world, shown }: PostProps) {
     shafts.aim(world, camera);
     grade.roll(world.time);
     if (lens.current) {
-      lens.current.cocMaterial.focusDistance = camera.position.distanceTo(CHEST);
+      // The camera focuses on the hero.
+      chest.fromArray(world.saga.hero.at).y += CHEST;
+      lens.current.cocMaterial.focusDistance = camera.position.distanceTo(chest);
       // Stars must stay points, so the lens stops down as night falls.
       lens.current.bokehScale = 2.6 - 2.3 * MathUtils.smoothstep(world.day, 0.76, 0.9);
     }

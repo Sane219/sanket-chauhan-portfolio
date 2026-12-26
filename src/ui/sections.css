@@ -41,7 +41,9 @@
 .flat-button:hover svg { rotate: -8deg; scale: 1.25 1.05; }
 
 /* Dawn */
-.dawn { min-height: 190svh; }
+.dawn { min-height: 100svh; }
+/* Open sky between two sections, where the fight plays. */
+.gap { height: 240svh; }
 .first { min-height: 100svh; padding: 5.5rem var(--gutter) 3rem; display: flex; flex-direction: column; justify-content: center; gap: 2.6rem; }
 .name {
   font: 850 clamp(4.2rem, min(13.4vw, 27svh), 15rem) / 0.84 var(--body);
@@ -58,7 +60,7 @@
 kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 4px; background: #ddd3c2; color: var(--ink); box-shadow: 0 2px 0 #6d6458; }
 
 /* Story */
-.story { padding: 12svh var(--gutter) 95svh; }
+.story { padding: 12svh var(--gutter) 10svh; }
 .quilt { width: min(100%, 50rem); margin-left: auto; filter: drop-shadow(0 26px 26px rgb(28 21 51 / 0.32)); }
 .quilt .tape { margin-bottom: 1.6rem; }
 .bolt { position: relative; }
@@ -82,7 +84,7 @@ kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 
 .selvedge h3 { font: 700 1.25rem/1.3 var(--body); }
 
 /* Powers */
-.powers { padding: 10svh 0 100svh; overflow-x: clip; }
+.powers { padding: 10svh 0; overflow-x: clip; }
 .powers .tape { margin: 0 0 2rem 40vw; }
 .powers ul { display: grid; gap: clamp(0.9rem, 2.2svh, 1.5rem); justify-items: end; }
 .powers li { width: min(100%, 60vw); }
@@ -104,7 +106,7 @@ kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 
 .ribbon .tools { font-weight: 430; margin-top: 0.2rem; }
 
 /* Work */
-.work { padding: 10svh var(--gutter) 90svh; }
+.work { padding: 10svh var(--gutter); }
 .scene { min-height: 118svh; display: flex; align-items: center; }
 .panel { position: relative; width: min(100%, 44rem); }
 .scene:nth-of-type(2) .panel { width: min(100%, 36rem); margin-left: 5vw; }

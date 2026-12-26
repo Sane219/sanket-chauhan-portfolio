@@ -130,7 +130,6 @@ const createSky: CreateRig = (gl, tier, scene) => {
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.012;
   key.shadow.radius = 3;
-  key.target.position.set(0, 0.95, 0);
   const fill = new HemisphereLight();
   const fog = new FogExp2(0xffffff, 0.0062);
   scene.fog = fog;
@@ -142,6 +141,8 @@ const createSky: CreateRig = (gl, tier, scene) => {
       map.update(gl, camera, air);
       material.uniforms.uNight.value = air.night;
       material.uniforms.uTime.value = world.time;
+      const { at } = world.saga.hero;
+      key.target.position.set(at[0], at[1] + 0.95, at[2]);
       key.position.copy(air.light).multiplyScalar(7).add(key.target.position);
       key.color.copy(air.lightColor);
       key.intensity = air.lightPower;

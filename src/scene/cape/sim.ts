@@ -20,6 +20,8 @@ export interface SimEnv {
   wovenRow: number;
   push: { p: [number, number, number]; v: [number, number, number]; radius: number };
   capsules: readonly Capsule[];
+  /** Everything here is measured from this point, so flying does not tear the cloth. `out` is in world space. */
+  origin: [number, number, number];
 }
 
 const TICK = 1 / 60;
@@ -130,10 +132,11 @@ export class CapeSim {
     }
     const a = this.debt / TICK;
     const { last, pos, out } = this;
+    const [ox, oy, oz] = env.origin;
     for (let k = 0, s = 0, d = 0; k < this.count; k++, s += 3, d += 4) {
-      out[d] = last[s] + (pos[s] - last[s]) * a;
-      out[d + 1] = last[s + 1] + (pos[s + 1] - last[s + 1]) * a;
-      out[d + 2] = last[s + 2] + (pos[s + 2] - last[s + 2]) * a;
+      out[d] = last[s] + (pos[s] - last[s]) * a + ox;
+      out[d + 1] = last[s + 1] + (pos[s + 1] - last[s + 1]) * a + oy;
+      out[d + 2] = last[s + 2] + (pos[s + 2] - last[s + 2]) * a + oz;
     }
   }
 
@@ -203,6 +206,7 @@ export class CapeSim {
     const damp = Math.exp(-(0.5 + 1.6 * calm) * h);
     const softness = 1 / (h * h);
     const pinned = nx * 3;
+    const floor = FLOOR - env.origin[1];
     for (let s = substeps; s >= 1; s--) {
       for (let k = pinned; k < p.length; k++) {
         const v = Math.max(-MAX_SPEED, Math.min(MAX_SPEED, (q[k] + acc[k] * h) * damp));
@@ -246,7 +250,7 @@ export class CapeSim {
           p[i + 1] = p[r + 1] + dy * f;
           p[i + 2] = p[r + 2] + dz * f;
         }
-        if (p[i + 1] < FLOOR) p[i + 1] = FLOOR;
+        if (p[i + 1] < floor) p[i + 1] = floor;
       }
       for (const capsule of env.capsules) this.collide(capsule);
       for (let k = pinned; k < p.length; k++) q[k] = (p[k] - prev[k]) / h;

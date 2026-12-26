@@ -1,4 +1,5 @@
 import { MathUtils, Vector3 } from "three";
+import { curve, spanAt } from "@/scene/track";
 import layout from "./layout.json";
 
 /** The three places the flight passes through. Each has its own scale, so each is a scene of its own. */
@@ -104,31 +105,6 @@ export const LEGS: Leg[] = [
 const BLOCK_X = [-12, -4, 4, 12];
 const sideOf = (project: number) => (project % 2 ? -1 : 1);
 
-/** Speed at each key, from its neighbours. Rooms get none, so the flight settles there and leaves gently. */
-function slope(keys: Key[], i: number, read: (k: Key) => number) {
-  if (keys[i].rest || i === 0 || i === keys.length - 1) {
-    if (keys[i].rest) return 0;
-    const j = i === 0 ? 1 : i - 1;
-    return (read(keys[j]) - read(keys[i])) / (keys[j].p - keys[i].p);
-  }
-  const [a, b, c] = [keys[i - 1], keys[i], keys[i + 1]];
-  const before = (read(b) - read(a)) / (b.p - a.p);
-  const after = (read(c) - read(b)) / (c.p - b.p);
-  // Opposite signs mean a turning point: stop there, or the camera would swing past it.
-  return before * after <= 0 ? 0 : (2 * before * after) / (before + after);
-}
-function curve(keys: Key[], i: number, p: number, read: (k: Key) => number) {
-  const [a, b] = [keys[i], keys[i + 1]];
-  const span = b.p - a.p;
-  const t = (p - a.p) / span;
-  const t2 = t * t;
-  const t3 = t2 * t;
-  return (
-    (2 * t3 - 3 * t2 + 1) * read(a) + (t3 - 2 * t2 + t) * span * slope(keys, i, read) +
-    (3 * t2 - 2 * t3) * read(b) + (t3 - t2) * span * slope(keys, i + 1, read)
-  );
-}
-
 export interface Pose {
   place: Place;
   at: Vector3;
@@ -155,8 +131,7 @@ export function sampleJourney(p: number, project: number, out: Pose): Pose {
     keys[2].at.set(x - 6.6, 3.3, side * 1.7);
     keys[2].look.set(x, 1.1, -side * 3.6);
   }
-  let i = 0;
-  while (i < keys.length - 2 && at > keys[i + 1].p) i++;
+  const i = spanAt(keys, at);
   for (const axis of ["x", "y", "z"] as const) {
     out.at[axis] = curve(keys, i, at, (k) => k.at[axis]);
     out.look[axis] = curve(keys, i, at, (k) => k.look[axis]);

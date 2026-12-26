@@ -1,10 +1,13 @@
-import { Euler, MathUtils, Matrix4, Quaternion, Vector3 } from "three";
+import { Euler, Matrix4, Quaternion, Vector3 } from "three";
+import { isClip, playClips } from "../motion/clips";
+import type { HeroPose, Mix } from "../saga";
 import type { HeroBody, World } from "../world";
 import type { Rig } from "./rig";
 
 /**
  * A pose in model space: he faces +Z, his left is +X. Angles in radians, and feet
  * are ankle targets for the leg solver, so planted feet stay planted whatever the hips do.
+ * Where he is and which way he lies in the air comes from saga.ts.
  */
 const STAND = {
   hipX: -0.042, hipY: 0.968, hipZ: 0.012, hipPitch: 0.03, hipYaw: 0.1, hipRoll: -0.075,
@@ -19,23 +22,23 @@ type Pose = typeof STAND;
 const KEYS = Object.keys(STAND) as (keyof Pose)[];
 
 const CALM: Pose = { ...STAND, headPitch: 0.02, headYaw: 0.02, spinePitch: -0.03, curlR: 0.55, elbowR: 0.3, downR: 1.32, downL: 1.33 };
-const HOVER: Pose = {
-  ...STAND,
-  hipX: 0, hipY: 2.03, hipZ: 0, hipPitch: 0.16, hipYaw: -0.12, hipRoll: 0.04,
-  spinePitch: -0.2, spineYaw: 0.12, spineRoll: -0.04,
-  headPitch: -0.06, headYaw: 0.05, headRoll: 0.03,
-  shrugL: 0.02, downL: 0.86, swingL: -0.3, twistL: -0.1, elbowL: 0.4, wristL: 0.2, curlL: 0.3,
-  shrugR: 0, downR: 0.98, swingR: -0.16, twistR: -0.2, elbowR: 0.55, wristR: 0.1, curlR: 1.3,
-  footLX: 0.13, footLY: 1.5, footLZ: 0.02, pitchL: 0.75, yawL: 0.12, toeL: 0.1,
-  footRX: -0.1, footRY: 1.15, footRZ: -0.16, pitchR: 1.0, yawR: -0.12, toeR: 0.15,
-};
 const BEHOLD: Pose = {
   ...STAND,
   headPitch: -0.52, headYaw: 0.12, spinePitch: -0.17, hipPitch: 0,
   curlL: 0.35, curlR: 0.6, downL: 1.24, elbowL: 0.28, elbowR: 0.32,
 };
-const ACT_POSES = [STAND, STAND, CALM, HOVER, BEHOLD];
-const HOVER_ACT = 3;
+const HOVER: Pose = {
+  ...STAND,
+  hipX: 0, hipY: 0.98, hipZ: 0, hipPitch: 0.16, hipYaw: -0.12, hipRoll: 0.04,
+  spinePitch: -0.2, spineYaw: 0.12, spineRoll: -0.04,
+  headPitch: -0.06, headYaw: 0.05, headRoll: 0.03,
+  shrugL: 0.02, downL: 0.86, swingL: -0.3, twistL: -0.1, elbowL: 0.4, wristL: 0.2, curlL: 0.3,
+  shrugR: 0, downR: 0.98, swingR: -0.16, twistR: -0.2, elbowR: 0.55, wristR: 0.1, curlR: 1.3,
+  footLX: 0.13, footLY: 0.45, footLZ: 0.02, pitchL: 0.75, yawL: 0.12, toeL: 0.1,
+  footRX: -0.1, footRY: 0.1, footRZ: -0.16, pitchR: 1.0, yawR: -0.12, toeR: 0.15,
+};
+/** Written by hand, because these are the ones he is read in. Every other pose is a clip, see motion/clips.ts. */
+const POSES: Partial<Record<HeroPose, Pose>> = { stand: STAND, calm: CALM, behold: BEHOLD, hover: HOVER };
 
 const pose: Pose = { ...STAND };
 const X = new Vector3(1, 0, 0);
@@ -57,29 +60,11 @@ const restBasis = new Matrix4();
 
 const FINGERS = ["index", "middle", "ring", "pinky"] as const;
 
-function blendPose(act: number) {
-  const i = MathUtils.clamp(Math.floor(act), 0, ACT_POSES.length - 2);
-  const t = MathUtils.clamp(act - i, 0, 1);
-  const a = ACT_POSES[i];
-  const b = ACT_POSES[i + 1];
-  const body = MathUtils.smootherstep(t, 0, 1);
-  for (const key of KEYS) pose[key] = a[key] + (b[key] - a[key]) * body;
-
-  if (i !== HOVER_ACT && i + 1 !== HOVER_ACT) return 0;
-  const ground = i === HOVER_ACT ? 1 - t : t;
-  // Knees load before the feet leave the stone, and absorb the landing.
-  const air = MathUtils.smootherstep(ground, 0.24, 1);
-  const stand = i === HOVER_ACT ? b : a;
-  const load = Math.sin(Math.PI * MathUtils.clamp(ground / 0.42, 0, 1)) ** 2;
-  for (const key of LIFT_KEYS) pose[key] = stand[key] + (HOVER[key] - stand[key]) * air;
-  pose.hipY -= 0.09 * load;
-  pose.hipPitch += 0.14 * load;
-  return air;
+function blendPose({ from, to, t }: Mix<HeroPose>) {
+  const a = POSES[from] ?? POSES[to] ?? STAND;
+  const b = POSES[to] ?? a;
+  for (const key of KEYS) pose[key] = a[key] + (b[key] - a[key]) * t;
 }
-const LIFT_KEYS = [
-  "hipX", "hipY", "hipZ", "footLX", "footLY", "footLZ", "pitchL", "yawL", "toeL",
-  "footRX", "footRY", "footRZ", "pitchR", "yawR", "toeR",
-] as const satisfies readonly (keyof Pose)[];
 
 /** Breath, slow weight shift, and answers to the wind and the pointer. */
 function addLife(world: World, air: number) {
@@ -179,8 +164,12 @@ function poseLeg(rig: Rig, s: "l" | "r", x: number, y: number, z: number, pitch:
   turn(rig, `ball_${s}`, toe, 0, 0);
 }
 
+/** Height of his hips when he stands straight. */
+export const HIPS = 0.97;
+
 export function poseRig(rig: Rig, world: World) {
-  addLife(world, blendPose(world.act));
+  blendPose(world.saga.hero.pose);
+  addLife(world, world.saga.hero.air);
   const p = pose;
   rig.bones.pelvis.position.set(p.hipX, p.hipY, p.hipZ);
   turn(rig, "pelvis", p.hipPitch, p.hipYaw, p.hipRoll);
@@ -193,6 +182,10 @@ export function poseRig(rig: Rig, world: World) {
   poseArm(rig, "r", p.shrugR, p.downR, p.swingR, p.twistR, p.elbowR, p.wristR, p.curlR);
   poseLeg(rig, "l", p.footLX, p.footLY, p.footLZ, p.pitchL, p.yawL, p.toeL);
   poseLeg(rig, "r", p.footRX, p.footRY, p.footRZ, p.pitchR, p.yawR, p.toeR);
+  const mix = world.saga.hero.pose;
+  if (!isClip(mix.from) && !isClip(mix.to)) return;
+  const { position } = rig.bones.pelvis;
+  position.y = playClips(rig.bones, mix, position.y / HIPS) * HIPS;
 }
 
 /** Bone to bone, with the suit's thickness in the radius. */
@@ -216,13 +209,15 @@ export function claimBody(body: HeroBody) {
 }
 
 const point = new Vector3();
-export function writeBody(rig: Rig, pins: Record<"l" | "r", Vector3>, body: HeroBody) {
+const origin = new Vector3();
+export function writeBody(rig: Rig, pins: Record<"l" | "r", Vector3>, body: HeroBody, at: readonly [number, number, number]) {
+  origin.fromArray(at);
   const spine = rig.bones.spine_03.matrixWorld;
-  point.copy(pins.l).applyMatrix4(spine).toArray(body.shoulderL);
-  point.copy(pins.r).applyMatrix4(spine).toArray(body.shoulderR);
+  point.copy(pins.l).applyMatrix4(spine).sub(origin).toArray(body.shoulderL);
+  point.copy(pins.r).applyMatrix4(spine).sub(origin).toArray(body.shoulderR);
   CAPSULES.forEach(([a, b], i) => {
     const capsule = body.capsules[i];
-    point.setFromMatrixPosition(rig.bones[a].matrixWorld).toArray(capsule.a);
-    point.setFromMatrixPosition(rig.bones[b].matrixWorld).toArray(capsule.b);
+    point.setFromMatrixPosition(rig.bones[a].matrixWorld).sub(origin).toArray(capsule.a);
+    point.setFromMatrixPosition(rig.bones[b].matrixWorld).sub(origin).toArray(capsule.b);
   });
 }
