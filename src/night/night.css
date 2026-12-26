@@ -10,8 +10,12 @@ html:has(.night) { background: #07090d; scrollbar-color: #ff9d2e #11161d; }
 .night :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; box-shadow: none; }
 .night :is(h1, h2):focus-visible { outline: 0; }
 .n-machine { position: fixed; inset: 0; z-index: 0; }
+/* At rest the side with the text dims, so it reads over bright copper. */
+.night[data-staged="true"] .n-machine::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(7 9 13 / 0.72), rgb(7 9 13 / 0.5) 32%, transparent 58%); opacity: 0; transition: opacity 0.5s; pointer-events: none; }
+.night[data-resting="true"] .n-machine::after { opacity: 1; }
 
-.n-bar { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.1rem clamp(1rem, 3.4vw, 3.4rem); }
+.n-bar { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.1rem clamp(1rem, 3.4vw, 3.4rem) 2.4rem; background: linear-gradient(rgb(7 9 13 / 0.88) 30%, transparent); pointer-events: none; }
+.n-bar > * { pointer-events: auto; }
 .n-bar nav { display: flex; flex-wrap: wrap; gap: 0.2rem clamp(0.9rem, 1.8vw, 1.9rem); }
 .n-bar nav a { position: relative; padding: 0.6rem 0; color: var(--dim); text-decoration: none; font-weight: 600; font-size: 1.02rem; transition: color 0.2s; }
 .n-bar nav a:hover, .n-bar nav a[aria-current] { color: var(--bone); }
@@ -102,6 +106,7 @@ html:has(.night) { background: #07090d; scrollbar-color: #ff9d2e #11161d; }
 .n-stage { position: relative; z-index: 1; }
 .n-room { min-height: 100svh; padding: 6.5rem clamp(1rem, 5vw, 3rem) 4rem; }
 .night[data-staged="false"] .n-room { padding-top: 46svh; }
+.night[data-staged="false"] :is(h1, h2) { text-shadow: 0 0 22px rgb(7 9 13 / 0.8), 0 2px 5px rgb(7 9 13 / 0.6); }
 .night[data-staged="false"][data-machine="false"] .n-room { padding-top: 7rem; min-height: 0; }
 .night[data-staged="false"] :is(.n-pitch, .n-hours) { padding: 1.1rem 1.2rem; margin-top: 1rem; background: rgb(11 14 18 / 0.93); border-radius: 4px; }
 
@@ -110,7 +115,8 @@ html:has(.night) { background: #07090d; scrollbar-color: #ff9d2e #11161d; }
   .night[data-staged="false"] .n-room > * { max-width: min(48vw, 46rem); }
 }
 
-.night[data-staged="true"] .n-track > div { height: 100vh; }
+.night[data-staged="true"] .n-track > div { height: 360vh; }
+.night[data-staged="true"] .n-track > div:last-child { height: 100vh; }
 .night[data-staged="true"] .n-stage { position: fixed; inset: 0; perspective: 1500px; pointer-events: none; }
 .night[data-staged="true"] .n-room {
   position: absolute; inset: 0 auto 0 0; width: min(52vw, 52rem); padding: 5.4rem 2.6rem 2rem clamp(1rem, 3.4vw, 3.4rem);

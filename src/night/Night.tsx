@@ -48,13 +48,14 @@ function HourStrip() {
 }
 
 /** Three case files in one stack. The top one is dealt to the back. */
-function CaseFiles({ moving }: { moving: boolean }) {
+function CaseFiles({ world, moving }: { world: NightWorld; moving: boolean }) {
   const [order, setOrder] = useState([0, 1, 2]);
   const ref = useRef<HTMLDivElement>(null);
   const dealt = useRef(false);
   const open = (job: number) => {
     if (order[0] === job) return;
     dealt.current = true;
+    world.job = job;
     setOrder([job, ...order.filter((j) => j !== job)]);
   };
   useLayoutEffect(() => {
@@ -105,7 +106,6 @@ function Loadout({ world, moving }: { world: NightWorld; moving: boolean }) {
     Flip.from(before.current, { duration: 0.75, ease: "expo.inOut", stagger: { amount: 0.16, from: "random" }, absolute: true, scale: false });
     before.current = null;
   }, [order]);
-  useEffect(() => () => void (world.skill = -1), [world]);
   return (
     <ul className="n-tiles" ref={ref} data-deal>
       {order.map((skill, place) => {
@@ -122,7 +122,7 @@ function Loadout({ world, moving }: { world: NightWorld; moving: boolean }) {
   );
 }
 
-/** Pick a project: the machine rebuilds as that project and its real source is dealt line by line. */
+/** Pick a project: the camera flies to its block on the chip and its real source is dealt line by line. */
 function Bench({ chosen, choose, moving }: { chosen: number; choose: (i: number) => void; moving: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const project = featured[chosen];
@@ -246,6 +246,8 @@ export interface NightProps {
 
 export default function Night({ tier, moving, onReady, onLeave }: NightProps) {
   const [room, setRoom] = useState<Room>(roomFromHash);
+  /** The room whose panels are out. None while the camera is on its way. */
+  const [stage, setStage] = useState<Room | null>(null);
   const [chosen, setChosen] = useState(0);
   const [staged, setStaged] = useState(() => matchMedia(STAGE).matches);
   const [machine, setMachine] = useState(tier !== null);
@@ -254,10 +256,10 @@ export default function Night({ tier, moving, onReady, onLeave }: NightProps) {
   /** The room whose heading takes focus as soon as it can be seen. */
   const wanted = useRef<Room | null>(null);
   const world = useMemo<NightWorld>(
-    () => ({ tier: tier ?? "lite", formation: "intro", skill: -1, flare: 0, beside: true, moving }),
+    () => ({ tier: tier ?? "lite", target: ROOMS.indexOf(roomFromHash()), job: 0, skill: 0, project: 0, flare: 0, beside: true, moving, arrive: setStage }),
     [tier, moving],
   );
-  world.formation = room === "projects" ? `projects:${chosen}` : room;
+  world.project = chosen;
   world.beside = staged || (typeof innerWidth === "number" && innerWidth >= 1000);
 
   useEffect(() => {
@@ -278,28 +280,40 @@ export default function Night({ tier, moving, onReady, onLeave }: NightProps) {
     const heading = section.querySelector<HTMLElement>("h1, h2");
     if (focus && heading && getComputedStyle(heading).visibility === "visible") heading.focus({ preventScroll: true });
     else if (focus) wanted.current = to;
+    world.target = ROOMS.indexOf(to);
     setRoom(to);
-  }, []);
+  }, [world]);
 
-  // The real scrollbar moves; crossing into a room plays its change.
+  // The scrollbar is the throttle: it sets how far the flight should be.
   useEffect(() => {
     let queued = 0;
     const read = () => {
       queued = 0;
       const stops = gsap.utils.toArray<HTMLElement>(staged ? "[data-stop]" : ".n-room", page.current);
-      const line = innerHeight * 0.5;
-      const at = stops.filter((s) => s.getBoundingClientRect().top <= line).length - 1;
-      setRoom(ROOMS[Math.max(at, 0)]);
+      const tops = stops.map((s) => s.getBoundingClientRect().top / innerHeight);
+      const at = Math.max(tops.filter((top) => top <= 0.02).length - 1, 0);
+      const next = tops[at + 1];
+      // On the stage the camera waits a while at each stop. In a plain page it travels as the next section slides in.
+      const part = next === undefined ? 0 : staged ? (-tops[at] - 0.35) / (next - tops[at] - 0.6) : (0.95 - next) / 0.9;
+      const target = at + Math.min(Math.max(part, 0), 1);
+      world.target = world.moving ? target : Math.round(target);
+      setRoom(ROOMS[Math.round(target)]);
     };
     const onScroll = () => {
       queued ||= requestAnimationFrame(read);
     };
     addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
     return () => {
       removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onScroll);
       cancelAnimationFrame(queued);
     };
-  }, [staged]);
+  }, [staged, world]);
+  // Without the machine nobody reports arrivals, so panels follow the scrollbar.
+  useEffect(() => {
+    if (!machine) setStage(room);
+  }, [machine, room]);
 
   useLayoutEffect(() => {
     // The browser would otherwise put back a scroll position that belongs to the other theme.
@@ -325,45 +339,47 @@ export default function Night({ tier, moving, onReady, onLeave }: NightProps) {
     if (menu && link) menu.scrollTo({ left: link.offsetLeft - menu.clientWidth / 2 + link.offsetWidth / 2, behavior: moving ? "smooth" : "instant" });
   }, [room, moving]);
 
-  // The deal: old panels turn away in one direction, new ones land from the machine.
+  // Panels turn away as the camera sets off and land when it comes to rest.
   useLayoutEffect(() => {
     const root = page.current;
     if (!root) return;
     const from = shown.current;
-    shown.current = room;
+    shown.current = stage;
     const rooms = gsap.utils.toArray<HTMLElement>(".n-room", root);
     if (!staged) {
       gsap.set([...rooms, ...gsap.utils.toArray<HTMLElement>("[data-deal]", root)], { clearProps: "all" });
       return;
     }
     const cards = (name: Room) => gsap.utils.toArray<HTMLElement>(`#${name} [data-deal]`, root);
-    const forward = !from || ROOMS.indexOf(room) >= ROOMS.indexOf(from) ? 1 : -1;
-    for (const r of rooms) if (r.id !== from && r.id !== room) gsap.set(r, { autoAlpha: 0 });
+    const forward = world.target >= ROOMS.indexOf(stage ?? from ?? "intro") ? 1 : -1;
+    for (const r of rooms) if (r.id !== from && r.id !== stage) gsap.set(r, { autoAlpha: 0 });
     const tl = gsap.timeline({ onComplete: () => void gsap.set(rooms, { clearProps: "overflow" }) });
     // Cards fly in from outside their column, so nothing may clip them until they land.
-    tl.set([`#${from ?? room}`, `#${room}`], { overflow: "visible" }, 0);
-    if (from && from !== room) {
-      tl.to(cards(from), { xPercent: 18 * forward, rotationY: 74 * forward, z: -240, duration: 0.34, stagger: 0.03, ease: "power3.in" }, 0).set(`#${from}`, { autoAlpha: 0 });
+    tl.set(rooms, { overflow: "visible" }, 0);
+    if (from && from !== stage) {
+      tl.to(cards(from), { x: -260, rotationY: 62 * forward, z: 260, autoAlpha: 0, duration: 0.42, stagger: 0.035, ease: "power3.in" }, 0).set(`#${from}`, { autoAlpha: 0 });
     }
-    const enter = from && from !== room ? 0.32 : 0;
-    tl.set(`#${room}`, { autoAlpha: 1 }, enter)
-      .add(() => {
-        if (wanted.current === room) root.querySelector<HTMLElement>(`#${room} :is(h1, h2)`)?.focus({ preventScroll: true });
-        wanted.current = null;
-      }, enter + 0.01)
-      .fromTo(
-      cards(room),
-      { x: 380, y: (i) => 50 * (i % 2 ? 1 : -1), xPercent: 0, rotationY: -80 * forward, rotation: (i) => (i % 2 ? 4 : -4), z: -180 },
-      { x: 0, y: 0, rotationY: 0, rotation: 0, z: 0, duration: 0.8, stagger: 0.07, ease: "expo.out" },
-      enter,
-    );
-    const title = root.querySelector<HTMLElement>(`#${room} [data-lock]`);
-    if (title) {
-      const text = title.dataset.lock ?? "";
-      tl.to(title, { duration: 0.6, ease: "none", scrambleText: { text, chars: "upperCase", speed: 0.6, revealDelay: 0.1 } }, enter + 0.05);
+    if (stage) {
+      const enter = from && from !== stage ? 0.3 : 0;
+      tl.set(`#${stage}`, { autoAlpha: 1 }, enter)
+        .add(() => {
+          if (wanted.current === stage) root.querySelector<HTMLElement>(`#${stage} :is(h1, h2)`)?.focus({ preventScroll: true });
+          wanted.current = null;
+        }, enter + 0.01)
+        .fromTo(
+          cards(stage),
+          { x: -90, y: (i) => 60 + 30 * i, rotationY: -48, rotationX: 14, z: -420, autoAlpha: 0 },
+          { x: 0, y: 0, rotationY: 0, rotationX: 0, z: 0, autoAlpha: 1, duration: 0.85, stagger: 0.07, ease: "expo.out" },
+          enter,
+        );
+      const title = root.querySelector<HTMLElement>(`#${stage} [data-lock]`);
+      if (title) {
+        const text = title.dataset.lock ?? "";
+        tl.to(title, { duration: 0.6, ease: "none", scrambleText: { text, chars: "upperCase", speed: 0.6, revealDelay: 0.1 } }, enter + 0.05);
+      }
     }
     return () => void tl.progress(1).kill();
-  }, [room, staged]);
+  }, [stage, staged, world]);
 
   const visit = (to: Room) => (e: React.MouseEvent) => {
     e.preventDefault();
@@ -380,7 +396,7 @@ export default function Night({ tier, moving, onReady, onLeave }: NightProps) {
   );
 
   return (
-    <main className="night" ref={page} data-staged={staged} data-machine={machine} onFocus={follow}>
+    <main className="night" ref={page} data-staged={staged} data-machine={machine} data-resting={stage !== null} onFocus={follow}>
       {machine && (
         <div className="n-machine" aria-hidden>
           <Guard onError={() => setMachine(false)}>
@@ -415,7 +431,7 @@ export default function Night({ tier, moving, onReady, onLeave }: NightProps) {
           </div>
           <HourStrip />
         </section>
-        <section id="experience" className="n-room"><Title id="experience" /><CaseFiles moving={moving} /></section>
+        <section id="experience" className="n-room"><Title id="experience" /><CaseFiles world={world} moving={moving} /></section>
         <section id="skills" className="n-room"><Title id="skills" /><Loadout world={world} moving={moving} /></section>
         <section id="projects" className="n-room"><Title id="projects" /><Bench chosen={chosen} choose={setChosen} moving={moving} /></section>
         <section id="contact" className="n-room"><Title id="contact" /><Line world={world} /></section>

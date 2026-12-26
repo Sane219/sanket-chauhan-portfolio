@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { HalfFloatType, MathUtils, Uniform, Vector3, type Camera } from "three";
 import { createAir, sampleAir } from "./sky/air";
 import type { SceneProps, World } from "./world";
+import { Governor } from "./governor";
 
 /** Light spilling past whatever stands in front of the sun. Runs on scene light, before tone mapping. */
 const SHAFTS = /* glsl */ `
@@ -101,37 +102,6 @@ class Grade extends Effect {
 
 /** The camera focuses on the hero. */
 const CHEST = new Vector3(0, 1.3, 0);
-
-const WINDOW = 120;
-
-/**
- * Lowers the resolution when a third of the last two seconds ran long, and climbs back
- * when a whole window is smooth. A lone hitch says nothing about the GPU, so it is ignored.
- */
-class Governor {
-  private scale = 1;
-  private frames = 0;
-  private slow = 0;
-  private calm = 0;
-  /** The canvas goes back to full resolution on a resize, so the count starts over with it. */
-  reset() {
-    this.scale = 1;
-    this.frames = this.slow = this.calm = 0;
-  }
-  push(dt: number): number | null {
-    if (dt > 0.021) this.slow++;
-    if (++this.frames < WINDOW) return null;
-    const { slow } = this;
-    this.frames = this.slow = 0;
-    this.calm = slow <= 2 ? this.calm + 1 : 0;
-    if (slow > WINDOW / 3 && this.scale > 0.55) return (this.scale = Math.max(this.scale * 0.85, 0.55));
-    if (this.calm >= 6 && this.scale < 1) {
-      this.calm = 0;
-      return (this.scale = Math.min(this.scale * 1.08, 1));
-    }
-    return null;
-  }
-}
 
 interface PostProps extends SceneProps {
   /** False while the scene is still loading, when slow frames say nothing about the GPU. */
