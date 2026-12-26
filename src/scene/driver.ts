@@ -10,6 +10,8 @@ const DAY_AT_ACT = [0, 0.22, 0.42, 0.72, 1];
 /** Dev only: `?act=2.5` holds one moment of the story for screenshots. */
 const actParam = import.meta.env.DEV ? new URLSearchParams(location.search).get("act") : null;
 const frozen = actParam === null ? null : Number(actParam);
+/** Dev only: `?signal=1` holds the brightness of the night signal. */
+const signalParam = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get("signal")) : 0;
 
 const damp = (from: number, to: number, rate: number, dt: number) =>
   from + (to - from) * (1 - Math.exp(-rate * dt));
@@ -84,7 +86,7 @@ export function startDriver(world: World, render: (seconds: number) => void): Dr
     world.wind = damp(world.wind, 0.18 + 0.82 * speed, speed > world.wind ? 5 : 0.9, dt);
     world.pointer.x = damp(world.pointer.x, raw.x, 4, dt);
     world.pointer.y = damp(world.pointer.y, raw.y, 4, dt);
-    world.signal = damp(world.signal, signalTarget, 1.4, dt);
+    world.signal = signalParam || damp(world.signal, signalTarget, 1.4, dt);
     for (const key of Object.keys(world.keys) as KeyName[]) {
       const until = pressed.get(key) ?? 0;
       world.keys[key] = damp(world.keys[key], t < until ? 1 : 0, 14, dt);
