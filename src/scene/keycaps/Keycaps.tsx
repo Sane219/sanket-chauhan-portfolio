@@ -74,12 +74,22 @@ function createTextures(noiseTexels: Uint8Array<ArrayBuffer>, legendTexels: Uint
   return { noise, legends };
 }
 
+interface QuarryEvents {
+  onBatch: (batch: Batch) => void;
+  onDone: () => void;
+  onFailed: () => void;
+}
+
 /** Starts the worker and reports each batch as soon as it is cut. Returns the cleanup. */
-function quarry(tier: Tier, onBatch: (batch: Batch) => void, onDone: () => void) {
+function quarry(tier: Tier, { onBatch, onDone, onFailed }: QuarryEvents) {
   const worker = new Worker(new URL("./quarry.worker.ts", import.meta.url), { type: "module" });
   const trash: { dispose: () => void }[] = [];
   let stone: MeshStandardMaterial | null = null;
-  worker.onerror = (e) => console.error("Keycaps could not be carved", e.message);
+  const fail = (reason: unknown) => {
+    console.error("Keycaps could not be carved", reason);
+    onFailed();
+  };
+  worker.onerror = (e) => fail(e.message);
   worker.onmessage = ({ data }: MessageEvent<QuarryMessage>) => {
     if (data.kind === "textures") {
       const { noise, legends } = createTextures(data.noise, data.legends);
@@ -98,7 +108,7 @@ function quarry(tier: Tier, onBatch: (batch: Batch) => void, onDone: () => void)
   };
   drawLegends().then(
     (ink) => worker.postMessage({ tier, ink } satisfies QuarryOrder, [ink.buffer]),
-    (error: unknown) => console.error("Keycaps could not be engraved", error),
+    fail,
   );
   return () => {
     worker.terminate();
@@ -150,16 +160,31 @@ const tieUp = ({ batches }: Ruins): Ruins => {
   return { batches, web: { places, ties: TIES.filter((t) => places.has(t.from[0]) && (!t.to || places.has(t.to[0]))) } };
 };
 
-export function Keycaps({ world }: SceneProps) {
+interface KeycapsProps extends SceneProps {
+  /** Called when the first cap, the one the hero stands on, is in the scene. */
+  onGrounded: () => void;
+  onFailed: () => void;
+}
+
+export function Keycaps({ world, onGrounded, onFailed }: KeycapsProps) {
   const [{ batches, web }, setRuins] = useState(EMPTY);
 
   useEffect(() => {
-    const clear = quarry(world.tier, (batch) => setRuins((r) => ({ ...r, batches: [...r.batches, batch] })), () => setRuins(tieUp));
+    const clear = quarry(world.tier, {
+      onBatch: (batch) => setRuins((r) => ({ ...r, batches: [...r.batches, batch] })),
+      onDone: () => setRuins(tieUp),
+      onFailed,
+    });
     return () => {
       clear();
       setRuins(EMPTY);
     };
-  }, [world]);
+  }, [world, onFailed]);
+
+  const grounded = batches.length > 0;
+  useEffect(() => {
+    if (grounded) onGrounded();
+  }, [grounded, onGrounded]);
 
   useFrame(({ size }) => {
     for (const batch of batches) animate(batch, world, size.width < size.height);

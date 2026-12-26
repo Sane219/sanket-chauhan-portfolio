@@ -14,14 +14,12 @@ import { createHeroBody, type World } from "./world";
 export interface StageProps {
   world: World;
   onReady: (draw: (seconds: number) => void) => void;
+  /** The hero has stone under his feet, so the scene may be shown. */
+  onGrounded: () => void;
   onLost: () => void;
 }
 
-/** `?only=cape,sky` mounts a subset, so each module can be worked on alone. */
-const only = new URLSearchParams(location.search).get("only")?.split(",");
-const shows = (name: string) => !only || only.includes(name);
-
-export default function Stage({ world, onReady, onLost }: StageProps) {
+export default function Stage({ world, onReady, onGrounded, onLost }: StageProps) {
   const [body] = useState(createHeroBody);
   return (
     <Canvas
@@ -39,13 +37,13 @@ export default function Stage({ world, onReady, onLost }: StageProps) {
       }}
     >
       <CameraRig world={world} />
-      {shows("sky") && <Sky world={world} />}
-      {shows("clouds") && <Clouds world={world} />}
-      {shows("signal") && <Signal world={world} />}
+      <Sky world={world} />
+      <Clouds world={world} />
+      <Signal world={world} />
       <Suspense fallback={null}>
-        {shows("keycaps") && <Keycaps world={world} />}
-        {shows("hero") && <Hero world={world} body={body} />}
-        {shows("cape") && <Cape world={world} body={body} />}
+        <Keycaps world={world} onGrounded={onGrounded} onFailed={onLost} />
+        <Hero world={world} body={body} />
+        <Cape world={world} body={body} />
       </Suspense>
       <Post world={world} />
     </Canvas>

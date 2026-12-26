@@ -60,6 +60,8 @@ export default function App() {
   }, []);
   const ready = useCallback((draw: (seconds: number) => void) => {
     render.current = draw;
+  }, []);
+  const grounded = useCallback(() => {
     setStage((s) => (s.kind === "loading" ? { kind: "live", tier: s.tier } : s));
   }, []);
 
@@ -69,7 +71,7 @@ export default function App() {
         <div className="stage" aria-hidden>
           <StageBoundary onError={fallBack}>
             <Suspense fallback={null}>
-              <Stage world={world} onReady={ready} onLost={fallBack} />
+              <Stage world={world} onReady={ready} onGrounded={grounded} onLost={fallBack} />
             </Suspense>
           </StageBoundary>
         </div>
