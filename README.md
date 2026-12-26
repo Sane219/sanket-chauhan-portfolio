@@ -28,7 +28,8 @@ GitHub turns scheduled runs off after 60 days without activity in the repository
 
 | Asset | Licence |
 |---|---|
-| Jacquard 12, Jacquard 24, Hanken Grotesk, IBM Plex Mono | SIL Open Font License, texts in `licenses/` |
+| Hanken Grotesk, Sofia Sans Extra Condensed, IBM Plex Mono | SIL Open Font License, texts in `licenses/` |
 | `public/models/hero.glb`, from the Universal Base Characters by Quaternius | CC0 1.0, `licenses/hero-model-CC0.txt` |
+| `public/textures/`, photo-scanned rock from Poly Haven | CC0 1.0, `public/textures/CREDITS.md` |
 
 The resume and the written content are mine.

@@ -3,13 +3,8 @@ import { ATLAS, CELL, GRID } from "./field";
 export const LEGENDS = ["Enter", "R", "P", "C", "[", "]", "/", ";", "Esc", "Tab", "{", "0", "1", "#"] as const;
 export type Legend = (typeof LEGENDS)[number];
 
-/**
- * The live keys must be read at a glance, and Jacquard's capitals cannot be.
- * They get Roman capitals, as cut into stone; the ruined keys keep the woven face.
- */
+/** Roman capitals, as cut into stone. */
 const ROMAN = '700 100px Georgia, "Times New Roman", serif';
-const WOVEN = '100px "Jacquard 24", serif';
-const LIVE: ReadonlySet<Legend> = new Set(["R", "P", "C"]);
 
 /** Return arrow outline in cell widths from the centre. */
 const ARROW = [
@@ -17,8 +12,7 @@ const ARROW = [
 ];
 
 /** Draws every legend into one atlas and returns its coverage, one byte per texel. */
-export async function drawLegends(): Promise<Uint8Array<ArrayBuffer>> {
-  await document.fonts.load(WOVEN).catch(() => console.warn("Jacquard 24 did not load; far keycaps use a fallback face"));
+export function drawLegends(): Uint8Array<ArrayBuffer> {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = ATLAS;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
@@ -31,7 +25,7 @@ export async function drawLegends(): Promise<Uint8Array<ArrayBuffer>> {
       ctx.fill();
       return;
     }
-    ctx.font = LIVE.has(legend) ? ROMAN : WOVEN;
+    ctx.font = ROMAN;
     const box = ctx.measureText(legend);
     const w = box.actualBoundingBoxLeft + box.actualBoundingBoxRight;
     const h = box.actualBoundingBoxAscent + box.actualBoundingBoxDescent;

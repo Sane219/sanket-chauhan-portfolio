@@ -111,10 +111,12 @@ function quarry(tier: Tier, { onBatch, onDone, onFailed }: QuarryEvents) {
       show(onDone);
     }
   };
-  drawLegends().then(
-    (ink) => worker.postMessage({ tier, ink } satisfies QuarryOrder, [ink.buffer]),
-    fail,
-  );
+  try {
+    const ink = drawLegends();
+    worker.postMessage({ tier, ink } satisfies QuarryOrder, [ink.buffer]);
+  } catch (error) {
+    fail(error);
+  }
   return () => {
     closed = true;
     worker.terminate();

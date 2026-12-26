@@ -93,13 +93,13 @@ export function Page({ live, dispatch, scrollTo, onNight }: PageProps) {
             <path d="M7 2.5h6l5 14.5c-5 1.6-11 1.6-16 0Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
             <path d="M10 5v11" stroke="currentColor" strokeWidth="1.7" strokeDasharray="2.4 2" />
           </svg>
-          Lay it flat
+          <span>Lay it flat</span>
         </button>
         <button type="button" className="night-button" onClick={onNight}>
           <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden>
             <path d="M16.8 12.4A7.4 7.4 0 0 1 7.6 3.2a7.4 7.4 0 1 0 9.2 9.2Z" fill="currentColor" />
           </svg>
-          Hacker mode
+          Hacker<span> mode</span>
         </button>
       </header>
       <Dawn onResume={pressResume} onProjects={travel("p")} shortcuts={shortcuts} onShortcuts={chooseShortcuts} />

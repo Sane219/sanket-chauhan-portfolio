@@ -2,7 +2,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Bloom, DepthOfField, EffectComposer, SMAA, ToneMapping } from "@react-three/postprocessing";
 import { BlendFunction, DepthOfFieldEffect, Effect, EffectAttribute, ToneMappingMode } from "postprocessing";
 import { useEffect, useMemo, useRef } from "react";
-import { HalfFloatType, Uniform, Vector3, type Camera } from "three";
+import { HalfFloatType, MathUtils, Uniform, Vector3, type Camera } from "three";
 import { createAir, sampleAir } from "./sky/air";
 import type { SceneProps, World } from "./world";
 
@@ -157,7 +157,11 @@ function Stack({ world, shown }: PostProps) {
   useFrame(() => {
     shafts.aim(world, camera);
     grade.roll(world.time);
-    if (lens.current) lens.current.cocMaterial.focusDistance = camera.position.distanceTo(CHEST);
+    if (lens.current) {
+      lens.current.cocMaterial.focusDistance = camera.position.distanceTo(CHEST);
+      // Stars must stay points, so the lens stops down as night falls.
+      lens.current.bokehScale = 2.6 - 2.3 * MathUtils.smoothstep(world.day, 0.76, 0.9);
+    }
     const scale = shown ? governor.push(world.dt) : null;
     if (scale) setDpr(Math.max(Math.min(devicePixelRatio, 1.5) * scale, 0.75));
   });

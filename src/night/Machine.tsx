@@ -239,9 +239,9 @@ const POSE: Record<string, { turn: [number, number]; scale: number; y: number }>
   experience: { turn: [0.42, -0.5], scale: 0.94, y: -0.2 },
   skills: { turn: [-0.08, -0.5], scale: 0.76, y: 0 },
   "projects:0": { turn: [0.38, -0.6], scale: 0.74, y: 0 },
-  "projects:1": { turn: [0.3, -0.5], scale: 0.84, y: -0.05 },
-  "projects:2": { turn: [0.12, -0.4], scale: 0.92, y: 0 },
-  "projects:3": { turn: [0.24, -0.3], scale: 0.95, y: 0 },
+  "projects:1": { turn: [0.3, -0.62], scale: 0.7, y: 0 },
+  "projects:2": { turn: [0.12, -0.4], scale: 0.82, y: 0 },
+  "projects:3": { turn: [0.52, -0.4], scale: 0.72, y: 0 },
   contact: { turn: [0.02, -0.34], scale: 0.78, y: 0.05 },
 };
 

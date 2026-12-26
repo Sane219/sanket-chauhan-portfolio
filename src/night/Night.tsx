@@ -251,6 +251,8 @@ export default function Night({ tier, moving, onReady, onLeave }: NightProps) {
   const [machine, setMachine] = useState(tier !== null);
   const page = useRef<HTMLElement>(null);
   const shown = useRef<Room | null>(null);
+  /** The room whose heading takes focus as soon as it can be seen. */
+  const wanted = useRef<Room | null>(null);
   const world = useMemo<NightWorld>(
     () => ({ tier: tier ?? "lite", formation: "intro", skill: -1, flare: 0, beside: true, moving }),
     [tier, moving],
@@ -273,8 +275,10 @@ export default function Night({ tier, moving, onReady, onLeave }: NightProps) {
     if (!section) return;
     const track = page.current?.querySelector<HTMLElement>(`[data-stop="${to}"]`);
     (track ?? section).scrollIntoView({ behavior: "instant", block: "start" });
+    const heading = section.querySelector<HTMLElement>("h1, h2");
+    if (focus && heading && getComputedStyle(heading).visibility === "visible") heading.focus({ preventScroll: true });
+    else if (focus) wanted.current = to;
     setRoom(to);
-    if (focus) section.querySelector<HTMLElement>("h1, h2")?.focus({ preventScroll: true });
   }, []);
 
   // The real scrollbar moves; crossing into a room plays its change.
@@ -298,15 +302,28 @@ export default function Night({ tier, moving, onReady, onLeave }: NightProps) {
   }, [staged]);
 
   useLayoutEffect(() => {
+    // The browser would otherwise put back a scroll position that belongs to the other theme.
+    const before = history.scrollRestoration;
+    history.scrollRestoration = "manual";
     travel(roomFromHash(), false);
     const back = () => travel(roomFromHash(), true);
     addEventListener("popstate", back);
-    return () => removeEventListener("popstate", back);
+    return () => {
+      history.scrollRestoration = before;
+      removeEventListener("popstate", back);
+    };
   }, [travel, staged]);
   useEffect(() => {
     const hash = room === "intro" ? " " : `#${room}`;
     if (location.hash !== hash.trim()) history.replaceState(null, "", hash === " " ? location.pathname + location.search : hash);
   }, [room]);
+
+  // On a phone the menu is one row that slides, so the current room is brought into view.
+  useEffect(() => {
+    const menu = page.current?.querySelector<HTMLElement>(".n-bar nav");
+    const link = menu?.querySelector<HTMLElement>("[aria-current]");
+    if (menu && link) menu.scrollTo({ left: link.offsetLeft - menu.clientWidth / 2 + link.offsetWidth / 2, behavior: moving ? "smooth" : "instant" });
+  }, [room, moving]);
 
   // The deal: old panels turn away in one direction, new ones land from the machine.
   useLayoutEffect(() => {
@@ -316,18 +333,25 @@ export default function Night({ tier, moving, onReady, onLeave }: NightProps) {
     shown.current = room;
     const rooms = gsap.utils.toArray<HTMLElement>(".n-room", root);
     if (!staged) {
-      gsap.set(rooms, { clearProps: "all" });
+      gsap.set([...rooms, ...gsap.utils.toArray<HTMLElement>("[data-deal]", root)], { clearProps: "all" });
       return;
     }
     const cards = (name: Room) => gsap.utils.toArray<HTMLElement>(`#${name} [data-deal]`, root);
     const forward = !from || ROOMS.indexOf(room) >= ROOMS.indexOf(from) ? 1 : -1;
     for (const r of rooms) if (r.id !== from && r.id !== room) gsap.set(r, { autoAlpha: 0 });
-    const tl = gsap.timeline();
+    const tl = gsap.timeline({ onComplete: () => void gsap.set(rooms, { clearProps: "overflow" }) });
+    // Cards fly in from outside their column, so nothing may clip them until they land.
+    tl.set([`#${from ?? room}`, `#${room}`], { overflow: "visible" }, 0);
     if (from && from !== room) {
       tl.to(cards(from), { xPercent: 18 * forward, rotationY: 74 * forward, z: -240, duration: 0.34, stagger: 0.03, ease: "power3.in" }, 0).set(`#${from}`, { autoAlpha: 0 });
     }
     const enter = from && from !== room ? 0.32 : 0;
-    tl.set(`#${room}`, { autoAlpha: 1 }, enter).fromTo(
+    tl.set(`#${room}`, { autoAlpha: 1 }, enter)
+      .add(() => {
+        if (wanted.current === room) root.querySelector<HTMLElement>(`#${room} :is(h1, h2)`)?.focus({ preventScroll: true });
+        wanted.current = null;
+      }, enter + 0.01)
+      .fromTo(
       cards(room),
       { x: 380, y: (i) => 50 * (i % 2 ? 1 : -1), xPercent: 0, rotationY: -80 * forward, rotation: (i) => (i % 2 ? 4 : -4), z: -180 },
       { x: 0, y: 0, rotationY: 0, rotation: 0, z: 0, duration: 0.8, stagger: 0.07, ease: "expo.out" },
@@ -375,7 +399,7 @@ export default function Night({ tier, moving, onReady, onLeave }: NightProps) {
         </nav>
         <button type="button" className="n-switch" onClick={onLeave}>
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden><circle cx="10" cy="10" r="3.6" fill="currentColor" /><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3M4 4l2.1 2.1M13.9 13.9 16 16M16 4l-2.1 2.1M6.1 13.9 4 16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
-          Back to daylight
+          <span><span className="n-long">Back to </span>daylight</span>
         </button>
       </header>
       {staged && <div className="n-track" aria-hidden>{ROOMS.map((r) => <div key={r} data-stop={r} />)}</div>}
