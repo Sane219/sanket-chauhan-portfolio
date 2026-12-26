@@ -16,7 +16,7 @@ import type { SceneProps } from "../world";
 import { createAir, sampleAir } from "./air";
 import { bakePuffs, bakeShape, bakeStreaks, bakeTowers, CLOUD_SPAN, SEA_LEVEL, TOWER_BAND } from "./bake";
 import { createEmblemGlow, EMBLEM, ignition } from "./emblem";
-import { SCREEN_VERT, skyUniforms, SKY_GLSL } from "./glsl";
+import { createSkyMap, SCREEN_VERT, SKY_GLSL } from "./glsl";
 import { createScreen, premultiplied, RigMount, type CreateRig } from "./rig";
 
 const MARCH = /* glsl */ `
@@ -24,7 +24,7 @@ in vec2 vUv;
 in vec3 vRay;
 uniform sampler3D uPuffs, uTowers;
 uniform sampler2D uShape, uEmblem;
-uniform vec3 uLight, uCloudLit, uCloudMid, uCloudShade;
+uniform vec3 uLight, uCloudSun, uCloudSky, uCloudGround;
 uniform float uTime, uFrame, uNight, uFlare, uSewn;
 ${SKY_GLSL}
 const float SEA = ${SEA_LEVEL.toFixed(1)}, SPAN = ${CLOUD_SPAN.toFixed(1)}, FAR = 660.0;
@@ -57,16 +57,27 @@ vec4 billows(vec3 p, float lod, float share) {
 float depthIn(vec3 p, vec3 b, float lod, bool fine) {
   vec3 wind = vec3(uTime * 0.35, -uTime * 0.1, uTime * 0.08);
   float d = (billows(p + wind, lod, b.z).r - 0.62) * 3.4 * b.y - b.x;
-  if (fine && d > -b.y * 0.5) d -= (1.0 - billows((p + wind * 1.7) * 2.9, lod + 1.0, b.z).g) * b.y * 0.75;
+  if (fine && d > -b.y * 0.5) {
+    d -= (1.0 - billows((p + wind * 1.7) * 2.9, lod + 1.0, b.z).g) * b.y * 0.85;
+    if (lod < 3.0) d -= (1.0 - billows((p.zxy + wind * 2.3) * 8.3, lod + 2.0, b.z).g) * b.y * 0.32 * (1.0 - lod / 3.0);
+  }
   return d;
 }
+
+/** How much light turns towards the eye. Averages to 1 over all directions. */
+float lobe(float mu, float g) { return (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * mu, 1.5); }
 
 void main() {
   vec3 d = normalize(vRay), ro = cameraPosition;
   float jitter = fract(dither(gl_FragCoord.xy) + uFrame * 0.61803399);
   float t = d.y < 0.0 ? clamp((SEA + 9.0 - ro.y) / d.y, 6.0, 24.0) : 24.0;
   vec3 light = normalize(vec3(uLight.x, max(uLight.y, 0.26), uLight.z));
-  float mu = sunNear(d), sunUp = smoothstep(-0.12, 0.03, uSun.y);
+  float mu = dot(d, light) * 0.5 + 0.5;
+  float facing = dot(d, normalize(uLight));
+  vec3 phases = vec3(
+    mix(lobe(facing, 0.8), lobe(facing, -0.25), 0.45),
+    mix(lobe(facing, 0.4), lobe(facing, -0.12), 0.45),
+    1.0);
   vec3 air = clearSky(normalize(vec3(d.x, max(d.y, 0.004), d.z)));
   vec3 sum = vec3(0.0);
   float through = 1.0;
@@ -84,8 +95,8 @@ void main() {
     }
     float depth = depthIn(p, b, lod, true);
     if (depth > 0.0) {
-      float soft = b.y * 0.32;
-      float density = min(depth / soft, 1.0) * 1.5 / b.y;
+      float soft = b.y * 0.2;
+      float density = min(depth / soft, 1.0) * 2.4 / b.y;
       float alpha = 1.0 - exp(-density * stride * 1.6);
 
       float shadow = 0.0, reach = b.y * 0.3, last = 0.0;
@@ -96,19 +107,22 @@ void main() {
         reach *= 2.3;
       }
       float shade = textureLod(uShape, (p.xz + light.xz * 30.0) / SPAN + 0.5, 0.0).z;
-      float lit = exp(-shadow * 0.62 / b.y) * mix(0.42, 1.0, max(shade, b.z));
+      float tau = shadow * 2.6 / b.y + (1.0 - max(shade, b.z)) * 1.1;
       float open = exp(-max(depth, 0.0) / (b.y * 0.8));
-      float crown = smoothstep(-1.3, 0.75, b.x / b.y);
-      float v = lit * (0.36 + 0.6 * crown) + 0.24 * crown * open;
-      vec3 c = mix(uCloudShade, uCloudMid, smoothstep(0.06, 0.55, v));
-      c = mix(c, uCloudLit, smoothstep(0.46, 1.2, v));
-      c += uGlow * sunUp * lit * open * (0.75 * pow(mu, 14.0) + 1.5 * pow(mu, 90.0));
+      float crown = smoothstep(-1.5, 0.9, b.x / b.y);
+      /* Light that bounced once, twice, three times: each pass is dimmer, less directed and reaches deeper. */
+      vec3 passes = vec3(exp(-tau), 0.55 * exp(-tau * 0.32), 0.3 * exp(-tau * 0.09));
+      float direct = dot(passes, phases);
+      /* Thin edges facing away from the sun send little light back, which draws the dark creases. */
+      float crease = mix(1.0, 1.0 - 0.75 * exp(-tau * 2.2 - depth / soft * 0.8), 0.6 * (1.0 - mu));
+      vec3 c = uCloudSun * direct * crease;
+      c += mix(uCloudGround, uCloudSky, crown) * (0.35 + 0.65 * open) * (0.4 + 0.6 * crown);
 
       if (uSewn > 0.0) {
         vec3 r = p - vec3(BANK.xy, BANK.z + 3.0);
         vec2 e = (ro.xy + d.xy * ((BANK.z + 3.0 - ro.z) / d.z) - BANK.xy) / ${(EMBLEM.half * 2.5).toFixed(2)} + 0.5;
         float mark = texture(uEmblem, e).r * smoothstep(0.0, 0.08, e.y) * smoothstep(12.0, 3.0, abs(r.z));
-        float grain = 0.2 + 0.9 * v + 0.35 * open;
+        float grain = 0.2 + 0.9 * crown + 0.35 * open;
         vec3 gold = vec3(1.0, 0.55, 0.2);
         c += gold * uFlare * grain * (mark * 0.62 + 0.24 * exp(-dot(r, r) / 110.0) + 0.17 * exp(-dot(r, r) / 480.0));
         c += gold * uSewn * mark * 0.05;
@@ -126,7 +140,7 @@ void main() {
   }
   if (d.y < 0.0) {
     float floorIn = smoothstep(0.0, -0.012, d.y);
-    sum += through * floorIn * mix(mix(uCloudMid, uCloudLit, 0.4), air, 1.0 - exp(-pow(SEA / d.y / 400.0, 1.4)));
+    sum += through * floorIn * mix(uCloudSun * 0.35 + uCloudSky * 0.8, air, 1.0 - exp(-pow(SEA / d.y / 400.0, 1.4)));
     through *= 1.0 - floorIn;
   }
   gl_FragColor = vec4(sum, 1.0 - through);
@@ -195,7 +209,7 @@ const WISP_FRAG = /* glsl */ `
 in vec2 vAt;
 in float vSeed, vFade;
 uniform sampler2D uStreaks;
-uniform vec3 uCloudLit, uCloudMid;
+uniform vec3 uCloudSun, uCloudSky;
 uniform float uTime;
 void main() {
   vec2 q = vAt * vec2(0.075, 0.05) + vSeed;
@@ -203,7 +217,7 @@ void main() {
   float n = texture(uStreaks, q * vec2(1.0, 1.7) + bend * 0.16 - uTime * 0.003).r;
   float body = max(1.0 - dot(vAt, vAt), 0.0);
   float a = smoothstep(0.36, 0.86, n + body * 0.3 - 0.1) * body * body * vFade * 0.42;
-  gl_FragColor = vec4(mix(uCloudMid, uCloudLit, smoothstep(0.35, 0.7, n + vAt.y * 0.12)), 1.0);
+  gl_FragColor = vec4(uCloudSky * 0.9 + uCloudSun * mix(0.25, 0.7, smoothstep(0.35, 0.7, n + vAt.y * 0.12)), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   gl_FragColor = vec4(gl_FragColor.rgb * a, a);
@@ -224,15 +238,16 @@ const createClouds: CreateRig = (gl, tier) => {
   const shape = bakeShape(gl, full ? 1024 : 512);
   const streaks = bakeStreaks(gl);
   const emblem = createEmblemGlow();
+  const map = createSkyMap();
   const target = () => new WebGLRenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false });
   const fresh = target();
   let past = target();
   let next = target();
 
   const tones = {
-    uCloudLit: { value: air.cloudLit },
-    uCloudMid: { value: air.cloudMid },
-    uCloudShade: { value: air.cloudShade },
+    uCloudSun: { value: air.cloudSun },
+    uCloudSky: { value: air.cloudSky },
+    uCloudGround: { value: air.cloudGround },
     uTime: { value: 0 },
   };
   const march = new ShaderMaterial({
@@ -242,7 +257,8 @@ const createClouds: CreateRig = (gl, tier) => {
     depthWrite: false,
     defines: full ? { STEPS: 72, TAPS: 4, DETAIL: "0.017" } : { STEPS: 46, TAPS: 2, DETAIL: "0.028" },
     uniforms: {
-      ...skyUniforms(air),
+      uSky: map.uniform,
+      uSun: { value: air.sun },
       ...tones,
       uLight: { value: air.light },
       uPuffs: { value: puffs.texture },
@@ -326,6 +342,7 @@ const createClouds: CreateRig = (gl, tier) => {
       march.uniforms.uNight.value = air.night;
       march.uniforms.uFlare.value = flare * air.night;
       march.uniforms.uSewn.value = sewn * air.night;
+      map.update(gl, camera, air);
       resize();
       camera.updateMatrixWorld();
 
@@ -343,7 +360,7 @@ const createClouds: CreateRig = (gl, tier) => {
       [past, next] = [next, past];
     },
     dispose() {
-      for (const t of [puffs, towers, shape, streaks, emblem, fresh, past, next, march, settle, show, quad, wispShape, wispPaint]) t.dispose();
+      for (const t of [map, puffs, towers, shape, streaks, emblem, fresh, past, next, march, settle, show, quad, wispShape, wispPaint]) t.dispose();
       for (const s of [marchScreen, settleScreen, showScreen]) s.geometry.dispose();
     },
   };

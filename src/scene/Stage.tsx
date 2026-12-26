@@ -1,6 +1,6 @@
 import { advance, Canvas } from "@react-three/fiber";
 import { Suspense, useState } from "react";
-import { NeutralToneMapping } from "three";
+import { AgXToneMapping } from "three";
 import { CameraRig } from "./Camera";
 import { Cape } from "./cape/Cape";
 import { Hero } from "./hero/Hero";
@@ -28,7 +28,7 @@ export default function Stage({ world, shown, onReady, onGrounded, onLost }: Sta
       shadows="percentage"
       dpr={world.tier === "full" ? [1, 1.5] : 1}
       camera={{ fov: 38, near: 0.1, far: 900, position: [-1.5, 1.25, 6.2] }}
-      gl={{ antialias: world.tier === "lite", powerPreference: "high-performance", toneMapping: NeutralToneMapping }}
+      gl={{ antialias: world.tier === "lite", powerPreference: "high-performance", toneMapping: AgXToneMapping }}
       onCreated={({ gl }) => {
         gl.domElement.addEventListener("webglcontextlost", (e) => {
           e.preventDefault();

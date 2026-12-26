@@ -2,7 +2,7 @@ import { DirectionalLight, FogExp2, Group, HemisphereLight, ShaderChunk, ShaderM
 import type { SceneProps } from "../world";
 import { createAir, sampleAir } from "./air";
 import { bakeStreaks } from "./bake";
-import { SCREEN_VERT, skyUniforms, SKY_GLSL } from "./glsl";
+import { createSkyMap, SCREEN_VERT, SKY_GLSL } from "./glsl";
 import { createScreen, RigMount, type CreateRig } from "./rig";
 
 /** Every fogged material also sinks into the cloud sea, so nothing meets it in a hard line. */
@@ -20,7 +20,7 @@ ShaderChunk.fog_fragment = ShaderChunk.fog_fragment.replace(
 const FRAG = /* glsl */ `
 in vec2 vUv;
 in vec3 vRay;
-uniform vec3 uMoon, uCloudLit, uCloudMid;
+uniform vec3 uMoon, uGlow, uCloudSun, uCloudSky;
 uniform float uNight, uTime;
 uniform sampler2D uStreaks;
 ${SKY_GLSL}
@@ -46,7 +46,6 @@ vec3 stars(vec3 d, float cells, float amount, float size, float pixel) {
 void main() {
   vec3 d = normalize(vRay);
   vec3 c = clearSky(d);
-  float up = smoothstep(-0.05, 0.02, uSun.y);
 
   if (uNight > 0.01 && d.y > 0.0) {
     float pixel = length(fwidth(d));
@@ -77,17 +76,20 @@ void main() {
     vec2 q = mat2(0.94, 0.34, -0.34, 0.94) * plane + bend * 1.5;
     float veil = texture(uStreaks, q * vec2(0.035, 0.11) + drift).r;
     float comb = texture(uStreaks, q * vec2(0.05, 0.42) + drift * 1.6).r;
+    float hair = texture(uStreaks, q * vec2(0.11, 1.3) + drift * 2.0).r;
     float patches = texture(uStreaks, plane * 0.032 + 0.71 + drift * 0.5).r;
-    float cirrus = smoothstep(0.4, 0.78, veil * 0.55 + comb * 0.45 + (patches - 0.5) * 0.9);
-    cirrus *= smoothstep(0.03, 0.2, d.y) * mix(0.5, 0.0, uNight);
-    float mu = sunNear(d) * up;
-    c = mix(c, mix(uCloudMid, uCloudLit, 0.55 + 0.45 * pow(mu, 4.0)), cirrus);
+    float ice = smoothstep(0.42, 0.95, veil * 0.45 + comb * 0.33 + hair * 0.22 + (patches - 0.5) * 1.1);
+    ice *= smoothstep(0.03, 0.22, d.y) * mix(0.55, 0.05, uNight);
+    /* Ice crystals throw most light forward, so cirrus glows around the sun and stays thin elsewhere. */
+    float mu = max(dot(d, uSun), 0.0);
+    vec3 lit = uCloudSun * (0.3 + 1.6 * pow(mu, 24.0) + 0.5 * pow(mu, 4.0)) + uCloudSky * 0.7;
+    c = c * (1.0 - ice * 0.75) + lit * ice;
   }
 
-  float disc = length(d - uSun) / 0.021;
+  float disc = length(d - uSun) / 0.013;
   float risen = smoothstep(-0.03, 0.03, uSun.y);
-  c = mix(c, uGlow * 1.5, 0.7 * risen * exp(-max(disc - 0.9, 0.0) * 1.1));
-  c = mix(c, uGlow * 7.0, risen * smoothstep(1.12, 0.86, disc));
+  c += uGlow * risen * (0.5 * exp(-disc * 0.22) + 1.6 * exp(-disc * 0.9));
+  c = mix(c, (uGlow * 0.5 + 0.5) * 26.0, risen * smoothstep(1.1, 0.9, disc));
 
   gl_FragColor = vec4(c, 1.0);
   #include <tonemapping_fragment>
@@ -98,15 +100,18 @@ void main() {
 const createSky: CreateRig = (gl, tier, scene) => {
   const air = createAir();
   const streaks = bakeStreaks(gl);
+  const map = createSkyMap();
   const material = new ShaderMaterial({
     vertexShader: SCREEN_VERT,
     fragmentShader: FRAG,
     depthWrite: false,
     uniforms: {
-      ...skyUniforms(air),
+      uSky: map.uniform,
+      uSun: { value: air.sun },
+      uGlow: { value: air.glow },
       uMoon: { value: air.moon },
-      uCloudLit: { value: air.cloudLit },
-      uCloudMid: { value: air.cloudMid },
+      uCloudSun: { value: air.cloudSun },
+      uCloudSky: { value: air.cloudSky },
       uNight: { value: 0 },
       uTime: { value: 0 },
       uStreaks: { value: streaks.texture },
@@ -132,8 +137,9 @@ const createSky: CreateRig = (gl, tier, scene) => {
 
   return {
     object: new Group().add(dome, key, key.target, fill),
-    update(world) {
+    update(world, camera) {
       sampleAir(world.day, air);
+      map.update(gl, camera, air);
       material.uniforms.uNight.value = air.night;
       material.uniforms.uTime.value = world.time;
       key.position.copy(air.light).multiplyScalar(7).add(key.target.position);
@@ -142,12 +148,12 @@ const createSky: CreateRig = (gl, tier, scene) => {
       fill.color.copy(air.hemiSky);
       fill.groundColor.copy(air.hemiGround);
       fill.intensity = air.hemiPower;
-      // Built-in materials add fog after tone mapping when they draw straight to the screen.
-      fog.color.copy(world.tier === "full" ? air.horizon : air.horizonSeen);
+      fog.color.copy(air.horizon);
     },
     dispose() {
       if (scene.fog === fog) scene.fog = null;
       streaks.dispose();
+      map.dispose();
       dome.geometry.dispose();
       material.dispose();
       key.dispose();

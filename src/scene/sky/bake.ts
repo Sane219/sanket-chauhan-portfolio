@@ -146,8 +146,13 @@ float domes(vec2 p, float size) {
   return h;
 }
 float seaTop(vec2 p) {
-  float swell = value(vec3((p / SPAN + 0.5) * 14.0, 1.0), 14.0) - 0.5;
-  return ${SEA_LEVEL.toFixed(1)} + swell * 17.0 + domes(p, 58.0) * 5.5 + domes(p, 21.0) * 2.2 - 4.8;
+  vec2 q = p / SPAN + 0.5;
+  /* Bent coordinates and uneven growth keep the heaps from lining up like cobbles. */
+  vec2 bend = vec2(value(vec3(q * 19.0, 11.0), 19.0), value(vec3(q * 19.0, 12.0), 19.0)) - 0.5;
+  float swell = value(vec3(q * 11.0, 1.0), 11.0) - 0.5;
+  float growth = smoothstep(0.25, 0.8, value(vec3(q * 17.0, 3.0), 17.0));
+  vec2 at = p + bend * 46.0;
+  return ${SEA_LEVEL.toFixed(1)} + swell * 15.0 + domes(at, 74.0) * mix(2.0, 9.5, growth) + domes(at * 1.0 + 13.0, 27.0) * mix(0.8, 3.2, growth) - 5.4;
 }
 void main() {
   vec2 p = (vUv - 0.5) * SPAN;

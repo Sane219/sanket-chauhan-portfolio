@@ -126,7 +126,7 @@ function Stack({ world, shown }: PostProps) {
     <EffectComposer multisampling={0} frameBufferType={HalfFloatType}>
       <primitive object={shafts} dispose={null} />
       <Bloom mipmapBlur luminanceThreshold={1.7} luminanceSmoothing={0.6} intensity={0.4} radius={0.72} />
-      <ToneMapping mode={ToneMappingMode.NEUTRAL} />
+      <ToneMapping mode={ToneMappingMode.AGX} />
       <primitive object={grade} dispose={null} />
       <SMAA />
     </EffectComposer>

@@ -1,6 +1,6 @@
 import { Color, Vector3 } from "three";
 
-/** Everything the time of day decides. Colours named `*Seen` are what the eye gets; the rest are scene light. */
+/** What the time of day decides. Every colour is scene light, exposed for the camera. */
 export interface Air {
   /** Towards the sun disc, unit length. */
   sun: Vector3;
@@ -13,106 +13,150 @@ export interface Air {
   hemiSky: Color;
   hemiGround: Color;
   hemiPower: number;
-  zenith: Color;
-  upper: Color;
-  low: Color;
+  /** Air far away in front of the camera, for fog. */
   horizon: Color;
-  horizonSeen: Color;
+  /** Direct light as a cloud receives it, power included. */
+  cloudSun: Color;
+  /** Skylight falling on a cloud from above, and the dimmer light from the cloud sea below. */
+  cloudSky: Color;
+  cloudGround: Color;
+  /** The sun as the lens sees it: its colour, at most 1. */
   glow: Color;
-  cloudLit: Color;
-  cloudMid: Color;
-  cloudShade: Color;
+  /** Multiplies the raw radiance of the atmosphere model. */
+  exposure: number;
   /** 0 by day, 1 once the stars are out. */
   night: number;
 }
 
-type Hex = `#${string}`;
-type Lab = [number, number, number];
-const SKY_KEYS = ["zenith", "upper", "low", "horizon", "glow", "cloudLit", "cloudMid", "cloudShade"] as const;
-const LIGHT_KEYS = ["lightColor", "hemiSky", "hemiGround"] as const;
-type PaletteKey = (typeof SKY_KEYS)[number] | (typeof LIGHT_KEYS)[number];
-type Palette = Record<PaletteKey, Hex> & { at: number; lightPower: number; hemiPower: number };
+/** Earth's air. Distances in km, densities per km. */
+const GROUND = 6360;
+const TOP = 6420;
+const EYE = GROUND + 2.6;
+const RAYLEIGH = [0.005802, 0.013558, 0.0331];
+const OZONE = [0.00065, 0.001881, 0.000085];
+const MIE = 0.0055;
+const MIE_LOST = 0.0062;
+const MIE_G = 0.78;
+const SUN_POWER = 20;
+/** Light that has bounced more than once, as a share of the sunlight at that height. */
+const BOUNCED = 0.055;
 
-const PALETTES: Palette[] = [
-  {
-    at: 0,
-    zenith: "#456aa8", upper: "#8089b8", low: "#dd9a9e", horizon: "#f6bd94", glow: "#ffd9a0",
-    cloudLit: "#ffd3a8", cloudMid: "#cf8c96", cloudShade: "#5d6fa3",
-    lightColor: "#ffb886", lightPower: 5, hemiSky: "#a6b6e6", hemiGround: "#d3a3a4", hemiPower: 2.4,
-  },
-  {
-    at: 0.21,
-    zenith: "#3a70b8", upper: "#6b9ad0", low: "#b4c2e0", horizon: "#f4d8c6", glow: "#ffe6b8",
-    cloudLit: "#f4d9c4", cloudMid: "#8d9dcd", cloudShade: "#4568ab",
-    lightColor: "#ffdcae", lightPower: 3, hemiSky: "#b0c0e4", hemiGround: "#d9c3ba", hemiPower: 1.5,
-  },
-  {
-    at: 0.4,
-    zenith: "#1d62b4", upper: "#3f8dd2", low: "#8fc3e8", horizon: "#dcebf4", glow: "#fff6de",
-    cloudLit: "#f7f5ee", cloudMid: "#b4cbe4", cloudShade: "#6489bb",
-    lightColor: "#fff1da", lightPower: 3.1, hemiSky: "#b5d5f2", hemiGround: "#d3dae2", hemiPower: 1.5,
-  },
-  {
-    at: 0.75,
-    zenith: "#2e265f", upper: "#5e3f86", low: "#b9566e", horizon: "#f08c55", glow: "#ffc27a",
-    cloudLit: "#ffb27c", cloudMid: "#96527a", cloudShade: "#3a336c",
-    lightColor: "#ff9450", lightPower: 3.4, hemiSky: "#8d70b4", hemiGround: "#c86a68", hemiPower: 1.6,
-  },
-  {
-    at: 1,
-    zenith: "#0c1238", upper: "#141c50", low: "#22306c", horizon: "#3a4a86", glow: "#5a6cb0",
-    cloudLit: "#8ea6de", cloudMid: "#36478a", cloudShade: "#121844",
-    lightColor: "#a9c2ff", lightPower: 5.2, hemiSky: "#6f86d0", hemiGround: "#3d4a90", hemiPower: 2.8,
-  },
-];
+const glsl = (v: number[]) => `vec3(${v.join(", ")})`;
 
-const toLab = (hex: Hex): Lab => {
-  const { r, g, b } = new Color(hex);
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  return [
-    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
-    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
-  ];
+/** Radiance of clear air along a ray. The TypeScript below is the same model, for the few colours the lights need. */
+export const ATMOSPHERE_GLSL = /* glsl */ `
+const float GROUND = ${GROUND.toFixed(1)}, TOP = ${TOP.toFixed(1)}, EYE = ${EYE.toFixed(1)};
+float leave(vec3 o, vec3 d, float r) {
+  float b = dot(o, d);
+  return -b + sqrt(max(b * b - dot(o, o) + r * r, 0.0));
+}
+vec3 density(float h) { return vec3(exp(-h / 8.0), exp(-h / 1.2), max(1.0 - abs(h - 25.0) / 15.0, 0.0)); }
+vec3 lost(vec3 depth) { return exp(-(${glsl(RAYLEIGH)} * depth.x + ${MIE_LOST} * depth.y + ${glsl(OZONE)} * depth.z)); }
+vec3 toSun(vec3 p, vec3 sun) {
+  float b = dot(p, sun);
+  float low = sqrt(max(dot(p, p) - b * b, 0.0));
+  float open = b > 0.0 ? 1.0 : smoothstep(GROUND - 6.0, GROUND + 6.0, low);
+  float far = leave(p, sun, TOP);
+  vec3 depth = vec3(0.0);
+  for (int i = 0; i < 8; i++) {
+    float a = float(i) / 8.0, z = float(i + 1) / 8.0;
+    float t = far * (a * a + z * z) * 0.5;
+    depth += density(max(length(p + sun * t) - GROUND, 0.0)) * far * (z * z - a * a);
+  }
+  return lost(depth) * open;
+}
+vec3 atmosphere(vec3 d, vec3 sun) {
+  vec3 o = vec3(0.0, EYE, 0.0);
+  float far = leave(o, d, TOP);
+  float mu = dot(d, sun);
+  float rayleigh = 0.0596831 * (1.0 + mu * mu);
+  float g = ${MIE_G};
+  float mie = 0.1193662 * (1.0 - g * g) * (1.0 + mu * mu) / ((2.0 + g * g) * pow(max(1.0 + g * g - 2.0 * g * mu, 1e-4), 1.5));
+  vec3 depth = vec3(0.0), sum = vec3(0.0);
+  for (int i = 0; i < 28; i++) {
+    float a = float(i) / 28.0, z = float(i + 1) / 28.0;
+    float t = far * (a * a + z * z) * 0.5, dt = far * (z * z - a * a);
+    vec3 p = o + d * t;
+    vec3 here = density(max(length(p) - GROUND, 0.0));
+    vec3 through = lost(depth + here * dt * 0.5);
+    vec3 light = toSun(p, sun);
+    vec3 air = ${glsl(RAYLEIGH)} * here.x;
+    sum += through * dt * (light * (air * rayleigh + ${MIE} * here.y * mie) + ${BOUNCED} * toSun(normalize(p) * (GROUND + 12.0), normalize(sun + vec3(0.0, 0.1, 0.0))) * (air + ${MIE} * here.y));
+    depth += here * dt;
+  }
+  return sum * ${SUN_POWER.toFixed(1)};
+}`;
+
+type Rgb = [number, number, number];
+const hypot = (x: number, y: number) => Math.sqrt(x * x + y * y);
+const ramp = (from: number, to: number, x: number) => {
+  const t = Math.min(Math.max((x - from) / (to - from), 0), 1);
+  return t * t * (3 - 2 * t);
 };
-
-const mixLab = (from: Lab, to: Lab, t: number, out: Color) => {
-  const L = from[0] + (to[0] - from[0]) * t;
-  const a = from[1] + (to[1] - from[1]) * t;
-  const b = from[2] + (to[2] - from[2]) * t;
-  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  return out.setRGB(
-    Math.max(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, 0),
-    Math.max(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, 0),
-    Math.max(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s, 0),
-  );
+/** Optical depths along a ray, in the plane that holds the ray and the centre of the Earth. */
+const depthTo = (r: number, up: number, steps: number): Rgb => {
+  const b = r * up;
+  const far = -b + Math.sqrt(Math.max(b * b - r * r + TOP * TOP, 0));
+  const flat = Math.sqrt(Math.max(1 - up * up, 0));
+  const depth: Rgb = [0, 0, 0];
+  for (let i = 0; i < steps; i++) {
+    const a = (i / steps) ** 2;
+    const z = ((i + 1) / steps) ** 2;
+    const t = (far * (a + z)) / 2;
+    const h = Math.max(hypot(flat * t, r + up * t) - GROUND, 0);
+    const dt = far * (z - a);
+    depth[0] += Math.exp(-h / 8) * dt;
+    depth[1] += Math.exp(-h / 1.2) * dt;
+    depth[2] += Math.max(1 - Math.abs(h - 25) / 15, 0) * dt;
+  }
+  return depth;
 };
-
-/** Inverts three's Neutral tone curve, so a palette colour reaches the screen as it was picked. */
-const toScene = (c: Color) => {
-  const peak = Math.min(Math.max(c.r, c.g, c.b), 0.97);
-  if (peak > 0.76) c.multiplyScalar((0.0576 / (1 - peak) + 0.52) / peak);
-  const least = Math.min(c.r, c.g, c.b);
-  const toe = least < 0.04 ? Math.sqrt(least / 6.25) - least : 0.04;
-  return c.setRGB(c.r + toe, c.g + toe, c.b + toe);
+const lost = (d: Rgb) => [0, 1, 2].map((c) => Math.exp(-(RAYLEIGH[c] * d[0] + MIE_LOST * d[1] + OZONE[c] * d[2]))) as Rgb;
+const sunlightAt = (r: number, up: number): Rgb => {
+  const low = r * Math.sqrt(Math.max(1 - up * up, 0));
+  const open = up > 0 ? 1 : ramp(GROUND - 6, GROUND + 6, low);
+  const light = lost(depthTo(r, up, 8));
+  return [light[0] * open, light[1] * open, light[2] * open];
 };
-
-const STOPS = PALETTES.map((p) => ({
-  ...p,
-  lab: Object.fromEntries([...SKY_KEYS, ...LIGHT_KEYS].map((k) => [k, toLab(p[k])])) as Record<PaletteKey, Lab>,
-}));
+const radiance = (d: Vector3, sun: Vector3): Rgb => {
+  const b = EYE * d.y;
+  const far = -b + Math.sqrt(b * b - EYE * EYE + TOP * TOP);
+  const mu = d.dot(sun);
+  const rayleigh = 0.0596831 * (1 + mu * mu);
+  const mie = (0.1193662 * (1 - MIE_G ** 2) * (1 + mu * mu)) / ((2 + MIE_G ** 2) * (1 + MIE_G ** 2 - 2 * MIE_G * mu) ** 1.5);
+  const depth: Rgb = [0, 0, 0];
+  const sum: Rgb = [0, 0, 0];
+  const steps = 14;
+  const bounced = sunlightAt(GROUND + 12, Math.min(sun.y + 0.1, 1));
+  for (let i = 0; i < steps; i++) {
+    const a = (i / steps) ** 2;
+    const z = ((i + 1) / steps) ** 2;
+    const t = (far * (a + z)) / 2;
+    const dt = far * (z - a);
+    const x = d.x * t;
+    const y = EYE + d.y * t;
+    const w = d.z * t;
+    const r = Math.sqrt(x * x + y * y + w * w);
+    const h = Math.max(r - GROUND, 0);
+    const here: Rgb = [Math.exp(-h / 8), Math.exp(-h / 1.2), Math.max(1 - Math.abs(h - 25) / 15, 0)];
+    const through = lost([depth[0] + (here[0] * dt) / 2, depth[1] + (here[1] * dt) / 2, depth[2] + (here[2] * dt) / 2]);
+    const light = sunlightAt(r, (x * sun.x + y * sun.y + w * sun.z) / r);
+    for (let c = 0; c < 3; c++) {
+      const air = RAYLEIGH[c] * here[0];
+      sum[c] += through[c] * dt * (light[c] * (air * rayleigh + MIE * here[1] * mie) + BOUNCED * bounced[c] * (air + MIE * here[1]));
+      depth[c] += here[c] * dt;
+    }
+  }
+  return [sum[0] * SUN_POWER, sum[1] * SUN_POWER, sum[2] * SUN_POWER];
+};
 
 /** [day, azimuth from -Z towards +X, elevation], degrees. */
 const SUN_PATH: [number, number, number][] = [
-  [0, -5, 6.5],
-  [0.4, 128, 52],
-  [0.75, -8, 5.5],
-  [0.87, -9, -7],
-  [1, -9, -20],
+  [0, 7, 4.2],
+  [0.4, 118, 44],
+  [0.75, -16, 3.2],
+  [0.87, -17, -5],
+  [1, -18, -16],
 ];
 
 const aim = (azimuth: number, elevation: number, out: Vector3) => {
@@ -120,10 +164,19 @@ const aim = (azimuth: number, elevation: number, out: Vector3) => {
   const e = (elevation * Math.PI) / 180;
   return out.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e));
 };
-const ramp = (from: number, to: number, x: number) => {
-  const t = Math.min(Math.max((x - from) / (to - from), 0), 1);
-  return t * t * (3 - 2 * t);
+
+/** Moonlit air. The sun model alone would leave the night black. */
+export const NIGHT_SKY = { zenith: [0.006, 0.011, 0.03] as Rgb, horizon: [0.03, 0.048, 0.092] as Rgb };
+const MOONLIGHT: Rgb = [0.5, 0.68, 1];
+
+const AHEAD = [aim(-40, 3, new Vector3()), aim(35, 3, new Vector3()), aim(70, 6, new Vector3())];
+const OVERHEAD = [aim(0, 70, new Vector3()), aim(120, 32, new Vector3()), aim(240, 32, new Vector3())];
+const mean = (rays: Vector3[], sun: Vector3): Rgb => {
+  const sum: Rgb = [0, 0, 0];
+  for (const ray of rays) radiance(ray, sun).forEach((v, c) => (sum[c] += v / rays.length));
+  return sum;
 };
+const luma = (c: Rgb) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 
 export const createAir = (): Air => ({
   sun: new Vector3(),
@@ -133,44 +186,53 @@ export const createAir = (): Air => ({
   lightPower: 0,
   hemiSky: new Color(),
   hemiGround: new Color(),
-  hemiPower: 0,
-  zenith: new Color(),
-  upper: new Color(),
-  low: new Color(),
+  hemiPower: 1,
   horizon: new Color(),
-  horizonSeen: new Color(),
+  cloudSun: new Color(),
+  cloudSky: new Color(),
+  cloudGround: new Color(),
   glow: new Color(),
-  cloudLit: new Color(),
-  cloudMid: new Color(),
-  cloudShade: new Color(),
+  exposure: 1,
   night: 0,
 });
 
 /** Fills `out` for a time of day (world.day). Pure: each module keeps its own Air. */
 export function sampleAir(day: number, out: Air): Air {
   const d = Math.min(Math.max(day, 0), 1);
-  let i = 0;
-  while (i < STOPS.length - 2 && d > STOPS[i + 1].at) i++;
-  const a = STOPS[i];
-  const b = STOPS[i + 1];
-  const t = ramp(a.at, b.at, d);
-  for (const key of SKY_KEYS) toScene(mixLab(a.lab[key], b.lab[key], t, out[key]));
-  for (const key of LIGHT_KEYS) mixLab(a.lab[key], b.lab[key], t, out[key]);
-  mixLab(a.lab.horizon, b.lab.horizon, t, out.horizonSeen);
-  out.night = ramp(0.8, 0.98, d);
-  out.hemiPower = a.hemiPower + (b.hemiPower - a.hemiPower) * t;
-
   let k = 0;
   while (k < SUN_PATH.length - 2 && d > SUN_PATH[k + 1][0]) k++;
   const [from, azimuth, elevation] = SUN_PATH[k];
   const [to, nextAzimuth, nextElevation] = SUN_PATH[k + 1];
   const s = ramp(from, to, d);
   aim(azimuth + (nextAzimuth - azimuth) * s, elevation + (nextElevation - elevation) * s, out.sun);
+  out.night = ramp(0.8, 0.98, d);
 
+  const ahead = mean(AHEAD, out.sun);
+  const above = mean(OVERHEAD, out.sun);
+  // The camera opens up in dim light, but not all the way, so dawn and dusk stay darker than noon.
+  out.exposure = 0.42 / Math.max(luma(ahead) * 0.6 + luma(above) * 0.4, 0.035) ** 0.86;
+  const e = out.exposure * (1 - out.night);
+  const n = out.night;
+  const { zenith, horizon } = NIGHT_SKY;
+  out.horizon.setRGB(ahead[0] * e + horizon[0] * n, ahead[1] * e + horizon[1] * n, ahead[2] * e + horizon[2] * n);
+  out.cloudSky.setRGB(above[0] * e + zenith[0] * n * 2.2, above[1] * e + zenith[1] * n * 2.2, above[2] * e + zenith[2] * n * 2.2);
+
+  const sunlight = sunlightAt(EYE, out.sun.y);
   const moonlit = d > 0.865;
   if (moonlit) aim(-62, 40, out.light);
   else out.light.copy(out.sun);
   const strength = moonlit ? ramp(0.865, 0.96, d) : 1 - ramp(0.79, 0.865, d);
-  out.lightPower = (a.lightPower + (b.lightPower - a.lightPower) * t) * strength;
+  const source = moonlit ? MOONLIGHT : sunlight;
+  const peak = Math.max(...source, 1e-4);
+  out.lightColor.setRGB(source[0] / peak, source[1] / peak, source[2] / peak);
+  // Direct sun is far brighter than the sky. Held back at noon so cloth and stone keep their colour.
+  out.lightPower = moonlit ? 1.5 * strength : Math.min(peak * SUN_POWER * out.exposure * 0.32, 6.5) * strength;
+  out.cloudSun.copy(out.lightColor).multiplyScalar(out.lightPower * (moonlit ? 0.13 : 0.3));
+  out.cloudGround.copy(out.cloudSky).multiplyScalar(0.35).add(new Color().copy(out.cloudSun).multiplyScalar(0.06));
+  out.glow.setRGB(sunlight[0] / Math.max(...sunlight, 1e-4), sunlight[1] / Math.max(...sunlight, 1e-4), sunlight[2] / Math.max(...sunlight, 1e-4));
+
+  out.hemiSky.copy(out.cloudSky).lerp(out.horizon, 0.35);
+  out.hemiGround.copy(out.cloudGround).lerp(out.cloudSun, 0.1);
+  out.hemiPower = 1.9 + 1.5 * n;
   return out;
 }
