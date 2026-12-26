@@ -31,3 +31,6 @@ skills-lock.json
 *.njsproj
 *.sln
 *.sw?
+
+.playwright-mcp/
+.impeccable/review/

@@ -1,0 +1,1938 @@
+{
+ "legoOS": [
+  {
+   "file": "apps/executor/src/lib.rs",
+   "line": "pub type EventSender = tokio::sync::mpsc::UnboundedSender<NodeResult>;"
+  },
+  {
+   "file": "apps/worker/src/lib.rs",
+   "line": "let result: redis::RedisResult<()> = conn"
+  },
+  {
+   "file": "apps/llm/src/lib.rs",
+   "line": "Request(#[from] reqwest::Error),"
+  },
+  {
+   "file": "apps/web/components/WorkflowCanvas.tsx",
+   "line": "const NODE_TYPES = [\"input\", \"transform\", \"condition\"];"
+  },
+  {
+   "file": "apps/rag/src/lib.rs",
+   "line": "Qdrant(#[from] qdrant_client::QdrantError),"
+  },
+  {
+   "file": "apps/api/src/workflows.rs",
+   "line": "pub(crate) async fn ensure_workflow_exists("
+  },
+  {
+   "file": "apps/web/lib/api.ts",
+   "line": "export type ExecutionTraceEvent ="
+  },
+  {
+   "file": "apps/mcp/src/lib.rs",
+   "line": "let mut nonce_bytes = [0u8; 12];"
+  },
+  {
+   "file": "apps/web/app/workspaces/[workspaceId]/mcp-connections/page.tsx",
+   "line": "const router = useRouter();"
+  },
+  {
+   "file": "apps/api/src/models.rs",
+   "line": "fn from(user: User) -> Self {"
+  },
+  {
+   "file": "apps/api/src/documents.rs",
+   "line": "const CHUNK_SIZE: usize = 1000;"
+  },
+  {
+   "file": "apps/api/src/workspaces.rs",
+   "line": "pub(crate) async fn member_role("
+  },
+  {
+   "file": "apps/executor/src/lib.rs",
+   "line": "fn emit(events: Option<&EventSender>, result: &NodeResult) {"
+  },
+  {
+   "file": "apps/worker/src/lib.rs",
+   "line": ".xgroup_create_mkstream(WORKFLOW_RUNS_STREAM, WORKFLOW_RUNS_GROUP, \"0\")"
+  },
+  {
+   "file": "apps/llm/src/lib.rs",
+   "line": "UnexpectedResponse(String),"
+  },
+  {
+   "file": "apps/web/components/WorkflowCanvas.tsx",
+   "line": "onSave: (nodes: CanvasNode[], edges: CanvasEdge[]) => Promise<void>;"
+  },
+  {
+   "file": "apps/rag/src/lib.rs",
+   "line": "pub const COLLECTION: &str = \"documents\";"
+  },
+  {
+   "file": "apps/api/src/workflows.rs",
+   "line": ") -> Result<(), AppError> {"
+  },
+  {
+   "file": "apps/web/lib/api.ts",
+   "line": "async function request<T>(path: string, options: RequestInit = {}): Promise<T> {"
+  },
+  {
+   "file": "apps/mcp/src/lib.rs",
+   "line": "rand::rng().fill_bytes(&mut nonce_bytes);"
+  },
+  {
+   "file": "apps/web/app/workspaces/[workspaceId]/mcp-connections/page.tsx",
+   "line": "const params = useParams<{ workspaceId: string }>();"
+  },
+  {
+   "file": "apps/api/src/models.rs",
+   "line": "fn from(row: WorkspaceWithRole) -> Self {"
+  },
+  {
+   "file": "apps/api/src/documents.rs",
+   "line": "const CHUNK_OVERLAP: usize = 200;"
+  },
+  {
+   "file": "apps/api/src/workspaces.rs",
+   "line": "let row = sqlx::query_as::<_, (String,)>("
+  },
+  {
+   "file": "apps/executor/src/lib.rs",
+   "line": "if let Some(tx) = events {"
+  },
+  {
+   "file": "apps/worker/src/lib.rs",
+   "line": "Err(e) if e.to_string().contains(\"BUSYGROUP\") => Ok(()),"
+  },
+  {
+   "file": "apps/llm/src/lib.rs",
+   "line": "UnknownProvider(String),"
+  },
+  {
+   "file": "apps/web/components/WorkflowCanvas.tsx",
+   "line": "onRun: () => Promise<ExecutionResult>;"
+  },
+  {
+   "file": "apps/rag/src/lib.rs",
+   "line": "pub fn connect(url: &str) -> Result<Self, RagError> {"
+  },
+  {
+   "file": "apps/api/src/workflows.rs",
+   "line": "let exists = sqlx::query_scalar::<_, bool>("
+  },
+  {
+   "file": "apps/web/lib/api.ts",
+   "line": "const response = await fetch(`${API_URL}${path}`, {"
+  },
+  {
+   "file": "apps/mcp/src/lib.rs",
+   "line": "let nonce = Nonce::from(nonce_bytes);"
+  },
+  {
+   "file": "apps/web/app/workspaces/[workspaceId]/mcp-connections/page.tsx",
+   "line": "const [connections, setConnections] = useState<McpConnection[] | null>(null);"
+  },
+  {
+   "file": "apps/api/src/models.rs",
+   "line": "fn from(row: MemberRow) -> Self {"
+  },
+  {
+   "file": "apps/api/src/documents.rs",
+   "line": "State(state): State<AppState>,"
+  },
+  {
+   "file": "apps/api/src/workspaces.rs",
+   "line": ".map_err(|e| AppError::Internal(e.into()))?;"
+  },
+  {
+   "file": "apps/executor/src/lib.rs",
+   "line": "let _ = tx.send(result.clone());"
+  },
+  {
+   "file": "apps/worker/src/lib.rs",
+   "line": "Err(e) => Err(e.into()),"
+  },
+  {
+   "file": "apps/llm/src/lib.rs",
+   "line": "fn name(&self) -> &'static str;"
+  },
+  {
+   "file": "apps/web/components/WorkflowCanvas.tsx",
+   "line": "onSubscribeTrace: (executionId: string) => WebSocket;"
+  },
+  {
+   "file": "apps/rag/src/lib.rs",
+   "line": "let client = Qdrant::from_url(url).build()?;"
+  },
+  {
+   "file": "apps/web/lib/api.ts",
+   "line": "const body = await response.json().catch(() => null);"
+  },
+  {
+   "file": "apps/mcp/src/lib.rs",
+   "line": ".encrypt(&nonce, plaintext.as_bytes())"
+  },
+  {
+   "file": "apps/web/app/workspaces/[workspaceId]/mcp-connections/page.tsx",
+   "line": "const [name, setName] = useState(\"\");"
+  },
+  {
+   "file": "apps/api/src/models.rs",
+   "line": "fn from(row: WorkflowRow) -> Self {"
+  },
+  {
+   "file": "apps/api/src/documents.rs",
+   "line": "AuthUser(user_id): AuthUser,"
+  },
+  {
+   "file": "apps/api/src/workspaces.rs",
+   "line": "Ok(row.map(|(role,)| role))"
+  },
+  {
+   "file": "apps/executor/src/lib.rs",
+   "line": "let node_map: HashMap<Uuid, &Node> = nodes.iter().map(|n| (n.id, n)).collect();"
+  },
+  {
+   "file": "apps/worker/src/lib.rs",
+   "line": "fn job_from_entry(entry: &StreamId) -> Option<RunJob> {"
+  },
+  {
+   "file": "apps/llm/src/lib.rs",
+   "line": "let (input_per_million, output_per_million) = match model {"
+  },
+  {
+   "file": "apps/web/components/WorkflowCanvas.tsx",
+   "line": "function nextPosition(count: number) {"
+  },
+  {
+   "file": "apps/rag/src/lib.rs",
+   "line": "let payload = serde_json::json!({"
+  },
+  {
+   "file": "apps/api/src/workflows.rs",
+   "line": "Err(AppError::NotFound(\"workflow not found\".into()))"
+  },
+  {
+   "file": "apps/web/lib/api.ts",
+   "line": "body && typeof body.error === \"string\""
+  },
+  {
+   "file": "apps/mcp/src/lib.rs",
+   "line": "payload.extend_from_slice(&ciphertext);"
+  },
+  {
+   "file": "apps/web/app/workspaces/[workspaceId]/mcp-connections/page.tsx",
+   "line": "const [url, setUrl] = useState(\"\");"
+  },
+  {
+   "file": "apps/api/src/models.rs",
+   "line": "fn from(row: McpConnectionRow) -> Self {"
+  },
+  {
+   "file": "apps/api/src/documents.rs",
+   "line": "Path(workspace_id): Path<Uuid>,"
+  },
+  {
+   "file": "apps/api/src/workspaces.rs",
+   "line": "pub(crate) async fn require_role("
+  },
+  {
+   "file": "apps/executor/src/lib.rs",
+   "line": "let mut inbound: HashMap<Uuid, Vec<&Edge>> = HashMap::new();"
+  }
+ ],
+ "SlackBot": [
+  {
+   "file": "src/routes.rs",
+   "line": "type ApiError = (StatusCode, String);"
+  },
+  {
+   "file": "src/scheduler.rs",
+   "line": "const DRAFT_RETENTION_DAYS: i64 = 30;"
+  },
+  {
+   "file": "src/store.rs",
+   "line": "Sqlite(#[from] rusqlite::Error),"
+  },
+  {
+   "file": "src/slack.rs",
+   "line": "const MIN_INTERVAL: std::time::Duration = std::time::Duration::from_millis(1000);"
+  },
+  {
+   "file": "src/evidence.rs",
+   "line": "fn sanitize_slack(input: &str) -> String {"
+  },
+  {
+   "file": "src/llm.rs",
+   "line": "Http(#[from] reqwest::Error),"
+  },
+  {
+   "file": "src/domain.rs",
+   "line": "pub fn resolve(&self, now: DateTime<Utc>) -> (DateTime<Utc>, DateTime<Utc>) {"
+  },
+  {
+   "file": "ui/src/Jobs.jsx",
+   "line": "function ChannelPicker({ value, onChange, channels, loading }) {"
+  },
+  {
+   "file": "src/config.rs",
+   "line": "pub const DEFAULT_PORT: u16 = 7317;"
+  },
+  {
+   "file": "src/main.rs",
+   "line": "const TICK: std::time::Duration = std::time::Duration::from_secs(20);"
+  },
+  {
+   "file": "ui/src/main.jsx",
+   "line": "function sessionProblem(fires) {"
+  },
+  {
+   "file": "src/routes.rs",
+   "line": "fn reject_cross_origin(headers: &axum::http::HeaderMap) -> Result<(), ApiError> {"
+  },
+  {
+   "file": "src/scheduler.rs",
+   "line": "const FIRE_RETENTION_DAYS: i64 = 90;"
+  },
+  {
+   "file": "src/store.rs",
+   "line": "pub type Result<T> = std::result::Result<T, StoreError>;"
+  },
+  {
+   "file": "src/slack.rs",
+   "line": "const MAX_PAGES: usize = 20;"
+  },
+  {
+   "file": "src/evidence.rs",
+   "line": "out = replace_mentions(&out);"
+  },
+  {
+   "file": "src/llm.rs",
+   "line": "fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {"
+  },
+  {
+   "file": "src/github.rs",
+   "line": "pub fn code(&self) -> &'static str {"
+  },
+  {
+   "file": "src/domain.rs",
+   "line": "ContextWindow::Lookback { hours } => (now - chrono::Duration::hours(*hours), now),"
+  },
+  {
+   "file": "ui/src/Jobs.jsx",
+   "line": "onChange={(e) => onChange(e.target.value)}"
+  },
+  {
+   "file": "src/config.rs",
+   "line": "pub fn from_env() -> Self {"
+  },
+  {
+   "file": "src/main.rs",
+   "line": "include!(concat!(env!(\"OUT_DIR\"), \"/assets.rs\"));"
+  },
+  {
+   "file": "ui/src/main.jsx",
+   "line": "const recent = fires.filter((f) => f.outcome === \"failed\" && f.error);"
+  },
+  {
+   "file": "src/routes.rs",
+   "line": "if let Some(site) = headers.get(\"sec-fetch-site\").and_then(|v| v.to_str().ok()) {"
+  },
+  {
+   "file": "src/scheduler.rs",
+   "line": "let mut collected: Vec<Activity> = Vec::new();"
+  },
+  {
+   "file": "src/store.rs",
+   "line": "const SAMPLE: usize = 60;"
+  },
+  {
+   "file": "src/evidence.rs",
+   "line": "out = replace_links(&out);"
+  },
+  {
+   "file": "src/llm.rs",
+   "line": "f.debug_struct(\"LlmConfig\")"
+  },
+  {
+   "file": "src/github.rs",
+   "line": "ActivityKind::IssueComment => \"MSG\","
+  },
+  {
+   "file": "src/domain.rs",
+   "line": "let zone: Option<chrono_tz::Tz> = tz.parse().ok();"
+  },
+  {
+   "file": "ui/src/Jobs.jsx",
+   "line": "function toPayload(job, channelName) {"
+  },
+  {
+   "file": "src/config.rs",
+   "line": "let port = std::env::var(\"SLACKBOT_PORT\")"
+  },
+  {
+   "file": "src/main.rs",
+   "line": "fn content_type(path: &str) -> &'static str {"
+  },
+  {
+   "file": "ui/src/main.jsx",
+   "line": "for (const fire of recent) {"
+  },
+  {
+   "file": "src/routes.rs",
+   "line": "if site != \"same-origin\" && site != \"none\" {"
+  },
+  {
+   "file": "src/scheduler.rs",
+   "line": "let mut slack_ok = me.slack.is_some();"
+  },
+  {
+   "file": "src/store.rs",
+   "line": "let sample: String = raw.chars().take(SAMPLE).collect();"
+  },
+  {
+   "file": "src/slack.rs",
+   "line": "fn default_subtype() -> Option<String> {"
+  },
+  {
+   "file": "src/evidence.rs",
+   "line": "for (entity, replacement) in ["
+  },
+  {
+   "file": "src/llm.rs",
+   "line": ".field(\"base_url\", &self.base_url)"
+  },
+  {
+   "file": "src/github.rs",
+   "line": "ActivityKind::ReviewComment => \"PR\","
+  },
+  {
+   "file": "src/domain.rs",
+   "line": "let time = at.parse::<chrono::NaiveTime>().ok();"
+  },
+  {
+   "file": "ui/src/Jobs.jsx",
+   "line": "function Planner({ channels, onSaved, notify }) {"
+  },
+  {
+   "file": "src/config.rs",
+   "line": ".and_then(|raw| raw.parse::<u16>().ok())"
+  },
+  {
+   "file": "src/main.rs",
+   "line": "if path == \"/\" || path.ends_with('/') {"
+  },
+  {
+   "file": "ui/src/main.jsx",
+   "line": "function doneSteps(setup) {"
+  },
+  {
+   "file": "src/routes.rs",
+   "line": "\"cross-origin request refused: this tool only accepts its own page\".into(),"
+  },
+  {
+   "file": "src/scheduler.rs",
+   "line": "let mut github_ok = me.github.is_some();"
+  },
+  {
+   "file": "src/store.rs",
+   "line": "let elided = if sample.chars().count() < raw.chars().count() {"
+  },
+  {
+   "file": "src/slack.rs",
+   "line": "Some(\"message\".to_string())"
+  },
+  {
+   "file": "src/evidence.rs",
+   "line": "(\"<!channel>\", \"@channel\"),"
+  },
+  {
+   "file": "src/llm.rs",
+   "line": ".field(\"model\", &self.model)"
+  },
+  {
+   "file": "src/github.rs",
+   "line": "http: reqwest::Client::builder()"
+  },
+  {
+   "file": "src/domain.rs",
+   "line": "let day_offset: i64 = if *previous_day { -1 } else { 0 };"
+  },
+  {
+   "file": "ui/src/Jobs.jsx",
+   "line": "const [description, setDescription] = useState(\"\");"
+  },
+  {
+   "file": "src/config.rs",
+   "line": ".filter(|port| *port > 0)"
+  },
+  {
+   "file": "src/main.rs",
+   "line": "return \"text/html; charset=utf-8\";"
+  },
+  {
+   "file": "ui/src/main.jsx",
+   "line": "const p = setup?.present || {};"
+  },
+  {
+   "file": "src/routes.rs",
+   "line": "if let Some(origin) = headers.get(\"origin\").and_then(|v| v.to_str().ok()) {"
+  },
+  {
+   "file": "src/scheduler.rs",
+   "line": "if let Some(slack) = &me.slack {"
+  }
+ ],
+ "lexis-local": [
+  {
+   "file": "src/components/ModelLibrary.tsx",
+   "line": "const CAPABILITIES = [\"tool_use\", \"vision\", \"audio\", \"tts\"] as const;"
+  },
+  {
+   "file": "src-tauri/src/models.rs",
+   "line": "fn log(app: &AppHandle, level: &str, msg: &str) {"
+  },
+  {
+   "file": "src-tauri/src/repo.rs",
+   "line": ".query(\"SELECT * FROM documents ORDER BY created_at DESC\")"
+  },
+  {
+   "file": "src/components/PdfViewer.tsx",
+   "line": "const workerSrc = new URL("
+  },
+  {
+   "file": "src/components/KnowledgePanel.tsx",
+   "line": "type Tab = \"outline\" | \"definitions\" | \"references\" | \"crossdoc\" | \"graph\";"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": "const [view, setView] = useState<ViewId>(\"home\");"
+  },
+  {
+   "file": "src-tauri/src/ai.rs",
+   "line": "static BASE_URL: std::sync::OnceLock<String> = std::sync::OnceLock::new();"
+  },
+  {
+   "file": "src/components/Home.tsx",
+   "line": "onNavigate: (id: ViewId) => void;"
+  },
+  {
+   "file": "src-tauri/src/pipeline.rs",
+   "line": "pub fn chunk_text(raw: &str) -> Vec<Chunk> {"
+  },
+  {
+   "file": "src-tauri/src/lib.rs",
+   "line": "fn model_path(app: &AppHandle) -> Option<String> {"
+  },
+  {
+   "file": "src/modules.tsx",
+   "line": "export const MODULES: ModuleDef[] = ["
+  },
+  {
+   "file": "src/components/ModelLibrary.tsx",
+   "line": "function ggufRepo(m: { gguf_sources?: GgufSource[] }): string | null {"
+  },
+  {
+   "file": "src-tauri/src/models.rs",
+   "line": "eprintln!(\"[lexis][{level}] {msg}\");"
+  },
+  {
+   "file": "src-tauri/src/repo.rs",
+   "line": ".map_err(|e| e.to_string())?;"
+  },
+  {
+   "file": "src/components/PdfViewer.tsx",
+   "line": "pdfjsLib.GlobalWorkerOptions.workerSrc = workerSrc;"
+  },
+  {
+   "file": "src/components/KnowledgePanel.tsx",
+   "line": "export function KnowledgePanel({"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": "const [documents, setDocuments] = useState<DocInfo[]>([]);"
+  },
+  {
+   "file": "src-tauri/src/ai.rs",
+   "line": "pub fn set_base_url(url: String) {"
+  },
+  {
+   "file": "src/components/Home.tsx",
+   "line": "export function Home({ onNavigate, onOpen, stats }: HomeProps) {"
+  },
+  {
+   "file": "src-tauri/src/pipeline.rs",
+   "line": "let chars: Vec<char> = raw.chars().collect();"
+  },
+  {
+   "file": "src-tauri/src/lib.rs",
+   "line": "if let Ok(p) = std::env::var(\"LEXIS_MODEL_PATH\") {"
+  },
+  {
+   "file": "src/modules.tsx",
+   "line": "const BY_ID: Record<ViewId, ModuleDef> = MODULES.reduce("
+  },
+  {
+   "file": "src/components/ModelLibrary.tsx",
+   "line": "return m.gguf_sources?.[0]?.repo ?? null;"
+  },
+  {
+   "file": "src-tauri/src/models.rs",
+   "line": "let _ = app.emit(\"log\", json!({ \"level\": level, \"msg\": msg }));"
+  },
+  {
+   "file": "src-tauri/src/repo.rs",
+   "line": "let records: Vec<DocRecord> = response.take(0).map_err(|e| e.to_string())?;"
+  },
+  {
+   "file": "src/components/PdfViewer.tsx",
+   "line": "onJump?: (page: number) => void;"
+  },
+  {
+   "file": "src/components/KnowledgePanel.tsx",
+   "line": "onJump: (page: number) => void;"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": "const [selected, setSelected] = useState<DocInfo | null>(null);"
+  },
+  {
+   "file": "src-tauri/src/ai.rs",
+   "line": "let _ = BASE_URL.set(url);"
+  },
+  {
+   "file": "src/components/Home.tsx",
+   "line": "const meta: Partial<Record<ViewId, string>> = {"
+  },
+  {
+   "file": "src-tauri/src/pipeline.rs",
+   "line": "let (size, overlap) = (1024, 128);"
+  },
+  {
+   "file": "src-tauri/src/lib.rs",
+   "line": "models::get_active_model(app).map(|p| p.to_string_lossy().to_string())"
+  },
+  {
+   "file": "src/modules.tsx",
+   "line": "(acc, m) => ({ ...acc, [m.id]: m }),"
+  },
+  {
+   "file": "src/components/ModelLibrary.tsx",
+   "line": "function fitTone(level?: string): { bg: string; text: string; label: string } {"
+  },
+  {
+   "file": "src-tauri/src/models.rs",
+   "line": "pub fn bin_dir(app: &AppHandle) -> PathBuf {"
+  },
+  {
+   "file": "src-tauri/src/repo.rs",
+   "line": "Ok(records.into_iter().map(DocInfo::from_record).collect())"
+  },
+  {
+   "file": "src/components/PdfViewer.tsx",
+   "line": "export function PdfViewer({"
+  },
+  {
+   "file": "src/components/KnowledgePanel.tsx",
+   "line": "const [tab, setTab] = useState<Tab>(\"definitions\");"
+  },
+  {
+   "file": "src/App.tsx",
+   "line": "const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);"
+  },
+  {
+   "file": "src-tauri/src/ai.rs",
+   "line": "fn base_url() -> String {"
+  },
+  {
+   "file": "src/components/Home.tsx",
+   "line": "documents: stats.docs === 1 ? \"1 document\" : `${stats.docs} documents`,"
+  },
+  {
+   "file": "src-tauri/src/commands.rs",
+   "line": ") -> Result<(), String> {"
+  },
+  {
+   "file": "src-tauri/src/pipeline.rs",
+   "line": "while start < chars.len() {"
+  },
+  {
+   "file": "src-tauri/src/lib.rs",
+   "line": "const LLAMA_BIN: &str = \"llama-server\";"
+  },
+  {
+   "file": "src/modules.tsx",
+   "line": "export function getModule(id: ViewId): ModuleDef {"
+  },
+  {
+   "file": "src/components/ModelLibrary.tsx",
+   "line": "return { bg: \"bg-success-bg\", text: \"text-success\", label: \"Fits well\" };"
+  },
+  {
+   "file": "src-tauri/src/models.rs",
+   "line": ".unwrap_or_else(|_| std::env::temp_dir().join(\"lexis-local\"))"
+  },
+  {
+   "file": "src-tauri/src/repo.rs",
+   "line": "let id: Thing = doc_id.parse().map_err(|_| \"bad doc id\".to_string())?;"
+  },
+  {
+   "file": "src/components/PdfViewer.tsx",
+   "line": "const canvasRef = useRef<HTMLCanvasElement>(null);"
+  },
+  {
+   "file": "src/components/KnowledgePanel.tsx",
+   "line": "const tabs: { id: Tab; label: string; count?: number }[] = ["
+  },
+  {
+   "file": "src/App.tsx",
+   "line": "const [pageNum, setPageNum] = useState(1);"
+  },
+  {
+   "file": "src-tauri/src/ai.rs",
+   "line": ") -> Pin<Box<dyn Future<Output = Result<Vec<f32>, String>> + Send + 'a>>;"
+  },
+  {
+   "file": "src/components/Home.tsx",
+   "line": "models: stats.models === 1 ? \"1 model\" : `${stats.models} models`,"
+  },
+  {
+   "file": "src-tauri/src/pipeline.rs",
+   "line": "let end = (start + size).min(chars.len());"
+  },
+  {
+   "file": "src-tauri/src/lib.rs",
+   "line": "struct Sidecar(Mutex<Option<CommandChild>>);"
+  },
+  {
+   "file": "src/modules.tsx",
+   "line": "export function moduleStyle(id: ViewId): CSSProperties {"
+  },
+  {
+   "file": "src/components/ModelLibrary.tsx",
+   "line": "return { bg: \"bg-info/10\", text: \"text-info\", label: \"Fits\" };"
+  },
+  {
+   "file": "src-tauri/src/models.rs",
+   "line": "fn tool_bin(app: &AppHandle, name: &str) -> PathBuf {"
+  },
+  {
+   "file": "src-tauri/src/repo.rs",
+   "line": ".query(\"SELECT label, page FROM sections WHERE doc = $doc\")"
+  },
+  {
+   "file": "src/components/PdfViewer.tsx",
+   "line": "const textLayerRef = useRef<HTMLDivElement>(null);"
+  }
+ ],
+ "meeting-copilot": [
+  {
+   "file": "backend/app/services/ingestion_service.py",
+   "line": "bounded by Semaphore(1) for memory), aligns segments, persists them,"
+  },
+  {
+   "file": "backend/app/db/models.py",
+   "line": "def _uuid() -> uuid.UUID:"
+  },
+  {
+   "file": "backend/app/agents/graph.py",
+   "line": "log = get_logger(__name__)"
+  },
+  {
+   "file": "chrome-extension/src/offscreen/offscreen.ts",
+   "line": "let ws: WebSocket | null = null;"
+  },
+  {
+   "file": "backend/app/agents/prompts.py",
+   "line": "EXTRACTION_SCHEMA: dict[str, Any] = {"
+  },
+  {
+   "file": "backend/app/repositories/notes_repo.py",
+   "line": "def __init__(self, session: AsyncSession) -> None:"
+  },
+  {
+   "file": "backend/app/services/meeting_service.py",
+   "line": "async def create(self, payload: MeetingCreate) -> dict[str, Any]:"
+  },
+  {
+   "file": "frontend/app/page.tsx",
+   "line": "const { data, isLoading, isError } = useMeetings();"
+  },
+  {
+   "file": "backend/app/core/config.py",
+   "line": "class Settings(BaseSettings):"
+  },
+  {
+   "file": "frontend/components/TopBar.tsx",
+   "line": "type SystemHealth = { status: \"ok\" | \"degraded\"; db: boolean; ollama: boolean };"
+  },
+  {
+   "file": "frontend/app/meetings/[id]/live/page.tsx",
+   "line": "type Params = Promise<{ id: string }>;"
+  },
+  {
+   "file": "backend/app/db/models.py",
+   "line": "__tablename__ = \"meetings\""
+  },
+  {
+   "file": "backend/app/agents/graph.py",
+   "line": "_state_cache: dict[str, MeetingState] = {}"
+  },
+  {
+   "file": "backend/app/services/export_service.py",
+   "line": "def __init__(self, settings: Settings | None = None) -> None:"
+  },
+  {
+   "file": "chrome-extension/src/offscreen/offscreen.ts",
+   "line": "let stream: MediaStream | null = null;"
+  },
+  {
+   "file": "backend/app/agents/prompts.py",
+   "line": "FINAL_SUMMARY_SCHEMA: dict[str, Any] = {"
+  },
+  {
+   "file": "backend/app/repositories/notes_repo.py",
+   "line": "owner: str | None = None,"
+  },
+  {
+   "file": "backend/app/services/meeting_service.py",
+   "line": "async with session_scope() as s:"
+  },
+  {
+   "file": "frontend/app/page.tsx",
+   "line": "const meetings = data ?? [];"
+  },
+  {
+   "file": "backend/app/core/config.py",
+   "line": "model_config = SettingsConfigDict("
+  },
+  {
+   "file": "frontend/components/TopBar.tsx",
+   "line": "function HealthDot({ ok }: { ok: boolean }) {"
+  },
+  {
+   "file": "frontend/app/meetings/[id]/live/page.tsx",
+   "line": "const { id } = usePromise(params);"
+  },
+  {
+   "file": "backend/app/services/ingestion_service.py",
+   "line": "segments_emitted: int = 0"
+  },
+  {
+   "file": "backend/app/db/models.py",
+   "line": "id: Mapped[uuid.UUID] = mapped_column("
+  },
+  {
+   "file": "backend/app/agents/graph.py",
+   "line": "def _ensure_state(meeting_id: str, title: str = \"\") -> MeetingState:"
+  },
+  {
+   "file": "backend/app/services/export_service.py",
+   "line": "self.settings = settings or get_settings()"
+  },
+  {
+   "file": "chrome-extension/src/offscreen/offscreen.ts",
+   "line": "let ctx: AudioContext | null = null;"
+  },
+  {
+   "file": "backend/app/agents/prompts.py",
+   "line": "EXTRACTION_PROMPT = \"\"\"\\"
+  },
+  {
+   "file": "backend/app/repositories/notes_repo.py",
+   "line": "confidence: float = 0.0,"
+  },
+  {
+   "file": "backend/app/services/meeting_service.py",
+   "line": "repo = MeetingRepository(s)"
+  },
+  {
+   "file": "frontend/app/page.tsx",
+   "line": "const stats = useMemo(() => {"
+  },
+  {
+   "file": "backend/app/core/config.py",
+   "line": "env_file=(\".env\", \"../.env\"),"
+  },
+  {
+   "file": "frontend/components/TopBar.tsx",
+   "line": "aria-label={ok ? \"healthy\" : \"degraded\"}"
+  },
+  {
+   "file": "frontend/app/meetings/[id]/live/page.tsx",
+   "line": "const meeting = useMeeting(id);"
+  },
+  {
+   "file": "backend/app/services/ingestion_service.py",
+   "line": "settings: Settings | None = None,"
+  },
+  {
+   "file": "backend/app/db/models.py",
+   "line": "status: Mapped[str] = mapped_column(String(32), nullable=False, default=\"recording\")"
+  },
+  {
+   "file": "backend/app/agents/graph.py",
+   "line": "st = _state_cache.get(meeting_id)"
+  },
+  {
+   "file": "backend/app/services/export_service.py",
+   "line": "Path(self.settings.audio_storage_dir).mkdir(parents=True, exist_ok=True)"
+  },
+  {
+   "file": "chrome-extension/src/offscreen/offscreen.ts",
+   "line": "let node: AudioWorkletNode | ScriptProcessorNode | null = null;"
+  },
+  {
+   "file": "backend/app/agents/prompts.py",
+   "line": "New transcript slice (newest segments at the end):"
+  },
+  {
+   "file": "backend/app/repositories/notes_repo.py",
+   "line": "source_segment_ids: list[str] | None = None,"
+  },
+  {
+   "file": "backend/app/services/meeting_service.py",
+   "line": "m = await repo.create(title=payload.title)"
+  },
+  {
+   "file": "frontend/app/page.tsx",
+   "line": "const total = meetings.length;"
+  },
+  {
+   "file": "backend/app/core/config.py",
+   "line": "env_file_encoding=\"utf-8\","
+  },
+  {
+   "file": "frontend/components/TopBar.tsx",
+   "line": "export function TopBar() {"
+  },
+  {
+   "file": "frontend/app/meetings/[id]/live/page.tsx",
+   "line": "const speakers = useSpeakers(id);"
+  },
+  {
+   "file": "backend/app/services/ingestion_service.py",
+   "line": "audio: AudioBufferService | None = None,"
+  },
+  {
+   "file": "backend/app/db/models.py",
+   "line": "started_at: Mapped[datetime] = mapped_column("
+  },
+  {
+   "file": "backend/app/agents/graph.py",
+   "line": "st = MeetingState(meeting_id=meeting_id, meeting_title=title, **INITIAL_STATE_TEMPLATE)"
+  },
+  {
+   "file": "backend/app/services/export_service.py",
+   "line": "self.exports_dir = Path(self.settings.audio_storage_dir).parent / \"exports\""
+  },
+  {
+   "file": "chrome-extension/src/offscreen/offscreen.ts",
+   "line": "let meetingId: string | null = null;"
+  },
+  {
+   "file": "backend/app/agents/prompts.py",
+   "line": "FINAL_SUMMARY_SYSTEM = ("
+  },
+  {
+   "file": "backend/app/repositories/notes_repo.py",
+   "line": "description=description,"
+  },
+  {
+   "file": "backend/app/services/meeting_service.py",
+   "line": "async def get(self, meeting_id: uuid.UUID) -> dict[str, Any] | None:"
+  },
+  {
+   "file": "frontend/app/page.tsx",
+   "line": "const done = meetings.filter((m) => m.status === \"done\").length;"
+  },
+  {
+   "file": "backend/app/core/config.py",
+   "line": "postgres_port: int = 5432"
+  },
+  {
+   "file": "frontend/components/TopBar.tsx",
+   "line": "const [health, setHealth] = useState<SystemHealth | null>(null);"
+  },
+  {
+   "file": "frontend/app/meetings/[id]/live/page.tsx",
+   "line": "const live = useMeetingSocket(id);"
+  },
+  {
+   "file": "backend/app/services/ingestion_service.py",
+   "line": "bus: LiveBus | None = None,"
+  },
+  {
+   "file": "backend/app/db/models.py",
+   "line": "DateTime(timezone=True), server_default=func.now(), nullable=False"
+  }
+ ],
+ "OmniVault": [
+  {
+   "file": "apps/web/src/components/ChatPanel.tsx",
+   "line": "function parseSSEChunk(raw: string): string {"
+  },
+  {
+   "file": "apps/web/src/components/apps/TerminalApp.tsx",
+   "line": "const FILESYSTEM: Record<string, Record<string, string[]>> = {"
+  },
+  {
+   "file": "apps/web/src/store/useStore.ts",
+   "line": "export type AppType = 'graph' | 'viewer' | 'chat' | 'files' | 'terminal'"
+  },
+  {
+   "file": "apps/web/src/lib/useDocumentManager.ts",
+   "line": "let wsRef: WebSocket | null = null"
+  },
+  {
+   "file": "apps/web/src/components/apps/FileManagerApp.tsx",
+   "line": "function StatusBadge({ status }: { status: string }) {"
+  },
+  {
+   "file": "apps/api-core/src/api_core/routes/chat.py",
+   "line": "chat_router = SubRouter(__name__)"
+  },
+  {
+   "file": "apps/worker-ai/src/worker_ai/main.py",
+   "line": "document_workflow = hatchet.workflow("
+  },
+  {
+   "file": "apps/web/src/components/os/HackerBackground.tsx",
+   "line": "export function HackerBackground() {"
+  },
+  {
+   "file": "apps/api-core/src/api_core/routes/auth.py",
+   "line": "auth_router = SubRouter(__name__)"
+  },
+  {
+   "file": "apps/web/src/components/os/Taskbar.tsx",
+   "line": "const APP_ICONS: Record<AppType, typeof Network> = {"
+  },
+  {
+   "file": "apps/worker-ai/src/worker_ai/rag.py",
+   "line": "def get_page_count(file_path: str) -> int:"
+  },
+  {
+   "file": "apps/web/src/components/os/AppWindow.tsx",
+   "line": "export function AppWindow({ id, appType, icon: Icon, children }: AppWindowProps) {"
+  },
+  {
+   "file": "apps/web/src/components/ChatPanel.tsx",
+   "line": ".filter((line) => line.startsWith('data:'))"
+  },
+  {
+   "file": "apps/web/src/components/apps/TerminalApp.tsx",
+   "line": "export function TerminalApp() {"
+  },
+  {
+   "file": "apps/web/src/store/useStore.ts",
+   "line": "export const WINDOW_CONFIGS: Record<AppType, WindowConfig> = {"
+  },
+  {
+   "file": "apps/web/src/lib/useDocumentManager.ts",
+   "line": "let pollIntervalRef: ReturnType<typeof setInterval> | null = null"
+  },
+  {
+   "file": "apps/web/src/components/apps/FileManagerApp.tsx",
+   "line": "const map: Record<string, string> = {"
+  },
+  {
+   "file": "apps/api-core/src/api_core/routes/chat.py",
+   "line": "def _prune_graph(graph_data: dict | list, node_context: dict | None) -> dict | list:"
+  },
+  {
+   "file": "apps/worker-ai/src/worker_ai/main.py",
+   "line": "name=\"document-processing\","
+  },
+  {
+   "file": "apps/web/src/components/os/HackerBackground.tsx",
+   "line": "const canvasRef = useRef<HTMLCanvasElement>(null)"
+  },
+  {
+   "file": "apps/api-core/src/api_core/routes/auth.py",
+   "line": "headers={\"Content-Type\": \"application/json\"},"
+  },
+  {
+   "file": "apps/web/src/components/os/Taskbar.tsx",
+   "line": "const START_MENU_ITEMS = ["
+  },
+  {
+   "file": "apps/worker-ai/src/worker_ai/rag.py",
+   "line": "if file_path.startswith(\"http\"):"
+  },
+  {
+   "file": "apps/web/src/components/os/AppWindow.tsx",
+   "line": "const dragRef = useRef<HTMLDivElement>(null)"
+  },
+  {
+   "file": "apps/web/src/components/ChatPanel.tsx",
+   "line": ".map((line) => line.slice(5))"
+  },
+  {
+   "file": "apps/web/src/components/apps/TerminalApp.tsx",
+   "line": "const [history, setHistory] = useState<HistoryEntry[]>(["
+  },
+  {
+   "file": "apps/web/src/store/useStore.ts",
+   "line": "setActiveDocument: (doc: string | null) => void;"
+  },
+  {
+   "file": "apps/web/src/lib/useDocumentManager.ts",
+   "line": "function stopPolling() {"
+  },
+  {
+   "file": "apps/web/src/components/apps/FileManagerApp.tsx",
+   "line": "export function FileManagerApp() {"
+  },
+  {
+   "file": "apps/api-core/src/api_core/routes/chat.py",
+   "line": "if not isinstance(graph_data, dict):"
+  },
+  {
+   "file": "apps/worker-ai/src/worker_ai/main.py",
+   "line": "on_events=[\"document:process\"],"
+  },
+  {
+   "file": "apps/web/src/components/os/HackerBackground.tsx",
+   "line": "const globeRef = useRef<HTMLDivElement>(null)"
+  },
+  {
+   "file": "apps/api-core/src/api_core/routes/auth.py",
+   "line": "session = getattr(res, \"session\", None)"
+  },
+  {
+   "file": "apps/web/src/components/os/Taskbar.tsx",
+   "line": "export function Taskbar() {"
+  },
+  {
+   "file": "apps/worker-ai/src/worker_ai/rag.py",
+   "line": "with urllib.request.urlopen(req, timeout=30) as response:"
+  },
+  {
+   "file": "apps/web/src/components/os/AppWindow.tsx",
+   "line": "const [isDragging, setIsDragging] = useState(false)"
+  },
+  {
+   "file": "apps/web/src/components/ChatPanel.tsx",
+   "line": "export function ChatPanel() {"
+  },
+  {
+   "file": "apps/web/src/components/apps/TerminalApp.tsx",
+   "line": "const [input, setInput] = useState('')"
+  },
+  {
+   "file": "apps/web/src/store/useStore.ts",
+   "line": "setSelectedNode: (node: SelectedNode | null) => void;"
+  },
+  {
+   "file": "apps/web/src/lib/useDocumentManager.ts",
+   "line": "clearInterval(pollIntervalRef)"
+  },
+  {
+   "file": "apps/web/src/components/apps/FileManagerApp.tsx",
+   "line": "} = useDocumentManager()"
+  },
+  {
+   "file": "apps/api-core/src/api_core/routes/chat.py",
+   "line": "nodes: list = graph_data.get(\"nodes\", [])"
+  },
+  {
+   "file": "apps/worker-ai/src/worker_ai/main.py",
+   "line": "error_message: str | None = None,"
+  },
+  {
+   "file": "apps/web/src/components/os/HackerBackground.tsx",
+   "line": "const canvas = canvasRef.current"
+  },
+  {
+   "file": "apps/api-core/src/api_core/routes/auth.py",
+   "line": "\"created_at\": res.user.created_at.isoformat() if res.user.created_at else None,"
+  },
+  {
+   "file": "apps/web/src/components/os/Taskbar.tsx",
+   "line": "const handleAppClick = (id: string) => {"
+  },
+  {
+   "file": "apps/worker-ai/src/worker_ai/rag.py",
+   "line": "content = response.read()"
+  },
+  {
+   "file": "apps/web/src/components/os/AppWindow.tsx",
+   "line": "const [isResizing, setIsResizing] = useState(false)"
+  },
+  {
+   "file": "apps/web/src/components/ChatPanel.tsx",
+   "line": "const [messages, setMessages] = useState<ChatMessage[]>([])"
+  },
+  {
+   "file": "apps/web/src/components/apps/TerminalApp.tsx",
+   "line": "const [cwd, setCwd] = useState('/')"
+  },
+  {
+   "file": "apps/web/src/store/useStore.ts",
+   "line": "setChatMessages: (messages: ChatMessage[]) => void;"
+  },
+  {
+   "file": "apps/web/src/lib/useDocumentManager.ts",
+   "line": "export function useDocumentManager() {"
+  },
+  {
+   "file": "apps/web/src/components/apps/FileManagerApp.tsx",
+   "line": "const [previewDoc, setPreviewDoc] = useState<DocumentRecord | null>(null)"
+  },
+  {
+   "file": "apps/api-core/src/api_core/routes/chat.py",
+   "line": "edges: list = graph_data.get(\"edges\", [])"
+  },
+  {
+   "file": "apps/worker-ai/src/worker_ai/main.py",
+   "line": "graph_data: dict | None = None,"
+  },
+  {
+   "file": "apps/web/src/components/os/HackerBackground.tsx",
+   "line": "const ctx = canvas.getContext('2d')"
+  },
+  {
+   "file": "apps/api-core/src/api_core/routes/auth.py",
+   "line": "}, on_conflict=\"id\").execute()"
+  },
+  {
+   "file": "apps/web/src/components/os/Taskbar.tsx",
+   "line": "const handleLogout = () => {"
+  },
+  {
+   "file": "apps/worker-ai/src/worker_ai/rag.py",
+   "line": "with open(file_path, \"rb\") as f:"
+  },
+  {
+   "file": "apps/web/src/components/os/AppWindow.tsx",
+   "line": "const [snapZone, setSnapZone] = useState<'left' | 'right' | 'maximize' | null>(null)"
+  }
+ ],
+ "kylpup": [
+  {
+   "file": "backend/app/services/agent.py",
+   "line": "log = logging.getLogger(\"klypup\")"
+  },
+  {
+   "file": "frontend/src/components/ResearchResult.tsx",
+   "line": "export type ResearchData = {"
+  },
+  {
+   "file": "frontend/src/lib/market.ts",
+   "line": "export type CompactQuote = {"
+  },
+  {
+   "file": "frontend/src/pages/Research.tsx",
+   "line": "const [query, setQuery] = useState(\"\");"
+  },
+  {
+   "file": "frontend/src/components/ui.tsx",
+   "line": "const PATHS: Record<IconName, ReactNode> = {"
+  },
+  {
+   "file": "frontend/src/components/Layout.tsx",
+   "line": "function sessionState(d: Date) {"
+  },
+  {
+   "file": "frontend/src/pages/Markets.tsx",
+   "line": "type SortKey = \"symbol\" | \"name\" | \"price\" | \"changePct\";"
+  },
+  {
+   "file": "backend/app/services/llm.py",
+   "line": "streamed reasoning), Gemini fallback. One entry point: chat_json(system, user) ->"
+  },
+  {
+   "file": "frontend/src/components/ResearchAgentPlan.tsx",
+   "line": "export type StepStatus = \"pending\" | \"running\" | \"done\" | \"error\" | \"skipped\";"
+  },
+  {
+   "file": "frontend/src/pages/Dashboard.tsx",
+   "line": "function greeting(d = new Date()) {"
+  },
+  {
+   "file": "frontend/src/pages/Login.tsx",
+   "line": "function CockpitBoard() {"
+  },
+  {
+   "file": "frontend/src/pages/StockDetail.tsx",
+   "line": "const { symbol = \"\" } = useParams();"
+  },
+  {
+   "file": "backend/app/services/agent.py",
+   "line": "ROUTER_SYSTEM = \"\"\"You are a financial-research planner. Given an analyst's query,"
+  },
+  {
+   "file": "frontend/src/components/ResearchResult.tsx",
+   "line": "const changePct = (c: any): number | null => {"
+  },
+  {
+   "file": "frontend/src/lib/market.ts",
+   "line": "type Seed = { symbol: string; name: string; price: number; kind: \"index\" | \"equity\" };"
+  },
+  {
+   "file": "frontend/src/pages/Research.tsx",
+   "line": "const [data, setData] = useState<ResearchData | null>(null);"
+  },
+  {
+   "file": "frontend/src/components/ui.tsx",
+   "line": "search: <><circle cx=\"11\" cy=\"11\" r=\"7\" /><path d=\"m20 20-3.5-3.5\" /></>,"
+  },
+  {
+   "file": "frontend/src/components/Layout.tsx",
+   "line": "const mins = et.getHours() * 60 + et.getMinutes();"
+  },
+  {
+   "file": "frontend/src/pages/Markets.tsx",
+   "line": "const PAGE_SIZES = [25, 50];"
+  },
+  {
+   "file": "frontend/src/components/ResearchAgentPlan.tsx",
+   "line": "export type PreviewRow = { label?: string; value?: string; sub?: string };"
+  },
+  {
+   "file": "frontend/src/pages/Dashboard.tsx",
+   "line": "return h < 12 ? \"Good morning\" : h < 18 ? \"Good afternoon\" : \"Good evening\";"
+  },
+  {
+   "file": "frontend/src/pages/Login.tsx",
+   "line": "const rows = useQuotes([\"NVDA\", \"AAPL\", \"MSFT\", \"TSLA\", \"META\", \"AMD\"]);"
+  },
+  {
+   "file": "frontend/src/pages/StockDetail.tsx",
+   "line": "const sym = symbol.toUpperCase();"
+  },
+  {
+   "file": "backend/app/services/agent.py",
+   "line": "Set fetch_insider=true whenever the query is directional or forward-looking about the"
+  },
+  {
+   "file": "frontend/src/components/ResearchResult.tsx",
+   "line": "if (typeof c.change_pct === \"number\") return c.change_pct;"
+  },
+  {
+   "file": "frontend/src/lib/market.ts",
+   "line": "function round(v: number, ref: number): number {"
+  },
+  {
+   "file": "frontend/src/pages/Research.tsx",
+   "line": "const [steps, setSteps] = useState<AgentStep[]>([]);"
+  },
+  {
+   "file": "frontend/src/components/ui.tsx",
+   "line": "check: <path d=\"M5 13l4 4L19 7\" />,"
+  },
+  {
+   "file": "frontend/src/components/Layout.tsx",
+   "line": "const weekday = et.getDay() >= 1 && et.getDay() <= 5;"
+  },
+  {
+   "file": "frontend/src/pages/Markets.tsx",
+   "line": "function toQuote(symbol: string, name: string, c?: CompactQuote): Quote | undefined {"
+  },
+  {
+   "file": "backend/app/services/llm.py",
+   "line": "GEMINI_MODEL = \"gemini-2.5-flash\""
+  },
+  {
+   "file": "frontend/src/components/ResearchAgentPlan.tsx",
+   "line": "export type AgentStep = {"
+  },
+  {
+   "file": "frontend/src/pages/Dashboard.tsx",
+   "line": "function IndexTile({ q, i = 0 }: { q: Quote; i?: number }) {"
+  },
+  {
+   "file": "frontend/src/pages/Login.tsx",
+   "line": "const nav = useNavigate();"
+  },
+  {
+   "file": "frontend/src/pages/StockDetail.tsx",
+   "line": "const q = useQuote(sym);"
+  },
+  {
+   "file": "backend/app/services/agent.py",
+   "line": "price (e.g. \"will it rise or fall\", \"is it a buy\", \"should I buy/sell\", \"upside\","
+  },
+  {
+   "file": "frontend/src/components/ResearchResult.tsx",
+   "line": "if (h?.length >= 2 && h[0].close && h[h.length - 1].close)"
+  },
+  {
+   "file": "frontend/src/lib/market.ts",
+   "line": "const dp = ref >= 1000 ? 1 : ref >= 10 ? 2 : 3;"
+  },
+  {
+   "file": "frontend/src/pages/Research.tsx",
+   "line": "const [reportId, setReportId] = useState<string | null>(null);"
+  },
+  {
+   "file": "frontend/src/components/ui.tsx",
+   "line": "chart: <><path d=\"M3 3v18h18\" /><path d=\"m7 14 3-4 3 3 4-6\" /></>,"
+  },
+  {
+   "file": "frontend/src/components/Layout.tsx",
+   "line": "if (!weekday) return { label: \"Closed\", open: false };"
+  },
+  {
+   "file": "frontend/src/pages/Markets.tsx",
+   "line": "if (!c || c.error || c.price == null || c.prevClose == null) return undefined;"
+  },
+  {
+   "file": "backend/app/services/llm.py",
+   "line": "GROQ_MODEL = \"llama-3.3-70b-versatile\""
+  },
+  {
+   "file": "frontend/src/components/ResearchAgentPlan.tsx",
+   "line": "function Node({ status }: { status: StepStatus }) {"
+  },
+  {
+   "file": "frontend/src/pages/Dashboard.tsx",
+   "line": "function BoardRow({ q }: { q: Quote }) {"
+  },
+  {
+   "file": "frontend/src/pages/Login.tsx",
+   "line": "const { login, signup } = useAuth();"
+  },
+  {
+   "file": "frontend/src/pages/StockDetail.tsx",
+   "line": "const meta = symbolMeta(sym);"
+  },
+  {
+   "file": "backend/app/services/agent.py",
+   "line": "SYNTH_SYSTEM = \"\"\"You are a senior financial research analyst writing a desk note"
+  },
+  {
+   "file": "frontend/src/components/ResearchResult.tsx",
+   "line": "return ((h[h.length - 1].close - h[0].close) / h[0].close) * 100;"
+  },
+  {
+   "file": "frontend/src/lib/market.ts",
+   "line": "return Math.round(v * 10 ** dp) / 10 ** dp;"
+  },
+  {
+   "file": "frontend/src/pages/Research.tsx",
+   "line": "const [busy, setBusy] = useState(false);"
+  },
+  {
+   "file": "frontend/src/components/ui.tsx",
+   "line": "list: <><path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\" /></>,"
+  },
+  {
+   "file": "frontend/src/components/Layout.tsx",
+   "line": "if (mins >= 570 && mins < 960) return { label: \"Market open\", open: true };"
+  },
+  {
+   "file": "frontend/src/pages/Markets.tsx",
+   "line": "const tape = useMarket();"
+  },
+  {
+   "file": "backend/app/services/llm.py",
+   "line": "def _retry_after(e: Exception) -> float | None:"
+  },
+  {
+   "file": "frontend/src/components/ResearchAgentPlan.tsx",
+   "line": "if (status === \"running\")"
+  },
+  {
+   "file": "frontend/src/pages/Dashboard.tsx",
+   "line": "const { user } = useAuth();"
+  },
+  {
+   "file": "frontend/src/pages/Login.tsx",
+   "line": "const [mode, setMode] = useState<\"login\" | \"signup\">(\"login\");"
+  },
+  {
+   "file": "backend/app/services/agent.py",
+   "line": "CRITIQUE_SYSTEM = \"\"\"You are a skeptical research editor reviewing a draft analysis"
+  },
+  {
+   "file": "frontend/src/components/ResearchResult.tsx",
+   "line": "export function ResultSkeleton() {"
+  }
+ ],
+ "ForgeOps": [
+  {
+   "file": "apps/web/src/app/(app)/services/[id]/page.tsx",
+   "line": "const RUNTIME_LABELS: Record<string, string> = {"
+  },
+  {
+   "file": "apps/api/src/modules/observability/observability.service.ts",
+   "line": "const FAILURE_PATTERNS: Record<string, FailureLogPattern> = {"
+  },
+  {
+   "file": "apps/web/src/app/(app)/dashboard/page.tsx",
+   "line": "const ACTIVITY_DATA = Array.from({ length: 14 }, (_, i) => {"
+  },
+  {
+   "file": "apps/web/src/app/(app)/deployments/page.tsx",
+   "line": "const ENV_FILTERS = ['All', 'DEV', 'STAGING', 'PROD'] as const;"
+  },
+  {
+   "file": "apps/api/src/modules/services/services.service.ts",
+   "line": "async create(userId: string, workspaceId: string, dto: CreateServiceRequestInput) {"
+  },
+  {
+   "file": "apps/web/src/components/ui/dropdown-menu.tsx",
+   "line": "return <DropdownMenuPrimitive.Root data-slot=\"dropdown-menu\" {...props} />"
+  },
+  {
+   "file": "apps/api/src/modules/deployments/deployments.service.ts",
+   "line": "async listForWorkspace(workspaceId: string) {"
+  },
+  {
+   "file": "apps/api/src/modules/queues/processors/rollout.processor.ts",
+   "line": "const ROLLOUT_PHASES: RolloutPhase[] = ["
+  },
+  {
+   "file": "apps/api/src/modules/cost/cost.service.ts",
+   "line": "const PRICING_VERSION = 'v1';"
+  },
+  {
+   "file": "apps/web/src/components/ui/select.tsx",
+   "line": "return <SelectPrimitive.Root data-slot=\"select\" {...props} />"
+  },
+  {
+   "file": "apps/web/src/app/(app)/services/[id]/page.tsx",
+   "line": "const RUNTIME_COLORS: Record<string, string> = {"
+  },
+  {
+   "file": "apps/api/src/modules/observability/observability.service.ts",
+   "line": "{ level: 'WARN', message: 'Retrying image pull (attempt 2)...', afterMinutes: 2 },"
+  },
+  {
+   "file": "apps/web/src/app/(app)/dashboard/page.tsx",
+   "line": "day.setDate(day.getDate() - (13 - i));"
+  },
+  {
+   "file": "apps/web/src/app/(app)/deployments/page.tsx",
+   "line": "const router = useRouter();"
+  },
+  {
+   "file": "apps/api/src/modules/services/services.service.ts",
+   "line": "const template = getTemplate(dto.templateKey);"
+  },
+  {
+   "file": "apps/web/src/components/ui/dropdown-menu.tsx",
+   "line": "function DropdownMenuPortal({"
+  },
+  {
+   "file": "apps/api/src/modules/deployments/deployments.service.ts",
+   "line": "return this.prisma.deployment.findMany({"
+  },
+  {
+   "file": "apps/api/src/modules/queues/processors/rollout.processor.ts",
+   "line": "this.worker = new Worker('rollout', (job) => this.process(job), {"
+  },
+  {
+   "file": "apps/api/src/modules/cost/cost.service.ts",
+   "line": "estimate(input: CostInput): CostBreakdown {"
+  },
+  {
+   "file": "apps/web/src/components/ui/select.tsx",
+   "line": "return <SelectPrimitive.Group data-slot=\"select-group\" {...props} />"
+  },
+  {
+   "file": "apps/web/src/app/(app)/services/[id]/page.tsx",
+   "line": "const SEVERITY_COLORS: Record<string, string> = {"
+  },
+  {
+   "file": "apps/api/src/modules/observability/observability.service.ts",
+   "line": "{ level: 'WARN', message: 'Readiness probe failed (1/3)', afterMinutes: 5 },"
+  },
+  {
+   "file": "apps/web/src/app/(app)/services/new/page.tsx",
+   "line": "const basicsSchema = z.object({"
+  },
+  {
+   "file": "apps/web/src/app/(app)/dashboard/page.tsx",
+   "line": "const dayLabel = day.toLocaleDateString('en-US', { weekday: 'short' });"
+  },
+  {
+   "file": "apps/web/src/app/(app)/deployments/page.tsx",
+   "line": "const { data: deployments, isLoading } = useDeployments();"
+  },
+  {
+   "file": "apps/api/src/modules/services/services.service.ts",
+   "line": "if (!template) throw new NotFoundException(`Template \"${dto.templateKey}\" not found`);"
+  },
+  {
+   "file": "apps/web/src/app/(app)/services/page.tsx",
+   "line": "function enrichService(svc: Service, deploymentData: Deployment[]): EnrichedService {"
+  },
+  {
+   "file": "apps/web/src/components/ui/dropdown-menu.tsx",
+   "line": "function DropdownMenuTrigger({"
+  },
+  {
+   "file": "apps/api/src/modules/deployments/deployments.service.ts",
+   "line": "async listForService(workspaceId: string, serviceId: string) {"
+  },
+  {
+   "file": "apps/api/src/modules/queues/processors/rollout.processor.ts",
+   "line": "this.worker.on('completed', (job) => {"
+  },
+  {
+   "file": "apps/api/src/modules/cost/cost.service.ts",
+   "line": "const { replicas, cpuMillicores, memoryMb, egressGbPerMonth, storageGb } = input;"
+  },
+  {
+   "file": "apps/web/src/components/ui/select.tsx",
+   "line": "return <SelectPrimitive.Value data-slot=\"select-value\" {...props} />"
+  },
+  {
+   "file": "apps/web/src/app/(app)/services/[id]/page.tsx",
+   "line": "const ARTIFACT_KIND_LABELS: Record<string, string> = {"
+  },
+  {
+   "file": "apps/api/src/modules/observability/observability.service.ts",
+   "line": "{ level: 'WARN', message: 'Readiness probe failed (2/3)', afterMinutes: 6 },"
+  },
+  {
+   "file": "apps/web/src/app/(app)/services/new/page.tsx",
+   "line": "name: z.string().min(1, 'Name is required').max(120),"
+  },
+  {
+   "file": "apps/web/src/app/(app)/dashboard/page.tsx",
+   "line": "const hash = ((i * 2654435761 + 42) >>> 0) % 100;"
+  },
+  {
+   "file": "apps/web/src/app/(app)/deployments/page.tsx",
+   "line": "const [envFilter, setEnvFilter] = useState<string>('All');"
+  },
+  {
+   "file": "apps/api/src/modules/services/services.service.ts",
+   "line": "const existing = await this.prisma.service.findUnique({"
+  },
+  {
+   "file": "apps/web/src/app/(app)/services/page.tsx",
+   "line": "const svcDeployments = deploymentData.filter((d) => d.serviceId === svc.id);"
+  },
+  {
+   "file": "apps/web/src/components/ui/dropdown-menu.tsx",
+   "line": "data-slot=\"dropdown-menu-trigger\""
+  },
+  {
+   "file": "apps/api/src/modules/deployments/deployments.service.ts",
+   "line": "const service = await this.prisma.service.findFirst({"
+  },
+  {
+   "file": "apps/api/src/modules/queues/processors/rollout.processor.ts",
+   "line": "this.logger.log(`Job ${job.id} completed`);"
+  },
+  {
+   "file": "apps/api/src/modules/cost/cost.service.ts",
+   "line": "const memoryUsd = memoryMb * PRICING.hoursPerMonth * PRICING.memoryPerMbHour * replicas;"
+  },
+  {
+   "file": "apps/web/src/components/ui/select.tsx",
+   "line": "function SelectTrigger({"
+  },
+  {
+   "file": "apps/web/src/app/(app)/services/[id]/page.tsx",
+   "line": "const { id } = use(params);"
+  },
+  {
+   "file": "apps/api/src/modules/observability/observability.service.ts",
+   "line": "{ level: 'INFO', message: 'Container restarting (attempt 2)...', afterMinutes: 2 },"
+  },
+  {
+   "file": "apps/web/src/app/(app)/services/new/page.tsx",
+   "line": "description: z.string().max(500).optional(),"
+  },
+  {
+   "file": "apps/web/src/app/(app)/dashboard/page.tsx",
+   "line": "deployments: 2 + (hash % 6),"
+  },
+  {
+   "file": "apps/web/src/app/(app)/deployments/page.tsx",
+   "line": "const [statusFilter, setStatusFilter] = useState<string>('All');"
+  },
+  {
+   "file": "apps/api/src/modules/services/services.service.ts",
+   "line": "if (existing) throw new ConflictException(`Service slug \"${dto.slug}\" already exists`);"
+  },
+  {
+   "file": "apps/web/src/app/(app)/services/page.tsx",
+   "line": "const hasUnhealthy = svcDeployments.some("
+  },
+  {
+   "file": "apps/web/src/components/ui/dropdown-menu.tsx",
+   "line": "function DropdownMenuContent({"
+  },
+  {
+   "file": "apps/api/src/modules/deployments/deployments.service.ts",
+   "line": "if (!service) throw new NotFoundException('Service not found');"
+  },
+  {
+   "file": "apps/api/src/modules/queues/processors/rollout.processor.ts",
+   "line": "this.worker.on('failed', (job, err) => {"
+  },
+  {
+   "file": "apps/api/src/modules/cost/cost.service.ts",
+   "line": "const egressUsd = egressGbPerMonth * PRICING.egressPerGb;"
+  },
+  {
+   "file": "apps/web/src/components/ui/select.tsx",
+   "line": "data-slot=\"select-trigger\""
+  },
+  {
+   "file": "apps/web/src/app/(app)/services/[id]/page.tsx",
+   "line": "const service = useService(id);"
+  },
+  {
+   "file": "apps/api/src/modules/observability/observability.service.ts",
+   "line": "{ level: 'INFO', message: 'Container restarting (attempt 3)...', afterMinutes: 4 },"
+  },
+  {
+   "file": "apps/web/src/app/(app)/services/new/page.tsx",
+   "line": "type BasicsInput = z.infer<typeof basicsSchema>;"
+  },
+  {
+   "file": "apps/web/src/app/(app)/dashboard/page.tsx",
+   "line": "success: 1 + (hash % 4),"
+  }
+ ],
+ "SyntaxAgent": [
+  {
+   "file": "src/main.py",
+   "line": "logger = logging.getLogger(__name__)"
+  },
+  {
+   "file": "src/config.py",
+   "line": "class Settings(BaseSettings):"
+  },
+  {
+   "file": "src/main.py",
+   "line": "app = FastAPI(title=\"ReviewShark\", description=\"LLM-Powered Code Review Agent\")"
+  },
+  {
+   "file": "src/services/llm.py",
+   "line": "base_url=settings.openai_base_url,"
+  },
+  {
+   "file": "src/services/github.py",
+   "line": "def _get_repo(self, repo_full_name: str) -> Repository:"
+  },
+  {
+   "file": "src/config.py",
+   "line": "openai_base_url: str | None = None"
+  },
+  {
+   "file": "src/main.py",
+   "line": "logger.warning(\"No signature header present\")"
+  },
+  {
+   "file": "src/services/llm.py",
+   "line": "SYSTEM_PROMPT_REVIEW = \"\"\"\\"
+  },
+  {
+   "file": "src/services/github.py",
+   "line": "return self.client.get_repo(repo_full_name)"
+  },
+  {
+   "file": "src/config.py",
+   "line": "llm_model: str = \"gpt-4o\""
+  },
+  {
+   "file": "src/main.py",
+   "line": "logger.warning(\"Invalid signature prefix\")"
+  },
+  {
+   "file": "src/services/llm.py",
+   "line": "async def review_pr(diff: str) -> str:"
+  },
+  {
+   "file": "src/services/github.py",
+   "line": "def _get_pr(self, repo: Repository, pr_number: int) -> PullRequest:"
+  },
+  {
+   "file": "src/config.py",
+   "line": "env_file_encoding = \"utf-8\""
+  },
+  {
+   "file": "src/main.py",
+   "line": "computed_digest = hmac.new("
+  },
+  {
+   "file": "src/services/llm.py",
+   "line": "response = await client.chat.completions.create("
+  },
+  {
+   "file": "src/services/github.py",
+   "line": "return repo.get_pull(pr_number)"
+  },
+  {
+   "file": "src/main.py",
+   "line": "is_valid = hmac.compare_digest(computed_digest, expected_signature)"
+  },
+  {
+   "file": "src/services/llm.py",
+   "line": "model=settings.llm_model,"
+  },
+  {
+   "file": "src/services/github.py",
+   "line": "async def fetch_pr_diff(self, repo_full_name: str, pr_number: int) -> str:"
+  },
+  {
+   "file": "src/main.py",
+   "line": "def parse_reviewshark_command(body: str) -> str | None:"
+  },
+  {
+   "file": "src/services/llm.py",
+   "line": "logger.error(f\"LLM review failed: {e}\")"
+  },
+  {
+   "file": "src/services/github.py",
+   "line": "repo = self._get_repo(repo_full_name)"
+  },
+  {
+   "file": "src/main.py",
+   "line": "if not stripped.startswith(\"@ReviewShark\"):"
+  },
+  {
+   "file": "src/services/llm.py",
+   "line": "async def answer_pr_question(diff: str, question: str) -> str:"
+  },
+  {
+   "file": "src/services/github.py",
+   "line": "pr = self._get_pr(repo, pr_number)"
+  },
+  {
+   "file": "src/main.py",
+   "line": "remainder = stripped[len(\"@ReviewShark\") :].strip()"
+  },
+  {
+   "file": "src/services/github.py",
+   "line": "diff_parts.append(f\"### File: {file.filename}\")"
+  },
+  {
+   "file": "src/main.py",
+   "line": "async def handle_pull_request_event(payload: dict[str, Any]) -> dict[str, str]:"
+  },
+  {
+   "file": "src/services/github.py",
+   "line": "diff_parts.append(f\"```diff\\n{file.patch}\\n```\")"
+  },
+  {
+   "file": "src/main.py",
+   "line": "action = payload.get(\"action\", \"\")"
+  },
+  {
+   "file": "src/services/llm.py",
+   "line": "logger.error(f\"LLM Q&A failed: {e}\")"
+  },
+  {
+   "file": "src/services/github.py",
+   "line": "return \"\\n\".join(diff_parts)"
+  },
+  {
+   "file": "src/main.py",
+   "line": "logger.info(f\"Ignoring pull_request action: {action}\")"
+  },
+  {
+   "file": "src/services/github.py",
+   "line": "logger.error(f\"Failed to fetch PR diff: {e}\")"
+  },
+  {
+   "file": "src/main.py",
+   "line": "return {\"status\": \"ignored\", \"reason\": f\"action={action}\"}"
+  },
+  {
+   "file": "src/services/github.py",
+   "line": "async def fetch_changed_files_summary("
+  },
+  {
+   "file": "src/main.py",
+   "line": "repo_full_name = payload[\"repository\"][\"full_name\"]"
+  },
+  {
+   "file": "src/main.py",
+   "line": "pr_number = payload[\"pull_request\"][\"number\"]"
+  },
+  {
+   "file": "src/main.py",
+   "line": "logger.info(f\"Processing PR #{pr_number} in {repo_full_name} (action={action})\")"
+  },
+  {
+   "file": "src/services/github.py",
+   "line": "return \"\\n\".join(summary_parts)"
+  },
+  {
+   "file": "src/main.py",
+   "line": "diff = await github_svc.fetch_pr_diff(repo_full_name, pr_number)"
+  },
+  {
+   "file": "src/services/github.py",
+   "line": "logger.error(f\"Failed to fetch changed files: {e}\")"
+  },
+  {
+   "file": "src/main.py",
+   "line": "review = await review_pr(diff)"
+  },
+  {
+   "file": "src/services/github.py",
+   "line": "async def post_pr_comment("
+  },
+  {
+   "file": "src/main.py",
+   "line": "await github_svc.post_pr_comment(repo_full_name, pr_number, review)"
+  },
+  {
+   "file": "src/main.py",
+   "line": "logger.info(f\"Posted review comment on PR #{pr_number}\")"
+  },
+  {
+   "file": "src/main.py",
+   "line": "return {\"status\": \"review_posted\", \"pr\": pr_number}"
+  },
+  {
+   "file": "src/services/github.py",
+   "line": "pr.create_issue_comment(body)"
+  },
+  {
+   "file": "src/main.py",
+   "line": "async def handle_issue_comment_event(payload: dict[str, Any]) -> dict[str, str]:"
+  },
+  {
+   "file": "src/services/github.py",
+   "line": "logger.info(f\"Successfully posted comment on PR #{pr_number}\")"
+  },
+  {
+   "file": "src/services/github.py",
+   "line": "logger.error(f\"Failed to post PR comment: {e}\")"
+  },
+  {
+   "file": "src/main.py",
+   "line": "logger.info(f\"Ignoring issue_comment action: {action}\")"
+  },
+  {
+   "file": "src/main.py",
+   "line": "issue = payload.get(\"issue\", {})"
+  },
+  {
+   "file": "src/main.py",
+   "line": "if not issue.get(\"pull_request\"):"
+  },
+  {
+   "file": "src/main.py",
+   "line": "return {\"status\": \"ignored\", \"reason\": \"not_a_pr\"}"
+  },
+  {
+   "file": "src/main.py",
+   "line": "comment_body = payload.get(\"comment\", {}).get(\"body\", \"\")"
+  },
+  {
+   "file": "src/main.py",
+   "line": "commenter_login = payload.get(\"comment\", {}).get(\"user\", {}).get(\"login\", \"unknown\")"
+  },
+  {
+   "file": "src/main.py",
+   "line": "command = parse_reviewshark_command(comment_body)"
+  },
+  {
+   "file": "src/main.py",
+   "line": "return {\"status\": \"ignored\", \"reason\": \"no_reviewshark_mention\"}"
+  }
+ ]
+}
