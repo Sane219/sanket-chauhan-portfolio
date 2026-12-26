@@ -81,7 +81,7 @@ void main() {
     float comb = texture(uStreaks, q * vec2(0.05, 0.42) + drift * 1.6).r;
     float patches = texture(uStreaks, plane * 0.032 + 0.71 + drift * 0.5).r;
     float cirrus = smoothstep(0.4, 0.78, veil * 0.55 + comb * 0.45 + (patches - 0.5) * 0.9);
-    cirrus *= smoothstep(0.03, 0.2, d.y) * mix(0.5, 0.16, uNight);
+    cirrus *= smoothstep(0.03, 0.2, d.y) * mix(0.5, 0.0, uNight);
     float mu = sunNear(d) * up;
     c = mix(c, mix(uCloudMid, uCloudLit, 0.55 + 0.45 * pow(mu, 4.0)), cirrus);
   }

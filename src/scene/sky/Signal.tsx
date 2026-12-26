@@ -47,7 +47,7 @@ void main() {
   vec3 gold = mix(vec3(0.85, 0.36, 0.07), vec3(1.0, 0.68, 0.27), strand * round);
   vec3 c = mix(vec3(0.10, 0.11, 0.2) * strand, gold * (0.42 + 1.5 * uFlare * shimmer) * mix(0.55, 1.0, strand * round), drawn);
   c += vec3(1.0, 0.7, 0.32) * head * 3.0;
-  float a = edge * mix(0.34, 0.96, drawn) * uNight * smoothstep(0.0, 1.1, vAt.x + step(vHalf, 0.02) + step(0.03, vHalf));
+  float a = edge * mix(0.34, 0.96, drawn) * smoothstep(0.8, 1.0, uNight) * smoothstep(0.0, 1.1, vAt.x + step(vHalf, 0.02) + step(0.03, vHalf));
   gl_FragColor = vec4(c, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

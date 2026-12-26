@@ -23,7 +23,7 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
     light += open * exp(-dot((at - sun.xy) * round, (at - sun.xy) * round) * 26.0);
   }
   float reach = exp(-length(path * round) * 2.1);
-  outputColor.rgb += tint * light / 14.0 * reach * sun.z * step(depth, 0.99999) * 0.34;
+  outputColor.rgb += tint * light / 14.0 * reach * sun.z * step(depth, 0.99999) * 0.15;
   outputColor.rgb += tint * light / 14.0 * reach * sun.z * 0.05;
 }`;
 

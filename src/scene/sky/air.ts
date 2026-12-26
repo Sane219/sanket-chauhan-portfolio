@@ -38,31 +38,31 @@ const PALETTES: Palette[] = [
     at: 0,
     zenith: "#456aa8", upper: "#8089b8", low: "#dd9a9e", horizon: "#f6bd94", glow: "#ffd9a0",
     cloudLit: "#ffd3a8", cloudMid: "#cf8c96", cloudShade: "#5d6fa3",
-    lightColor: "#ffb886", lightPower: 3.4, hemiSky: "#b3aed0", hemiGround: "#e0a794", hemiPower: 1.15,
+    lightColor: "#ffb886", lightPower: 5, hemiSky: "#a6b6e6", hemiGround: "#d3a3a4", hemiPower: 2.4,
   },
   {
     at: 0.21,
     zenith: "#3a70b8", upper: "#6b9ad0", low: "#b4c2e0", horizon: "#f4d8c6", glow: "#ffe6b8",
-    cloudLit: "#fce0c4", cloudMid: "#9f9dc9", cloudShade: "#5673ae",
-    lightColor: "#ffdcae", lightPower: 2.7, hemiSky: "#b0c0e4", hemiGround: "#d9c3ba", hemiPower: 1.05,
+    cloudLit: "#f4d9c4", cloudMid: "#8d9dcd", cloudShade: "#4568ab",
+    lightColor: "#ffdcae", lightPower: 3, hemiSky: "#b0c0e4", hemiGround: "#d9c3ba", hemiPower: 1.5,
   },
   {
     at: 0.4,
     zenith: "#1d62b4", upper: "#3f8dd2", low: "#8fc3e8", horizon: "#dcebf4", glow: "#fff6de",
     cloudLit: "#f7f5ee", cloudMid: "#b4cbe4", cloudShade: "#6489bb",
-    lightColor: "#fff1da", lightPower: 2.7, hemiSky: "#b5d5f2", hemiGround: "#d3dae2", hemiPower: 1,
+    lightColor: "#fff1da", lightPower: 3.1, hemiSky: "#b5d5f2", hemiGround: "#d3dae2", hemiPower: 1.5,
   },
   {
     at: 0.75,
     zenith: "#2e265f", upper: "#5e3f86", low: "#b9566e", horizon: "#f08c55", glow: "#ffc27a",
     cloudLit: "#ffb27c", cloudMid: "#96527a", cloudShade: "#3a336c",
-    lightColor: "#ff9450", lightPower: 3.4, hemiSky: "#8d70b4", hemiGround: "#c86a68", hemiPower: 1.3,
+    lightColor: "#ff9450", lightPower: 3.4, hemiSky: "#8d70b4", hemiGround: "#c86a68", hemiPower: 1.6,
   },
   {
     at: 1,
     zenith: "#0c1238", upper: "#141c50", low: "#22306c", horizon: "#3a4a86", glow: "#5a6cb0",
     cloudLit: "#8ea6de", cloudMid: "#36478a", cloudShade: "#121844",
-    lightColor: "#a9c2ff", lightPower: 2.4, hemiSky: "#5468b0", hemiGround: "#2b3670", hemiPower: 1.4,
+    lightColor: "#a9c2ff", lightPower: 5.2, hemiSky: "#6f86d0", hemiGround: "#3d4a90", hemiPower: 2.8,
   },
 ];
 
