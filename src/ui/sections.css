@@ -60,10 +60,10 @@
 .name canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
 .name[data-loom] { color: rgb(111 10 30 / 0.22); }
 .name[data-loom="woven"] { color: transparent; }
-.intro { max-width: 35rem; }
-.intro > p:first-child { font-size: clamp(1.25rem, 1.75vw, 1.6rem); line-height: 1.4; font-weight: 500; }
+.intro { width: fit-content; max-width: 36rem; padding: 1.6rem 2rem 1.8rem; box-shadow: 0 26px 30px -20px rgb(28 21 51 / 0.6); }
+.pitch { font-size: clamp(1.2rem, 1.6vw, 1.45rem); line-height: 1.4; font-weight: 500; }
 .actions { display: flex; flex-wrap: wrap; gap: 1.1rem; margin-top: 1.6rem; }
-.keys { display: none; margin-top: 1.9rem; font-size: 1rem; }
+.keys { display: none; margin-top: 1.7rem; font-size: 1rem; }
 @media (pointer: fine) and (min-width: 760px) { .keys { display: block; } }
 kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 4px; background: #ddd3c2; color: var(--ink); box-shadow: 0 2px 0 #6d6458; }
 
@@ -123,7 +123,8 @@ kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 
 .front { z-index: 2; padding: clamp(1.7rem, 3.4vw, 3.1rem) clamp(1.6rem, 3.6vw, 3.4rem) clamp(2.2rem, 3.6vw, 3.2rem); }
 .panel .cloth:not(.tag) { --thread: inherit; }
 .front .stitch rect { stroke-width: 2.4; }
-.scene h3 { font: 400 clamp(4.2rem, 9vw, 8.4rem) / 0.86 var(--display); margin-left: -0.03em; }
+/* Product names must read exactly, and the blackletter O looks like a D. */
+.scene h3 { font: 800 clamp(3rem, 6vw, 5.6rem) / 0.95 var(--body); letter-spacing: -0.035em; margin-left: -0.04em; }
 .tagline { font-size: clamp(1.3rem, 2vw, 1.75rem); line-height: 1.25; font-weight: 650; margin-top: 1rem; text-wrap: balance; }
 .about { margin-top: 0.9rem; max-width: 60ch; }
 .scene .tools { margin-top: 0.9rem; font-weight: 600; }
@@ -196,6 +197,9 @@ kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 
 .copy:hover { border-style: solid; }
 .copy:active { translate: 0 2px; }
 
+@media (orientation: portrait) {
+  .first { justify-content: space-between; }
+}
 @media (max-width: 1080px) {
   .ribbon { grid-template-columns: 1fr; gap: 0.35rem; }
   .desk { flex-direction: column; align-items: start; }
@@ -207,7 +211,8 @@ kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 
   .nav nav { gap: 1rem; padding-inline: 0.95rem 0.6rem; }
   .flat-button { padding-inline: 0.7rem 0.8rem; }
   .flat-button svg { display: none; }
-  .first { justify-content: space-between; padding-bottom: 2.4rem; }
+  .first { justify-content: space-between; padding-bottom: 1.4rem; }
+  .intro { padding: 1.3rem 1.4rem 1.6rem; }
   .name { font-size: min(29vw, 24svh); font-size: round(down, min(29vw, 24svh), 10.75px); }
   .powers .tape { margin-left: var(--gutter); }
   .pair { grid-template-columns: 1fr; }

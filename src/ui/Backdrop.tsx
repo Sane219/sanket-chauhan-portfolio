@@ -95,7 +95,7 @@ export function Backdrop({ act }: { act: "dawn" | "story" | "powers" | "work" | 
       {act === "signal" && (
         <svg className="stars">
           {STARS.map((s) => (
-            <circle key={s.x} cx={`${s.x}%`} cy={`${s.y}%`} r={s.r} fill="#f4ecdf" />
+            <circle key={`${s.x} ${s.y}`} cx={`${s.x}%`} cy={`${s.y}%`} r={s.r} fill="#f4ecdf" />
           ))}
         </svg>
       )}

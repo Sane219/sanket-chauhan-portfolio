@@ -14,8 +14,9 @@ export function Dawn({ onResume, onProjects }: { onResume: () => void; onProject
       <Backdrop act="dawn" />
       <div className="first">
         <Loom words={words} />
-        <div className="intro">
-          <p>
+        <div className="intro cloth">
+          <Stitch />
+          <p className="pitch">
             {profile.role} at {profile.employer}, building inference services, LLM agents and the interfaces around them.
           </p>
           <div className="actions">

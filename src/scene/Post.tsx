@@ -66,33 +66,38 @@ class Grade extends Effect {
   }
 }
 
-/** Lowers the resolution when frames run long, and climbs back slowly when they do not. */
+const WINDOW = 120;
+
+/**
+ * Lowers the resolution when a third of the last two seconds ran long, and climbs back
+ * when a whole window is smooth. A lone hitch says nothing about the GPU, so it is ignored.
+ */
 class Governor {
   private scale = 1;
+  private frames = 0;
   private slow = 0;
-  private smooth = 0;
-  private rest = 90;
+  private calm = 0;
   push(dt: number): number | null {
-    if (this.rest > 0) {
-      this.rest--;
-      return null;
+    if (dt > 0.021) this.slow++;
+    if (++this.frames < WINDOW) return null;
+    const { slow } = this;
+    this.frames = this.slow = 0;
+    this.calm = slow <= 2 ? this.calm + 1 : 0;
+    if (slow > WINDOW / 3 && this.scale > 0.55) return (this.scale = Math.max(this.scale * 0.85, 0.55));
+    if (this.calm >= 6 && this.scale < 1) {
+      this.calm = 0;
+      return (this.scale = Math.min(this.scale * 1.08, 1));
     }
-    if (dt > 0.021) {
-      this.slow++;
-      this.smooth = 0;
-    } else if (++this.smooth % 30 === 0) this.slow = 0;
-    if (this.slow >= 12 && this.scale > 0.55) return this.settle(Math.max(this.scale * 0.85, 0.55));
-    if (this.smooth >= 900 && this.scale < 1) return this.settle(Math.min(this.scale * 1.08, 1));
     return null;
-  }
-  private settle(scale: number) {
-    this.slow = this.smooth = 0;
-    this.rest = 45;
-    return (this.scale = scale);
   }
 }
 
-function Stack({ world }: SceneProps) {
+interface PostProps extends SceneProps {
+  /** False while the scene is still loading, when slow frames say nothing about the GPU. */
+  shown: boolean;
+}
+
+function Stack({ world, shown }: PostProps) {
   const camera = useThree((s) => s.camera);
   const shafts = useMemo(() => new Shafts(), []);
   const grade = useMemo(() => new Grade(), []);
@@ -107,7 +112,7 @@ function Stack({ world }: SceneProps) {
   const governor = useMemo(() => new Governor(), []);
   useFrame(() => {
     shafts.aim(world, camera);
-    const scale = governor.push(world.dt);
+    const scale = shown ? governor.push(world.dt) : null;
     if (scale) setDpr(Math.max(Math.min(devicePixelRatio, 1.5) * scale, 0.75));
   });
   return (
@@ -122,4 +127,4 @@ function Stack({ world }: SceneProps) {
 }
 
 /** Lens and film. The lite tier skips it, and three tone maps the canvas directly instead. */
-export const Post = ({ world }: SceneProps) => (world.tier === "full" ? <Stack world={world} /> : null);
+export const Post = ({ world, shown }: PostProps) => (world.tier === "full" ? <Stack world={world} shown={shown} /> : null);

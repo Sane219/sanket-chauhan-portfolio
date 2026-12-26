@@ -17,7 +17,7 @@ import { CapeSim, type SimEnv } from "./sim";
 import { BAND_LAYOUT, bandFor, CUT, loadTextile } from "./textile";
 
 const DETAIL = {
-  full: { nx: 42, ny: 46, substeps: 6, across: 220, down: 170, threads: 2600, joints: 32 },
+  full: { nx: 34, ny: 38, substeps: 6, across: 220, down: 170, threads: 2600, joints: 32 },
   lite: { nx: 26, ny: 28, substeps: 6, across: 104, down: 84, threads: 800, joints: 16 },
 } as const;
 

@@ -71,7 +71,7 @@ export default function App() {
         <div className="stage" aria-hidden>
           <StageBoundary onError={fallBack}>
             <Suspense fallback={null}>
-              <Stage world={world} onReady={ready} onGrounded={grounded} onLost={fallBack} />
+              <Stage world={world} shown={stage.kind === "live"} onReady={ready} onGrounded={grounded} onLost={fallBack} />
             </Suspense>
           </StageBoundary>
         </div>

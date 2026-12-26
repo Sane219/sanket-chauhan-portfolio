@@ -65,7 +65,7 @@ export function Work({ dispatch }: { dispatch: Dispatch }) {
       ))}
       <div className="others cloth">
         <Stitch />
-        <h3>Other projects</h3>
+        <h3>More projects</h3>
         <ul onPointerLeave={clear} onBlur={clear}>
           {others.map(({ project, index }) => {
             const focus = () => dispatch({ type: "focus", project: index });

@@ -13,13 +13,14 @@ import { createHeroBody, type World } from "./world";
 
 export interface StageProps {
   world: World;
+  shown: boolean;
   onReady: (draw: (seconds: number) => void) => void;
   /** The hero has stone under his feet, so the scene may be shown. */
   onGrounded: () => void;
   onLost: () => void;
 }
 
-export default function Stage({ world, onReady, onGrounded, onLost }: StageProps) {
+export default function Stage({ world, shown, onReady, onGrounded, onLost }: StageProps) {
   const [body] = useState(createHeroBody);
   return (
     <Canvas
@@ -45,7 +46,7 @@ export default function Stage({ world, onReady, onGrounded, onLost }: StageProps
         <Hero world={world} body={body} />
         <Cape world={world} body={body} />
       </Suspense>
-      <Post world={world} />
+      <Post world={world} shown={shown} />
     </Canvas>
   );
 }
