@@ -108,7 +108,7 @@ function quarry(tier: Tier, onBatch: (batch: Batch) => void, onDone: () => void)
 
 const at = new Vector3(), sway = new Quaternion(), scale = new Vector3(), tilt = new Euler();
 
-/** On a tall screen the caps behind the platform close in, or they would all be out of frame. */
+/** On a tall screen the caps behind the platform shrink and close in, or they would be out of frame. */
 const BEHIND = -4.8;
 
 function animate({ mesh, pieces }: Batch, world: World, tall: boolean) {
@@ -120,15 +120,16 @@ function animate({ mesh, pieces }: Batch, world: World, tall: boolean) {
     p.sunk += (pressed - p.sunk) * (1 - Math.exp(-(pressed > p.sunk ? 16 : 2.2) * world.dt));
     const t = world.time * 0.42 + p.phase;
     at.copy(p.base).addScaledVector(p.down, sinkOf(cap.key) * p.sunk);
-    if (tall && p.base.z < BEHIND) {
-      at.x *= 0.4;
+    const squeeze = tall && p.base.z < BEHIND;
+    if (squeeze) {
+      at.x = at.x * 0.4 + 0.8;
       at.y = Math.min(at.y * 0.55 + 0.4, 3.8);
       at.z -= 5;
     }
     at.y += Math.sin(t) * cap.bob;
     const roll = cap.bob === 0 ? 0 : 0.018;
     sway.setFromEuler(tilt.set(Math.sin(t * 0.8 + 1) * roll, 0, Math.cos(t * 0.7) * roll)).multiply(p.spin);
-    p.place.compose(at, sway, scale.setScalar(cap.scale));
+    p.place.compose(at, sway, scale.setScalar(cap.scale * (squeeze ? 0.72 : 1)));
     mesh.setMatrixAt(i, p.place);
     if (cap.key) look.setY(i, p.sunk);
   }
