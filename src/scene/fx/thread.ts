@@ -1,4 +1,5 @@
 import { BufferAttribute, BufferGeometry, DataTexture, FloatType, Mesh, MeshStandardMaterial, NearestFilter, RGBAFormat, Vector3 } from "three";
+import { grab } from "../null/aim";
 import { KNOT, type Saga } from "../saga";
 import type { HeroBody, World } from "../world";
 import type { Tones } from "./tones";
@@ -8,8 +9,8 @@ const SIDES = 6;
 /** Points on the straight part, from his fists to the knot. */
 const LINE = 70;
 
-/** Null's chest: height of the lowest and highest coil above its place, and the coils' distance from its middle, slack and tight. */
-export const CHEST = { low: 15.5, high: 23.5, slack: 8.6, tight: 5.6 };
+/** Null's chest with its arms pinned: heights of the coils above its place, how far it leans out, and half its width and depth. */
+const CHEST = { low: 14.5, high: 23, ahead: 4.5, wide: 11.2, deep: 5.6, slack: 1.4 };
 /** Length of the loose thread behind the cape once it is torn. */
 const LOOSE = 6.5;
 /** Acts a stretch of thread takes to settle from his path onto Null. */
@@ -34,7 +35,7 @@ vec3 flank = normalize(cross(along, vec3(0.13, 0.21, 0.97)));
 vec3 objectNormal = cos(aSpan.y) * flank + sin(aSpan.y) * cross(along, flank);
 float far = distance(cameraPosition, here.xyz);
 /* Never thinner than a few pixels, or it would break up in the distance. */
-float radius = max(0.012, far * mix(0.0012, 0.0022, smoothstep(12.0, 45.0, far))) * (0.75 + 0.35 * min(here.w, 1.6));
+float radius = max(0.012, far * mix(0.0012, 0.0032, smoothstep(12.0, 45.0, far))) * (0.75 + 0.35 * min(here.w, 1.6));
 vAlong = aSpan.x;
 vYarn = aSpan.x * 5.0 + aSpan.y / 6.2831853;
 vGlow = here.w;
@@ -105,11 +106,7 @@ export function createThread(tones: Tones) {
   };
   /** Where Null holds the other end, until it tears. */
   const findHand = (act: number, saga: Saga) => {
-    const [x, , z] = saga.foe.at;
-    const pull = ramp(2.42, 2.52, act), swing = ramp(2.52, 2.66, act);
-    v.hand.copy(v.hem).add(v.b.set(-0.4, -0.3, -1.2));
-    v.hand.lerp(v.b.set(x - 5, saga.foe.at[1] + 25, z + 11), pull);
-    v.hand.lerp(v.b.set(x - 7, saga.foe.at[1] + 17, z + 13), swing);
+    grab.at(saga, act, v.hand);
   };
 
   /** u: 0 at the cape, 1 at the far end. */
@@ -141,11 +138,12 @@ export function createThread(tones: Tones) {
     const [x, y, z] = saga.foe.at;
     const slack = 1 - tight;
     const wobble = Math.sin(angle * 3 + time * 1.3) * 0.35 * slack + Math.sin(angle * 5 + 1) * 0.12;
-    const round = CHEST.slack + (CHEST.tight - CHEST.slack) * tight + wobble + drop * 5;
-    const radius = KNOT.radius + (round - KNOT.radius) * settled;
+    const give = 1 + (CHEST.slack - 1) * slack + drop * 0.7;
+    const wide = KNOT.radius + (CHEST.wide * give + wobble - KNOT.radius) * settled;
+    const deep = KNOT.radius + (CHEST.deep * give + wobble - KNOT.radius) * settled;
     const height = y + CHEST.low + (CHEST.high - CHEST.low) * k + Math.sin(angle * 2 + 0.7) * 0.5 * slack;
     const flown = 6 + 10 * ramp(3.2, 3.62, a) + 1;
-    out.set(x + Math.sin(angle) * radius, flown + (height - flown) * settled - drop * drop * 26 * (0.7 + 0.5 * k), z + Math.cos(angle) * radius);
+    out.set(x + Math.sin(angle) * wide, flown + (height - flown) * settled - drop * drop * 26 * (0.7 + 0.5 * k), z + CHEST.ahead * settled + Math.cos(angle) * deep);
   };
 
   const wound = (i: number, act: number, saga: Saga, time: number, out: Vector3) => {
@@ -170,7 +168,7 @@ export function createThread(tones: Tones) {
     const u = (i - line) / (POINTS - 1 - line);
     const a = now + (KNOT.from - now) * u;
     laid(a, act, saga, time, drop, out);
-    out.lerp(v.b.copy(v.fists), held * (1 - ramp(0, 0.018, now - a)));
+    out.lerp(v.b.copy(v.fists), held * (1 - ramp(0, 0.018 + 0.1 * (act - now), now - a)));
   };
 
   /** Rounds the bend where the straight part meets the coils. */
@@ -217,7 +215,7 @@ export function createThread(tones: Tones) {
       path.needsUpdate = true;
 
       if (tied > 0) {
-        tones.uLampAt.value.set(saga.foe.at[0], saga.foe.at[1] + (CHEST.low + CHEST.high) / 2, saga.foe.at[2] + 3);
+        tones.uLampAt.value.set(saga.foe.at[0], saga.foe.at[1] + (CHEST.low + CHEST.high) / 2, saga.foe.at[2] + CHEST.ahead + CHEST.deep);
         tones.uLampReach.value = 7;
       } else {
         const tip = (POINTS - 1) * 4;

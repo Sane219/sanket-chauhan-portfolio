@@ -52,7 +52,7 @@ const TAKES: Shot[][] = [
     // The hand closes and everything stops.
     { p: 2.38, eye: [-2.6, 0.2, 4], look: [0.3, 0.8, -5], fov: 50, ride: 1, roll: -0.06, rest: true },
     // Swung round on the end of the cape.
-    { p: 2.5, eye: [4.2, 1.2, 4.6], look: [-0.6, 0, -4], fov: 58, ride: 1, roll: 0.32 },
+    { p: 2.5, eye: [6, -0.6, 5], look: [-0.8, 0.8, -4], fov: 54, ride: 1, roll: 0.32 },
     { p: key, eye: [4.6, 1.4, 5.4], look: [0, 0, 0], fov: 48, ride: 1, roll: -0.34 },
   ],
   [
@@ -63,9 +63,9 @@ const TAKES: Shot[][] = [
     { p: 3.12, eye: [1.4, -0.4, 4.6], look: [-0.4, 1, -6], fov: 56, ride: 1, roll: 0.16 },
     // A crane shot over the knot while he ties it.
     { p: 3.21, eye: [4.5, 1.6, 7], look: [-0.4, 0.6, -5], fov: 54, ride: 1, roll: -0.16 },
-    { p: 3.3, eye: [19, 10, -10], look: [2, 9, -38], fov: 56, roll: -0.08 },
-    { p: 3.42, eye: [20, 22, -16], look: [0, 9, -44], fov: 58, roll: 0.1 },
-    { p: 3.54, eye: [8, 20, -6], look: [0, 10, -42], fov: 58, roll: 0.06 },
+    { p: 3.3, eye: [17, 8, 2], look: [2, 8, -36], fov: 54, roll: -0.08 },
+    { p: 3.42, eye: [16, 22, 4], look: [0, 8, -42], fov: 62, roll: 0.1 },
+    { p: 3.54, eye: [7, 19, 2], look: [0, 9, -40], fov: 62, roll: 0.06 },
     // Over his shoulder. The lens tightens with the thread.
     { p: 3.64, eye: [2.6, 13.2, -4.4], look: [-0.3, 10, -36], fov: 50, rest: true },
     { p: knot, eye: [2, 12.9, -4.2], look: [-0.3, 10.2, -36], fov: 38 },

@@ -74,7 +74,7 @@ export const NULL_KEYS: NullKey[] = [
   { p: 0.48, at: [-2, -14, -34], yaw: 0.05, pose: "reach", rest: true },
   { p: 0.58, at: [-3, -14, -33], yaw: 0, pose: "slam", rest: true },
   { p: 0.72, at: [-6, -14, -34], yaw: 0, pose: "slam" },
-  { p: 1, at: [-30, -14, -40], yaw: 0.62, pose: "watch", rest: true },
+  { p: 1, at: [-60, -14, -90], yaw: 0.66, pose: "watch", rest: true },
 
   { p: 1.2, at: [-26, -14, -40], yaw: 0.55, pose: "guard" },
   { p: 1.5, at: [-16, -14, -36], yaw: 0.3, pose: "guard", rest: true },
@@ -85,17 +85,17 @@ export const NULL_KEYS: NullKey[] = [
   { p: 2.36, at: [0, -14, -34], yaw: 0, pose: "grasp", rest: true },
   { p: 2.52, at: [0, -14, -35], yaw: 0, pose: "yank" },
   { p: 2.7, at: [2, -14, -38], yaw: -0.1, pose: "yank", rest: true },
-  { p: 3, at: [8, -14, -52], yaw: -0.2, pose: "gloat", rest: true },
+  { p: 3, at: [16, -14, -92], yaw: -0.2, pose: "gloat", rest: true },
 
   { p: 3.2, at: [3, -14, -46], yaw: 0, pose: "guard" },
   { p: 3.58, at: [0, -14, -44], yaw: 0, pose: "bound", rest: true },
   { p: 3.7, at: [0, -14, -44], yaw: 0, pose: "bound", rest: true },
   { p: 3.82, at: [0, -20, -46], yaw: 0.05, pose: "break" },
-  { p: 4, at: [6, -14, -58], yaw: -0.3, pose: "sunk", rest: true },
+  { p: 4, at: [16, -14, -66], yaw: -0.3, pose: "sunk", rest: true },
 ];
 
 /** While he ties the knot he circles Null: turns, distance from it, metres climbed. */
-export const KNOT = { from: 3.22, to: 3.6, turns: 2, radius: 17 };
+export const KNOT = { from: 3.22, to: 3.6, turns: 3, radius: 24 };
 
 export type HitKind = "stone" | "jaw" | "key" | "knot";
 export interface Hit {
