@@ -52,10 +52,8 @@ void main() {
     float pixel = length(fwidth(d));
     vec3 axis = normalize(vec3(0.62, 0.5, 0.45));
     float across = dot(d, axis) + 0.06;
-    vec2 q = vec2(atan(d.x, -d.z) * 0.35, across * 0.9);
-    float dust = texture(uStreaks, q + 0.3).r, lanes = texture(uStreaks, q * 2.3).r;
-    float band = exp(-across * across * 16.0) * smoothstep(0.28, 0.72, dust);
-    c += band * uNight * mix(vec3(0.05, 0.06, 0.15), vec3(0.15, 0.09, 0.15), lanes) * (0.35 + 1.1 * smoothstep(0.62, 0.4, lanes)) * 0.7;
+    float band = exp(-across * across * 16.0) * 0.6;
+    c += band * uNight * vec3(0.045, 0.035, 0.075);
     vec3 s = stars(d, 30.0, 0.2, 0.0019, pixel) * 1.7 + stars(d, 70.0, 0.12 + band * 0.2, 0.0011, pixel) + stars(d, 170.0, 0.05 + band * 0.5, 0.0006, pixel) * 0.6;
     c += s * uNight * uNight * smoothstep(0.02, 0.3, d.y);
 
