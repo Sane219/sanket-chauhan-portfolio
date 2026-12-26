@@ -10,7 +10,7 @@ interface BootLine {
 
 const BOOT_LINES: BootLine[] = [
   { prompt: ">", text: "initializing sanket@chauhan …", delay: 180, status: "ok" },
-  { prompt: ">", text: "loading kernel: build v3.1 // 2026-06-07", delay: 320, status: "ok" },
+  { prompt: ">", text: "loading kernel: build v3.2 // 2026-12-26", delay: 320, status: "ok" },
   { prompt: ">", text: "checking inference gateway …", delay: 280, status: "ok" },
   { prompt: ">", text: "mounting /skills /experience /projects …", delay: 320, status: "ok" },
   { prompt: ">", text: "warming up vLLM cache, 7b · phi-4-mini", delay: 280, status: "info" },

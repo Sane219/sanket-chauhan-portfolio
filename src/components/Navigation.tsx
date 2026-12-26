@@ -202,7 +202,7 @@ export const Navigation = () => {
             <span className="text-[var(--ok)] animate-glow-pulse">●</span>
             <span className="hidden text-[var(--ink-dim)] md:inline">utf-8</span>
             <span className="hidden text-[var(--ink-dim)] md:inline">jetbrains-mono</span>
-            <span className="text-[var(--amber-dim)]">v3.1</span>
+            <span className="text-[var(--amber-dim)]">v3.2</span>
           </span>
         </div>
       </footer>

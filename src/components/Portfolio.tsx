@@ -7,16 +7,16 @@ import { useInView } from "@/hooks/use-in-view";
 import { cn } from "@/lib/utils";
 
 const statusMap: Record<ProjectStatus, { label: string; color: string; pulse: boolean }> = {
-  shipping: { label: "shipping", color: "var(--ok)", pulse: true },
+  live: { label: "live", color: "var(--ok)", pulse: true },
   building: { label: "building", color: "var(--amber)", pulse: true },
-  archived: { label: "archived", color: "var(--ink-faint)", pulse: false },
+  source: { label: "source", color: "var(--ink-faint)", pulse: false },
 };
 
 const FILTERS: { id: ProjectStatus | "all"; label: string }[] = [
   { id: "all", label: "all" },
-  { id: "shipping", label: "shipping" },
+  { id: "live", label: "live" },
   { id: "building", label: "building" },
-  { id: "archived", label: "archived" },
+  { id: "source", label: "source" },
 ];
 
 export const Portfolio = () => {
@@ -76,7 +76,7 @@ export const Portfolio = () => {
         </div>
 
         {/* Rest of the grid */}
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {visibleRest.map((p, i) => (
             <RevealCard key={p.slug} project={p} index={i} />
           ))}
@@ -168,7 +168,7 @@ const FeaturedCard = ({ project }: { project: Project }) => {
             className="inline-flex items-center gap-1.5 text-[var(--amber)] underline-amber"
           >
             <Github className="h-3 w-3" />
-            git clone
+            source
           </a>
           {project.live && (
             <a
@@ -181,7 +181,7 @@ const FeaturedCard = ({ project }: { project: Project }) => {
               open demo
             </a>
           )}
-          <span className="ml-auto text-[var(--ink-faint)]">{project.language.name}</span>
+          <span className="ml-auto text-[var(--ink-faint)]">{project.language}</span>
         </footer>
       </div>
     </article>
@@ -207,16 +207,19 @@ const RevealCard = ({ project, index }: { project: Project; index: number }) => 
 const Card = ({ project }: { project: Project }) => {
   const status = statusMap[project.status];
   return (
-    <a
-      href={project.repo}
-      target="_blank"
-      rel="noreferrer"
-      className="card-hover-glow group block h-full border border-[var(--rule)] bg-[var(--bg-panel)]"
-    >
+    <div className="card-hover-glow group relative h-full border border-[var(--rule)] bg-[var(--bg-panel)]">
       <TerminalChrome hint={project.title} className="h-full border-0">
         <div className="px-3 pt-3">
           <h3 className="font-mono text-[14px] font-bold text-[var(--ink)] transition-colors group-hover:text-[var(--amber)]">
-            {project.title}
+            {/* Stretched link: the whole card opens the repo */}
+            <a
+              href={project.repo}
+              target="_blank"
+              rel="noreferrer"
+              className="after:absolute after:inset-0"
+            >
+              {project.title}
+            </a>
           </h3>
           <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-dim)]">
             {project.tagline}
@@ -239,12 +242,12 @@ const Card = ({ project }: { project: Project }) => {
         </div>
         {/* On-hover: simulated terminal preview */}
         <div className="grid grid-rows-[0fr] overflow-hidden border-t border-[var(--rule)] transition-[grid-template-rows] duration-300 group-hover:grid-rows-[1fr]">
-          <pre className="m-0 min-h-0 bg-[var(--bg-base)]/60 px-3 py-2 font-mono text-[11px] leading-[1.55] text-[var(--ink-muted)]">
+          <pre className="m-0 min-h-0 bg-[var(--bg-base)]/60 px-3 group-hover:py-2 font-mono text-[11px] leading-[1.55] text-[var(--ink-muted)]">
             <span className="text-[var(--amber)]">$</span> git log --oneline -1{"\n"}
             <span className="text-[var(--amber)]">{project.hash}</span>{" "}
             <span className="text-[var(--ink)]">{project.tagline.toLowerCase()}</span>
             {"\n"}
-            <span className="text-[var(--ink-faint)]">→ language: {project.language.name}</span>
+            <span className="text-[var(--ink-faint)]">→ language: {project.language}</span>
           </pre>
         </div>
         <footer className="flex items-center justify-between border-t border-[var(--rule)] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em]">
@@ -255,9 +258,21 @@ const Card = ({ project }: { project: Project }) => {
             />
             <span className="text-[var(--ink-muted)]">{status.label}</span>
           </span>
+          {project.live && (
+            <a
+              href={project.live}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Open ${project.title} demo`}
+              className="relative z-10 inline-flex items-center gap-1.5 text-[var(--amber)] underline-amber"
+            >
+              <ExternalLink className="h-3 w-3" />
+              open demo
+            </a>
+          )}
           <span className="text-[var(--ink-faint)]">{project.dateDisplay}</span>
         </footer>
       </TerminalChrome>
-    </a>
+    </div>
   );
 };

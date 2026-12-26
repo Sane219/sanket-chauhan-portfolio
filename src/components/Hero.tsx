@@ -4,14 +4,14 @@ import { Boot } from "@/components/Boot";
 import { CodeRain } from "@/components/CodeRain";
 import { Counter } from "@/components/Counter";
 import { useMagnetic } from "@/hooks/use-magnetic";
+import { projects } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
 const ROLES = [
   "ai engineer",
+  "llm agents & rag",
+  "ml inference",
   "full-stack developer",
-  "platform engineer",
-  "devops engineer",
-  "ml engineer",
 ];
 
 const TYPING_ROLE_DELAY = 90;
@@ -164,12 +164,12 @@ export const Hero = () => {
             <span className="hidden sm:inline text-[var(--ink-faint)]">·</span>
             <span className="hidden sm:inline">tty: /dev/web</span>
             <span className="hidden md:inline text-[var(--ink-faint)]">·</span>
-            <span className="hidden md:inline text-[var(--amber-dim)]">REV 3.1</span>
+            <span className="hidden md:inline text-[var(--amber-dim)]">REV 3.2</span>
           </span>
           <span className="hidden items-center gap-3 sm:flex">
             <span className="industrial-marker">UNIT / D-01</span>
             <span className="text-[var(--ink-faint)]">·</span>
-            <span className="text-[var(--ink-dim)]">2026-06-07 · v3.1</span>
+            <span className="text-[var(--ink-dim)]">2026-12-26 · v3.2</span>
           </span>
         </div>
       </div>
@@ -187,7 +187,7 @@ export const Hero = () => {
             <span className="text-[var(--ink-muted)]">SECTION&nbsp;ZERO&nbsp;·&nbsp;LANDING</span>
           </p>
           <p
-            className="industrial-marker animate-hero-rise"
+            className="industrial-marker hidden animate-hero-rise sm:block"
             style={{ animationDelay: "40ms" }}
           >
             <span className="signal-green">●&nbsp;OK</span>
@@ -225,8 +225,8 @@ export const Hero = () => {
             I build production systems at the seam of{" "}
             <span className="text-[var(--amber)]">ML</span>,{" "}
             <span className="text-[var(--amber)]">web</span>, and{" "}
-            <span className="text-[var(--amber)]">infrastructure</span>. Currently reducing
-            p95 latency on decoupled inference services at Codeacious.
+            <span className="text-[var(--amber)]">infrastructure</span>. Currently an AI
+            Engineer at Codeacious, shipping inference services, LLM agents and computer vision.
           </p>
 
           <p
@@ -256,7 +256,7 @@ export const Hero = () => {
             </a>
             <a
               ref={secondaryRef}
-              href="/Sanket_Chauhan_Resume.pdf"
+              href={`${import.meta.env.BASE_URL}Sanket_Chauhan_Resume.pdf`}
               target="_blank"
               rel="noreferrer"
               className="group inline-flex items-center gap-2 border border-[var(--rule-bright)] px-4 py-2 font-mono text-[13px] uppercase tracking-[0.12em] text-[var(--ink)] transition-all duration-200 hover:border-[var(--amber)] hover:text-[var(--amber)]"
@@ -277,22 +277,18 @@ export const Hero = () => {
             className="mt-10 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-[var(--rule)] pt-6 font-mono text-[12px] sm:grid-cols-4 animate-hero-rise"
             style={{ animationDelay: "620ms" }}
           >
-            <Stat k="services" value={<><Counter to={9} />+</>} hint="shipped to prod" />
             <Stat
               k="p95 cut"
-              value={<><Counter to={45} suffix="%" /></>}
-              hint="inference gateway"
+              value={<Counter to={45} suffix="%" />}
+              hint="inference service"
               highlight
             />
-            <Stat
-              k="commits"
-              value={<><Counter to={1240} duration={1800} /></>}
-              hint="last 12 months"
-            />
+            <Stat k="docker builds" value={<Counter to={65} suffix="%" />} hint="faster with uv" />
+            <Stat k="projects" value={<Counter to={projects.length} />} hint="listed below" />
             <Stat
               k="status"
               value={<span className="text-[var(--ok)]">open to offers</span>}
-              hint="summer 2026"
+              hint="full-time"
             />
           </div>
         </div>
@@ -354,13 +350,13 @@ export const Hero = () => {
               </li>
               <li>
                 <a
-                  href="https://linkedin.com/in/sanket-chauhan-2b8511285"
+                  href="https://www.linkedin.com/in/sanket-chauhan-2b8511285"
                   target="_blank"
                   rel="noreferrer"
                   className="group flex items-center gap-2 px-3 py-2 text-[var(--ink-dim)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--amber)]"
                 >
                   <Linkedin className="h-3.5 w-3.5" />
-                  <span className="flex-1">linkedin.com/sanketchauhan</span>
+                  <span className="flex-1">in/sanket-chauhan-2b8511285</span>
                   <ArrowRight className="h-3 w-3 -translate-x-2 opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
                 </a>
               </li>

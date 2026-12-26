@@ -1,4 +1,4 @@
-export type ProjectStatus = "shipping" | "building" | "archived";
+export type ProjectStatus = "live" | "building" | "source";
 
 export interface Project {
   /** github repo path e.g. Sane219/meeting-copilot */
@@ -6,137 +6,171 @@ export interface Project {
   title: string;
   /** One-line position. Will be the visual lead. */
   tagline: string;
-  /** Two-to-three sentence body. Fits in 6 lines max. */
+  /** Two-to-three sentence body. */
   description: string;
-  /** Tech stack — no more than 5 entries. */
+  /** Tech stack, no more than 5 entries. */
   stack: string[];
   /** Primary language displayed in the meta column. */
-  language: { name: string; color: string };
+  language: string;
+  /** live = has a public demo, building = in progress, source = code only. */
   status: ProjectStatus;
-  /** Visual only — derived locally. */
+  /** Short sha of the latest commit on the default branch. */
   hash: string;
-  /** ISO date for the latest commit surfaced by the API. */
-  date: string;
-  /** ISO yyyy-mm-dd for display in git log. */
+  /** Date of that commit, yyyy-mm-dd. */
   dateDisplay: string;
   repo: string;
   live?: string;
-  /** Whether the project is "headline" — wider card in the grid. */
+  /** Whether the project is the headline card. */
   featured?: boolean;
 }
 
 export const projects: Project[] = [
   {
+    slug: "Sane219/legoOS",
+    title: "legoOS",
+    tagline: "Self-hosted operating system for AI agents.",
+    description:
+      "Build agents, wire them into visual DAG workflows, connect MCP servers and apps, and ground them in RAG knowledge bases. Rust (Axum) backend, Next.js frontend, and local or cloud LLMs behind one interface.",
+    stack: ["rust", "axum", "next.js", "postgresql", "qdrant"],
+    language: "Rust",
+    status: "building",
+    hash: "c8fc25e",
+    dateDisplay: "2026-08-02",
+    repo: "https://github.com/Sane219/legoOS",
+    featured: true,
+  },
+  {
+    slug: "Sane219/kylpup",
+    title: "Klypup",
+    tagline: "Agentic investment research dashboard.",
+    description:
+      "Ask a question in plain English and an agentic flow combines market data, news sentiment and SEC filing search into a structured note with cited sources. Multi-tenant, with role-based access control.",
+    stack: ["react", "fastapi", "supabase", "pgvector", "agents"],
+    language: "JavaScript",
+    status: "live",
+    hash: "486fa91",
+    dateDisplay: "2026-07-02",
+    repo: "https://github.com/Sane219/kylpup",
+    live: "https://kylpup.vercel.app",
+  },
+  {
+    slug: "Sane219/OmniVault",
+    title: "OmniVault",
+    tagline: "PDFs in, interactive knowledge graphs out.",
+    description:
+      "Upload a PDF and a Hatchet worker turns it into a navigable knowledge graph with Gemini. Then chat with an assistant that answers from the graph, focused on whichever node you pick.",
+    stack: ["next.js", "robyn", "hatchet", "supabase", "gemini"],
+    language: "TypeScript",
+    status: "live",
+    hash: "3a6f337",
+    dateDisplay: "2026-05-17",
+    repo: "https://github.com/Sane219/OmniVault",
+    live: "https://omni-vault-web.vercel.app",
+  },
+  {
+    slug: "Sane219/SlackBot",
+    title: "SlackBot",
+    tagline: "Drafts your Slack status updates; you approve them.",
+    description:
+      "Local Rust daemon that reads your own Slack and GitHub activity on a schedule and drafts the morning, midday and end-of-day posts. Drafts wait in an inbox for approval unless you turn on auto-send.",
+    stack: ["rust", "slack api", "github api", "llm"],
+    language: "Rust",
+    status: "source",
+    hash: "5aa137a",
+    dateDisplay: "2026-10-03",
+    repo: "https://github.com/Sane219/SlackBot",
+  },
+  {
+    slug: "Sane219/lexis-local",
+    title: "LexisLocal",
+    tagline: "100% offline PDF intelligence for the desktop.",
+    description:
+      "Ask questions about your PDFs and jump to the page behind each answer. Embedded SurrealDB vector search and a bundled llama.cpp server mean no cloud, API keys or telemetry.",
+    stack: ["tauri 2", "rust", "react", "surrealdb", "llama.cpp"],
+    language: "TypeScript",
+    status: "source",
+    hash: "cbef886",
+    dateDisplay: "2026-07-11",
+    repo: "https://github.com/Sane219/lexis-local",
+  },
+  {
     slug: "Sane219/meeting-copilot",
     title: "meeting-copilot",
     tagline: "Local-first agentic copilot for meetings.",
     description:
-      "Captures mic + system audio, transcribes with faster-whisper, diarizes with pyannote, and runs a tool-using phi-4-mini agent on a RAG index of prior meetings. Fully local via Ollama; no meeting data leaves the machine.",
-    stack: ["python", "faster-whisper", "pyannote", "ollama", "rag"],
-    language: { name: "Python", color: "#ffb454" },
-    status: "building",
-    hash: "a7f1c3d",
-    date: "2026-06",
-    dateDisplay: "2026-06-04",
+      "A Chrome extension captures tab audio, faster-whisper transcribes, pyannote separates speakers, and a LangGraph agent extracts decisions and follow-ups. Everything runs on your machine.",
+    stack: ["python", "fastapi", "langgraph", "ollama", "next.js"],
+    language: "Python",
+    status: "source",
+    hash: "dd6ed2b",
+    dateDisplay: "2026-06-07",
     repo: "https://github.com/Sane219/meeting-copilot",
-    featured: true,
   },
   {
     slug: "Sane219/ForgeOps",
     title: "ForgeOps",
-    tagline: "Opinionated platform toolkit for shipping to Kubernetes.",
+    tagline: "Internal developer platform with an AI copilot.",
     description:
-      "Reusable Kustomize overlays, ArgoCD application sets, and a Robyn-based admission webhook that enforces a shipping label policy on PRs. Built to cut new-service lead time from days to one PR.",
-    stack: ["kubernetes", "argo", "kustomize", "robyn", "edgedb"],
-    language: { name: "Python", color: "#ffb454" },
-    status: "shipping",
-    hash: "9d2e8b4",
-    date: "2026-04",
-    dateDisplay: "2026-04-22",
+      "Teams pick a service template and get Dockerfiles, Kubernetes manifests, Helm values, CI pipelines and ArgoCD apps. Early MVP: scanners, metrics and rollouts sit behind provider interfaces with mock adapters.",
+    stack: ["nestjs", "next.js", "prisma", "kubernetes", "argocd"],
+    language: "TypeScript",
+    status: "building",
+    hash: "2304a20",
+    dateDisplay: "2026-06-01",
     repo: "https://github.com/Sane219/ForgeOps",
   },
   {
     slug: "Sane219/SyntaxAgent",
     title: "SyntaxAgent",
-    tagline: "Codebase-aware agent that ships patches, not suggestions.",
+    tagline: "Self-hosted AI reviewer for GitHub pull requests.",
     description:
-      "Reads your repo, builds a tree-sitter index of the call graph, and proposes a unified diff that respects existing abstractions. Built on top of LangGraph with cost-bounded tool routing.",
-    stack: ["python", "tree-sitter", "langgraph", "ollama"],
-    language: { name: "Python", color: "#ffb454" },
-    status: "shipping",
-    hash: "4b8a0f1",
-    date: "2026-03",
-    dateDisplay: "2026-03-15",
+      "A webhook service that reviews each PR with any OpenAI-compatible LLM. Returns the review, a ready-to-paste fix prompt and a Mermaid diagram of the change.",
+    stack: ["python", "fastapi", "vllm", "github webhooks"],
+    language: "Python",
+    status: "source",
+    hash: "3e7cf60",
+    dateDisplay: "2026-04-04",
     repo: "https://github.com/Sane219/SyntaxAgent",
   },
   {
-    slug: "Sane219/OmniVault",
-    title: "OmniVault",
-    tagline: "Self-hosted secrets manager with hardware key attestation.",
+    slug: "Sane219/TAXBOT",
+    title: "TaxBot 2025",
+    tagline: "Indian income tax assistant.",
     description:
-      "AES-256-GCM vault sealed by a FIDO2 resident key. Reads/writes the encrypted store over a gRPC API and ships a tauri-based operator console for desktop use.",
-    stack: ["rust", "tauri", "grpc", "fido2"],
-    language: { name: "Rust", color: "#f74e00" },
-    status: "building",
-    hash: "2c1f7e9",
-    date: "2026-02",
-    dateDisplay: "2026-02-19",
-    repo: "https://github.com/Sane219/OmniVault",
+      "Calculates tax under the New Tax Regime for FY 2024-25 and 2025-26 across salaried, freelance, business, rental and investor income, with Section 87A rebate logic and PDF reports.",
+    stack: ["python", "streamlit", "pandas", "plotly"],
+    language: "Python",
+    status: "live",
+    hash: "e16bc73",
+    dateDisplay: "2025-07-09",
+    repo: "https://github.com/Sane219/TAXBOT",
+    live: "https://taxbot1.streamlit.app/",
   },
   {
     slug: "Sane219/RAD-Knowledge-Assistant",
-    title: "RAD",
-    tagline: "Retrieval-augmented knowledge assistant for ops docs.",
+    title: "RAG Knowledge Assistant",
+    tagline: "Grounded answers from your own documents.",
     description:
-      "Indexes a Confluence/Notion dump into a FAISS store, ranks with sentence-transformers, and answers with a BART model served behind a FastAPI. Skips hallucination with answer-evidence span validation.",
-    stack: ["python", "fastapi", "faiss", "bart", "rag"],
-    language: { name: "Python", color: "#ffb454" },
-    status: "shipping",
-    hash: "6e3c2a5",
-    date: "2025-11",
-    dateDisplay: "2025-11-08",
+      "Upload PDF, DOCX or TXT files, search them with FAISS, and get LLM answers that cite their sources.",
+    stack: ["python", "faiss", "rag", "streamlit"],
+    language: "Python",
+    status: "source",
+    hash: "0011c52",
+    dateDisplay: "2025-08-11",
     repo: "https://github.com/Sane219/RAD-Knowledge-Assistant",
   },
   {
     slug: "Sane219/Ai-Powered-Legal-Summarizer",
-    title: "Legal-Summarizer",
-    tagline: "Long-context summarization of legal briefs and contracts.",
+    title: "Legal Summarizer",
+    tagline: "Summaries and risk flags for legal documents.",
     description:
-      "Custom dataset of 12k filings used to fine-tune Legal-BERT and a BART head. Streamlit front-end with PDF upload, span-level citations, and a fact-check layer that flags unsupported claims.",
-    stack: ["python", "legal-bert", "bart", "spacy", "streamlit"],
-    language: { name: "Python", color: "#ffb454" },
-    status: "shipping",
-    hash: "0f5d8b2",
-    date: "2025-09",
-    dateDisplay: "2025-09-21",
+      "Extractive and abstractive summarization with Legal-BERT and BART, plus clause classification and clause risk levels, in a Streamlit app.",
+    stack: ["python", "legal-bert", "bart", "streamlit"],
+    language: "Python",
+    status: "live",
+    hash: "f66f360",
+    dateDisplay: "2025-08-30",
     repo: "https://github.com/Sane219/Ai-Powered-Legal-Summarizer",
-  },
-  {
-    slug: "Sane219/NutriBot",
-    title: "NutriBot",
-    tagline: "Conversational diet planner grounded in a real food graph.",
-    description:
-      "Chat interface that turns a goal + dietary constraints into a 7-day plan, grounded in a FDC-derived food graph. Uses a LangGraph tool router to keep the model honest about calories and macros.",
-    stack: ["python", "langgraph", "rag", "streamlit"],
-    language: { name: "Python", color: "#ffb454" },
-    status: "archived",
-    hash: "3a8b1c4",
-    date: "2025-06",
-    dateDisplay: "2025-06-14",
-    repo: "https://github.com/Sane219/NutriBot",
-  },
-  {
-    slug: "Sane219/ATS-resume",
-    title: "ats-resume",
-    tagline: "Resume parser + scorer that mirrors an ATS pipeline.",
-    description:
-      "Parses a PDF resume into a structured JSON, scores it against a job description using TF-IDF + span overlap, and surfaces a redline of the gaps. Saves the cost of a paid review pass.",
-    stack: ["python", "spacy", "streamlit", "docker"],
-    language: { name: "Python", color: "#ffb454" },
-    status: "archived",
-    hash: "5c0a9d2",
-    date: "2025-04",
-    dateDisplay: "2025-04-02",
-    repo: "https://github.com/Sane219/ATS-resume",
+    live: "https://lawtool.streamlit.app/",
   },
 ];

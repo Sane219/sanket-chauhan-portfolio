@@ -41,7 +41,7 @@ const ITEMS: PaletteItem[] = [
     hint: "open pdf",
     icon: FileText,
     group: "action",
-    action: openExternal("/Sanket_Chauhan_Resume.pdf"),
+    action: openExternal(`${import.meta.env.BASE_URL}Sanket_Chauhan_Resume.pdf`),
     keywords: "cv download",
   },
   {
@@ -76,11 +76,11 @@ const ITEMS: PaletteItem[] = [
   },
   {
     id: "ext-linkedin",
-    label: "linkedin.com/in/sanketchauhan",
+    label: "linkedin.com/in/sanket-chauhan-2b8511285",
     hint: "↗ external",
     icon: Linkedin,
     group: "external",
-    action: openExternal("https://linkedin.com/in/sanket-chauhan-2b8511285"),
+    action: openExternal("https://www.linkedin.com/in/sanket-chauhan-2b8511285"),
   },
   {
     id: "ext-leetcode",

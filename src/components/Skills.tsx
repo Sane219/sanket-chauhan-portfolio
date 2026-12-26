@@ -23,11 +23,32 @@ interface SkillBranch {
 
 const BRANCHES: SkillBranch[] = [
   {
-    name: "ml",
-    description: "models i actually train or serve, not just import",
+    name: "ai",
+    description: "agents, retrieval and the models behind them",
     items: [
+      { name: "llm agents · langgraph", level: "daily" },
+      { name: "rag · embeddings", level: "daily" },
       {
-        name: "pytorch",
+        name: "vllm · ollama · llama.cpp",
+        level: "proficient",
+        preview: [
+          "$ vllm serve phi-4-mini --tp 1 --max-model-len 8192",
+          "INFO  loaded weights in 1.42s",
+          "INFO  serving at http://0.0.0.0:8000",
+          "INFO  warmup ok  ·  p50 18ms  p95 84ms",
+        ],
+      },
+      {
+        name: "transformers · bert",
+        level: "proficient",
+        preview: [
+          "from transformers import AutoModel",
+          "model = AutoModel.from_pretrained('bert-base-uncased')",
+          "model.gradient_checkpointing_enable()",
+        ],
+      },
+      {
+        name: "pytorch · tensorflow",
         level: "proficient",
         preview: [
           "$ python train.py --bs 32 --lr 3e-5",
@@ -37,42 +58,18 @@ const BRANCHES: SkillBranch[] = [
           "✓ checkpoint saved → runs/v8/last.pt",
         ],
       },
-      {
-        name: "transformers",
-        level: "proficient",
-        preview: [
-          "from transformers import AutoModel",
-          "model = AutoModel.from_pretrained('legal-bert-base')",
-          "model.gradient_checkpointing_enable()",
-          "→ params: 110.5M · grad-ckpt: on",
-        ],
-      },
-      { name: "legal-bert · bart", level: "proficient" },
-      {
-        name: "vllm · ollama",
-        level: "proficient",
-        preview: [
-          "$ vllm serve phi-4-mini --tp 1 --max-model-len 8192",
-          "INFO  loaded weights in 1.42s",
-          "INFO  serving at http://0.0.0.0:8000",
-          "INFO  warmup ok  ·  p50 18ms  p95 84ms",
-        ],
-      },
-      { name: "faiss · rag", level: "daily" },
-      { name: "spacy · nltk", level: "proficient" },
-      { name: "langgraph", level: "familiar", note: "shipping SyntaxAgent on top" },
+      { name: "opencv · mediapipe", level: "proficient" },
+      { name: "gemini · openai · groq apis", level: "proficient" },
     ],
   },
   {
     name: "systems",
-    description: "what i reach for when things have to be reliable",
+    description: "languages and backends",
     items: [
       { name: "python", level: "daily" },
-      { name: "typescript", level: "daily" },
-      { name: "rust", level: "familiar", note: "comfortable reading, slow writing" },
-      { name: "go", level: "familiar" },
+      { name: "typescript · javascript", level: "daily" },
       {
-        name: "fastapi",
+        name: "fastapi · robyn",
         level: "proficient",
         preview: [
           "@app.post('/infer')",
@@ -81,16 +78,18 @@ const BRANCHES: SkillBranch[] = [
           "uvicorn  ·  4 workers  ·  uvloop",
         ],
       },
-      { name: "nestjs", level: "proficient" },
-      { name: "next.js 15", level: "proficient" },
+      { name: "nestjs · node.js", level: "proficient" },
+      { name: "rust", level: "familiar" },
+      { name: "java · c++", level: "familiar" },
     ],
   },
   {
     name: "infra",
-    description: "where i spend more weekends than i should",
+    description: "deploying it and keeping it running",
     items: [
+      { name: "docker", level: "daily" },
       {
-        name: "kubernetes",
+        name: "kubernetes · rancher",
         level: "proficient",
         preview: [
           "$ kubectl rollout status deploy/inference-gw",
@@ -99,32 +98,33 @@ const BRANCHES: SkillBranch[] = [
           "  3/3 ready  ·  rollout complete  ✓",
         ],
       },
-      { name: "argo cd", level: "proficient" },
-      { name: "kustomize", level: "proficient" },
-      { name: "docker · compose", level: "daily" },
-      { name: "kafka", level: "familiar" },
-      { name: "edgedb", level: "familiar" },
-      { name: "robyn", level: "familiar", note: "build ForgeOps webhooks on it" },
+      { name: "aws", level: "proficient" },
+      { name: "kafka", level: "proficient" },
+      { name: "github actions · ci/cd", level: "proficient" },
+      { name: "linux · bash", level: "daily" },
     ],
   },
   {
-    name: "tooling",
-    description: "things that make the day-to-day bearable",
+    name: "data",
+    description: "where the state lives",
     items: [
-      {
-        name: "git · gh",
-        level: "daily",
-        preview: [
-          "$ gh pr create --fill --draft",
-          "https://github.com/Sane219/ForgeOps/pull/142",
-          "✓ opened as draft  ·  reviewers requested",
-        ],
-      },
-      { name: "tmux · vim", level: "daily" },
-      { name: "obsidian", level: "daily" },
-      { name: "playwright", level: "proficient" },
-      { name: "tailwind · radix", level: "proficient" },
-      { name: "tanstack query", level: "proficient" },
+      { name: "postgresql · supabase", level: "proficient" },
+      { name: "mongodb", level: "proficient" },
+      { name: "redis", level: "proficient" },
+      { name: "faiss · pgvector", level: "proficient" },
+      { name: "pandas · numpy", level: "proficient" },
+      { name: "power bi · plotly", level: "proficient" },
+    ],
+  },
+  {
+    name: "frontend",
+    description: "what people actually see",
+    items: [
+      { name: "react · next.js", level: "proficient" },
+      { name: "tailwind · shadcn/ui", level: "proficient" },
+      { name: "tanstack query · zustand", level: "proficient" },
+      { name: "tauri", level: "familiar" },
+      { name: "streamlit", level: "proficient" },
     ],
   },
 ];

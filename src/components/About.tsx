@@ -9,32 +9,32 @@ const README = `# sanket chauhan
 > engineer who treats the model as part of the system,
 > not a layer you bolt on at the end.
 
-i ship things that survive a second user and a second year.
-i write the boring stuff — schemas, retries, dashboards,
-dead-letter queues — because that's where production lives.
+i build inference services, llm agents and computer vision
+features, and the kafka, kubernetes and react around them.
 
-currently:  reducing p95 latency on inference services
-past:       legal-bert fine-tunes, k8s platform work, ed-tech ml
-looking:    summer 2026 swe / ml intern roles`;
+currently:  ai engineer at codeacious, since jan 2026
+before:     nlp & ai agents at cantilever, ai agents at ibm
+building:   legoOS, a self-hosted platform for ai agents`;
 
 const STATS: ReadonlyArray<[string, string]> = [
-  ["degree", "b.tech computer science"],
-  ["cgpa", "8.20 / 10.00"],
-  ["internships", "3 × production teams"],
-  ["stack", "python · ts · k8s · rust"],
-  ["based_in", "new delhi, in (utc+5:30)"],
+  ["degree", "b.tech ai & data science"],
+  ["school", "mait delhi, 2022 – 2026"],
+  ["gpa", "8.20 / 10.00"],
+  ["role", "ai engineer @ codeacious"],
+  ["stack", "python · ts · k8s · kafka"],
+  ["based_in", "ghaziabad, in (utc+5:30)"],
   ["languages", "english, hindi"],
 ];
 
 const CERTS = [
   { name: "power-bi data modelling", issuer: "microsoft" },
-  { name: "chatgpt prompt engineering", issuer: "deeplearning.ai" },
-  { name: "data structures & algorithms", issuer: "iit-style coursework" },
+  { name: "chatgpt prompt engineering", issuer: "certificate" },
+  { name: "data structures & algorithms", issuer: "certificate" },
   { name: "google analytics", issuer: "google" },
 ];
 
 const ACHIEVEMENTS = [
-  { name: "50 days badge — 2025", source: "leetcode" },
+  { name: "100 days badge, 2025", source: "leetcode" },
   { name: "top performer", source: "big shot mock stock competition" },
 ];
 
@@ -52,7 +52,7 @@ export const About = () => {
       <div className="mx-auto max-w-6xl px-4">
         <SectionHeader
           title="cat README.md"
-          right="6 lines · 482 bytes"
+          right={`${README.split("\n").length} lines · ${README.length} bytes`}
           id="about-title"
         />
 

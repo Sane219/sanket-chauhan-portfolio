@@ -60,15 +60,13 @@ export const Contact = () => {
       return;
     }
     if (!emailConfigured) {
-      // No real backend — run the visual sequence anyway so the
-      // page still shows what success looks like.
-      setPhase({ kind: "active", step: 0 });
-      await new Promise((r) => setTimeout(r, TRANSMIT_STEPS.length * 380 + 200));
-      setPhase({ kind: "error", message: "no env config — set VITE_EMAILJS_* to enable sending" });
+      // No email backend: open the visitor's mail app with the message filled in.
+      const subject = encodeURIComponent(`Portfolio message from ${form.name}`);
+      const body = encodeURIComponent(`${form.message}\n\n${form.name}\n${form.email}`);
+      window.location.href = `mailto:sanketchauhan0987@gmail.com?subject=${subject}&body=${body}`;
       toast({
-        title: "email service not configured",
-        description: "add VITE_EMAILJS_* env vars to enable sending",
-        variant: "destructive",
+        title: "opening your mail app",
+        description: "nothing opened? write to sanketchauhan0987@gmail.com",
       });
       return;
     }
@@ -165,9 +163,7 @@ export const Contact = () => {
                         ? "text-[var(--ok)]"
                         : sending
                           ? "text-[var(--amber)]"
-                          : emailConfigured
-                            ? "text-[var(--ok)]"
-                            : "text-[var(--alert)]"
+                          : "text-[var(--ok)]"
                     )}
                   >
                     {done
@@ -176,7 +172,7 @@ export const Contact = () => {
                         ? "transmitting"
                         : emailConfigured
                           ? "transmitter ready"
-                          : "no env config (visual only)"}
+                          : "sends from your mail app"}
                   </span>
                 </span>
                 <button
@@ -227,13 +223,13 @@ export const Contact = () => {
                 />
                 <ContactRow
                   icon={Linkedin}
-                  href="https://linkedin.com/in/sanket-chauhan-2b8511285"
-                  label="linkedin.com/sanketchauhan"
+                  href="https://www.linkedin.com/in/sanket-chauhan-2b8511285"
+                  label="in/sanket-chauhan-2b8511285"
                   external
                 />
                 <li className="flex items-center gap-3 px-3 py-2.5 text-[var(--ink-dim)]">
                   <MapPin className="h-3.5 w-3.5" />
-                  <span>new delhi, in · utc+5:30</span>
+                  <span>ghaziabad, in · utc+5:30</span>
                 </li>
               </ul>
             </TerminalChrome>
@@ -248,8 +244,8 @@ export const Contact = () => {
               <div className="p-3 font-mono text-[12px] leading-[1.8] text-[var(--ink-dim)]">
                 <p>
                   <span className="text-[var(--ink-faint)]">→</span> open to{" "}
-                  <span className="text-[var(--ink)]">summer 2026 swe / ml</span> internships and
-                  full-time conversations.
+                  <span className="text-[var(--ink)]">full-time ai engineering</span> roles and
+                  conversations.
                 </p>
                 <p className="mt-2">
                   <span className="text-[var(--ink-faint)]">→</span> typical response time:{" "}
