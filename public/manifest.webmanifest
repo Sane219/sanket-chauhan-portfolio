@@ -1,0 +1,12 @@
+{
+  "name": "Sanket Chauhan, AI Engineer",
+  "short_name": "Sanket",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#f6b794",
+  "background_color": "#f6b794",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
