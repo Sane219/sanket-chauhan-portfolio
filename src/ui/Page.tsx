@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
 import type { Command } from "@/scene/world";
 import { Dawn } from "./Dawn";
+import { Gap } from "./Gap";
 import { Pattern } from "./Pattern";
 import { Powers } from "./Powers";
 import { Signal } from "./Signal";
@@ -11,6 +12,8 @@ import { Work } from "./Work";
 export interface PageProps {
   /** True once the 3D scene is drawing. The page must stand on its own without it. */
   live: boolean;
+  /** True when the 3D scene is running or on its way, so the page makes room for the fight. */
+  story: boolean;
   dispatch: (command: Command) => void;
   scrollTo: (target: string) => void;
   /** Switches the whole site to the hacker theme. */
@@ -26,7 +29,7 @@ const SHORTCUTS = "sanket-chauhan-portfolio:shortcuts";
 /** The same condition that shows the hint, so nobody meets a shortcut they cannot see or switch off. */
 const KEYBOARD = "(pointer: fine) and (min-width: 760px)";
 
-export function Page({ live, dispatch, scrollTo, onNight }: PageProps) {
+export function Page({ live, story, dispatch, scrollTo, onNight }: PageProps) {
   const [flat, setFlat] = useState(false);
   const [shortcuts, setShortcuts] = useState(true);
   const main = useRef<HTMLElement>(null);
@@ -78,10 +81,15 @@ export function Page({ live, dispatch, scrollTo, onNight }: PageProps) {
     e.preventDefault();
     go(route);
   };
+  const skip = (e: React.MouseEvent, target: string) => {
+    e.preventDefault();
+    scrollTo(target);
+    main.current?.querySelector<HTMLElement>(target)?.focus({ preventScroll: true });
+  };
   const pressResume = () => dispatch({ type: "press", key: "R" });
 
   return (
-    <main className="page" data-live={live} ref={main}>
+    <main className="page" data-live={live} data-story={story} ref={main}>
       <header className="nav cloth">
         <nav aria-label="Main">
           <a className="link" href={profile.resume} target="_blank" rel="noreferrer" onClick={pressResume}>Resume</a>
@@ -103,13 +111,13 @@ export function Page({ live, dispatch, scrollTo, onNight }: PageProps) {
         </button>
       </header>
       <Dawn onResume={pressResume} onProjects={travel("p")} shortcuts={shortcuts} onShortcuts={chooseShortcuts} />
-      <div className="gap" data-gap="rise" />
+      <Gap says="This is Null. It breaks keyboards." next="#story" onSkip={skip} />
       <Story />
-      <div className="gap" data-gap="strike" />
+      <Gap says="He hits back." next="#powers" onSkip={skip} />
       <Powers />
-      <div className="gap" data-gap="thread" />
+      <Gap says="Null tears a thread out of the cape." next="#projects" onSkip={skip} />
       <Work dispatch={dispatch} />
-      <div className="gap" data-gap="knot" />
+      <Gap says="One thread is enough to tie it up." next="#contact" onSkip={skip} />
       <Signal dispatch={dispatch} />
       <Pattern open={flat} onClose={() => setFlat(false)} />
     </main>

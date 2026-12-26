@@ -25,7 +25,7 @@ export function Powers() {
     { scope: ref },
   );
   return (
-    <section data-act="powers" id="powers" className="powers" ref={ref} aria-labelledby="powers-title">
+    <section data-act="powers" id="powers" className="powers" ref={ref} tabIndex={-1} aria-labelledby="powers-title">
       <Backdrop act="powers" />
       <h2 id="powers-title" className="tape cloth gold">Powers</h2>
       <ul>

@@ -74,7 +74,7 @@ export function Story() {
   );
 
   return (
-    <section data-act="story" id="story" className="story" ref={ref} aria-labelledby="story-title">
+    <section data-act="story" id="story" className="story" ref={ref} tabIndex={-1} aria-labelledby="story-title">
       <Backdrop act="story" />
       <div className="quilt">
         <h2 id="story-title" className="tape cloth gold">Experience</h2>

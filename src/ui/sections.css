@@ -40,24 +40,36 @@
 .flat-button svg { transition: rotate 0.6s var(--out), scale 0.6s var(--out); }
 .flat-button:hover svg { rotate: -8deg; scale: 1.25 1.05; }
 
-/* Dawn */
-.dawn { min-height: 100svh; }
-/* Open sky between two sections, where the fight plays. */
-.gap { height: 240svh; }
-.first { min-height: 100svh; padding: 5.5rem var(--gutter) 3rem; display: flex; flex-direction: column; justify-content: center; gap: 2.6rem; }
+/* Dawn: the name stands on the stone, and a linen hem closes the foot of the screen. */
+.first { min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; }
 .name {
-  font: 850 clamp(4.2rem, min(13.4vw, 27svh), 15rem) / 0.84 var(--body);
-  letter-spacing: -0.055em; margin-left: -0.05em; color: #fff6e6;
-  text-shadow: 0 0.02em 0.32em rgb(12 14 44 / 0.45);
+  font: 880 clamp(4.6rem, min(14.6vw, 29svh), 17rem) / 0.8 var(--body);
+  letter-spacing: -0.06em; margin: 0 0 0.14em -0.06em; padding-inline: var(--gutter); color: #fff6e6;
+  text-shadow: 0 0.015em 0.05em rgb(12 14 44 / 0.5), 0 0.03em 0.4em rgb(12 14 44 / 0.55);
 }
 .name span { display: block; }
-.intro { width: fit-content; max-width: 36rem; padding: 1.6rem 2rem 1.8rem; box-shadow: 0 26px 30px -20px rgb(28 21 51 / 0.6); }
-.pitch { font-size: clamp(1.2rem, 1.6vw, 1.45rem); line-height: 1.4; font-weight: 500; }
-.actions { display: flex; flex-wrap: wrap; gap: 1.1rem; margin-top: 1.6rem; }
-.keys { display: none; margin-top: 1.7rem; font-size: 1rem; }
-@media (pointer: fine) and (min-width: 760px) { .keys { display: block; } }
+.hem {
+  position: relative; display: grid; grid-template-columns: minmax(0, 34rem) auto auto 1fr; align-items: center; gap: 1rem 2.4rem;
+  padding: 1.35rem var(--gutter) 1.45rem; box-shadow: 0 -20px 40px -18px rgb(28 21 51 / 0.55);
+}
+.hem::before { content: ""; position: absolute; inset: 6px 0 auto; border-top: 2px dashed var(--crimson); opacity: 0.75; }
+.pitch { font-size: clamp(1.12rem, 1.45vw, 1.35rem); line-height: 1.36; font-weight: 560; }
+.actions { display: flex; flex-wrap: wrap; gap: 1.1rem; }
+.keys { display: none; font-size: 0.98rem; line-height: 1.7; max-width: 12rem; }
+.cue, .cue-thread { display: none; }
+.page[data-story="true"] .cue { display: block; justify-self: end; margin-right: 3.4rem; font-weight: 700; color: #8c0f24; white-space: nowrap; }
+.page[data-story="true"] .cue-thread { display: block; position: absolute; z-index: 1; right: var(--gutter); top: 1.2rem; width: 2.6rem; height: 95svh; overflow: visible; pointer-events: none; }
+.cue-thread path { fill: none; stroke: var(--gold); stroke-width: 4; vector-effect: non-scaling-stroke; stroke-linecap: round; filter: drop-shadow(0 2px 1px rgb(28 21 51 / 0.55)); }
+@media (pointer: fine) and (min-width: 1240px) { .keys { display: block; } }
 .keys .link { border: 0; cursor: pointer; font-size: inherit; background-color: transparent; }
 kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 4px; background: #ddd3c2; color: var(--ink); box-shadow: 0 2px 0 #6d6458; }
+
+/* Open sky between two sections, where the fight plays. */
+.gap { display: none; }
+.page[data-story="true"] .gap { display: block; height: 240svh; padding: 60svh var(--gutter) 0; }
+.caption { position: sticky; top: calc(100svh - 6.6rem); width: fit-content; display: flex; align-items: baseline; gap: 1.8rem; padding: 0.85rem 1.5rem 1rem; box-shadow: 0 20px 26px -16px rgb(10 16 48 / 0.7); }
+.caption p { font-size: clamp(1.15rem, 1.7vw, 1.5rem); font-weight: 680; line-height: 1.3; }
+.caption .link { flex: none; }
 
 /* Story */
 .story { padding: 12svh var(--gutter) 10svh; }
@@ -190,8 +202,10 @@ kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 
 .copy:hover { border-style: solid; }
 .copy:active { translate: 0 2px; }
 
-@media (orientation: portrait) {
-  .first { justify-content: space-between; }
+@media (max-width: 1239px) {
+  .hem { grid-template-columns: minmax(0, 1fr) auto; }
+  .page[data-story="true"] .cue { grid-column: 1; grid-row: 2; justify-self: start; }
+  .page[data-story="true"] .cue-thread { top: calc(100% - 2.6rem); }
 }
 @media (min-width: 1081px) {
   .quilt .tape { margin-left: -4rem; }
@@ -208,9 +222,9 @@ kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 
   .flat-button { padding-inline: 0.8rem; }
   .night-button { padding-inline: 0.8rem 0.9rem; }
   .nav button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .first { justify-content: space-between; padding-bottom: 1.4rem; }
-  .intro { padding: 1.3rem 1.4rem 1.6rem; }
-  .name { font-size: min(23.5vw, 24svh); }
+  .hem { grid-template-columns: 1fr; gap: 0.9rem; padding-block: 1.3rem 1rem; }
+  .page[data-story="true"] .cue { grid-row: auto; }
+  .name { font-size: min(25vw, 24svh); }
   .powers .tape { margin-left: var(--gutter); }
   .pair { grid-template-columns: 1fr; }
   .pair .bolt + .bolt { border-top: 2px dashed var(--gold); }

@@ -56,6 +56,12 @@ function Day({ onNight }: { onNight: () => void }) {
     };
   }, []);
 
+  const story = stage.kind !== "still";
+  useEffect(() => {
+    // Making room for the fight moved the section that the address points at.
+    if (story && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, [story]);
+
   const dispatch = useCallback((c: Command) => driver.current?.dispatch(c), []);
   const scrollTo = useCallback((target: string) => {
     if (driver.current) driver.current.scrollTo(target);
@@ -83,7 +89,7 @@ function Day({ onNight }: { onNight: () => void }) {
           </StageBoundary>
         </div>
       )}
-      <Page live={stage.kind === "live"} dispatch={dispatch} scrollTo={scrollTo} onNight={onNight} />
+      <Page live={stage.kind === "live"} story={story} dispatch={dispatch} scrollTo={scrollTo} onNight={onNight} />
     </>
   );
 }

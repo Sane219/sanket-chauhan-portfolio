@@ -17,7 +17,7 @@ interface Shot extends Key {
  */
 const SHOTS: Shot[] = [
   // Low and close behind him, the giant over his shoulder.
-  { p: 0, eye: [-1.75, 0.4, 5.3], look: [-1.5, 2.4, -4], fov: 38, rest: true },
+  { p: 0, eye: [-1.75, 0.4, 5.3], look: [-1.5, 1.65, -4], fov: 38, rest: true },
   { p: 0.3, eye: [-2.4, 0.4, 5.6], look: [-2.2, 6, -30], fov: 46 },
   { p: 0.5, eye: [-2, 0.5, 6], look: [-1.6, 8, -30], fov: 54 },
   { p: 0.6, eye: [5.5, 1.1, 7.5], look: [-1.5, 2.6, -5], fov: 46, rest: true },

@@ -55,6 +55,7 @@ export function startDriver(world: World, render: (seconds: number) => void): Dr
 
   const remeasure = () => {
     gaps = measureGaps();
+    ScrollTrigger.refresh();
   };
   const observer = new ResizeObserver(remeasure);
   observer.observe(document.body);

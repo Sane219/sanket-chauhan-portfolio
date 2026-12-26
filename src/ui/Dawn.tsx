@@ -24,8 +24,7 @@ export function Dawn({ onResume, onProjects, shortcuts, onShortcuts }: DawnProps
             <span key={word}>{word} </span>
           ))}
         </h1>
-        <div className="intro cloth">
-          <Stitch />
+        <div className="hem cloth">
           <p className="pitch">
             {profile.role} at {profile.employer}. I build Coot AI: agents, voice and local models that run on your own machine.
           </p>
@@ -40,14 +39,18 @@ export function Dawn({ onResume, onProjects, shortcuts, onShortcuts }: DawnProps
           </div>
           <p className="keys">
             {shortcuts ? (
-              <>Or press <kbd>R</kbd>, <kbd>P</kbd> or <kbd>C</kbd> for resume, projects and contact. </>
+              <>Or press <kbd>R</kbd>, <kbd>P</kbd> or <kbd>C</kbd>. </>
             ) : (
               "Key shortcuts are off. "
             )}
             <button type="button" className="link" onClick={() => onShortcuts(!shortcuts)}>
-              {shortcuts ? "Turn off" : "Turn on"}<span className="sr"> key shortcuts</span>
+              {shortcuts ? "Turn off" : "Turn on"}<span className="sr"> key shortcuts for resume, projects and contact</span>
             </button>
           </p>
+          <p className="cue">Scroll for the fight</p>
+          <svg className="cue-thread" viewBox="0 0 60 600" preserveAspectRatio="none" aria-hidden>
+            <path d="M30 0c0 60-22 80-22 150s44 90 44 170-30 90-30 160 8 80 8 120" />
+          </svg>
         </div>
       </div>
     </section>
