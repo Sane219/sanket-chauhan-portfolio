@@ -44,11 +44,17 @@ const rectDistance = (x: number, z: number, [cx, cz, hx, hz]: Rect, r: number) =
   return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - r;
 };
 
+/** Steady value in -1..1 for a whole-number cell. */
+const chance = (a: number, b: number, c: number) => {
+  const h = Math.imul(Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791), 0x5bd1e995);
+  return ((h ^ (h >>> 15)) & 0xffff) / 32767.5 - 1;
+};
+
 function capField(s: CapShape, noise: Noise): Field {
   const { at } = noise;
   const o = s.seed * 0.37;
   const [cx, cz, hx, hz] = s.rects[0];
-  const round = Math.min(hx, hz) * 0.24;
+  const round = Math.min(hx, hz) * 0.13;
   return (x, y, z) => {
     const t = clamp01(1 + y / s.height);
     let plan = Infinity;
@@ -60,10 +66,15 @@ function capField(s: CapShape, noise: Noise): Field {
 
     const lump = at(x * 0.11 + o, y * 0.11, z * 0.11);
     const rough = at(x * 0.42 + o, y * 0.42, z * 0.42 + o);
+    /* Beds split into blocks along joints, and each block has weathered back by its own amount. */
+    const bed = Math.floor((y + lump * 0.12) * 4.6 + o);
+    const joint = chance(bed, 7, s.seed) * 3;
+    const block = chance(bed, Math.floor(x * 1.5 + joint + rough * 0.3), Math.floor(z * 1.5 - joint + rough * 0.3));
+    const course = chance(bed, 0, s.seed);
     const ledge = at(o + x * 0.02, y * 0.5, z * 0.02 + 0.3);
-    const side = plan + lump * 0.03 + rough * 0.022 + (step(-0.06, 0.06, ledge) - 0.5) * 0.09 + ledge * 0.04;
+    const side = plan + lump * 0.03 + rough * 0.022 + (step(-0.02, 0.02, ledge) - 0.5) * 0.07 + (course * 0.03 + block * 0.045) * (0.3 + 0.7 * s.ruin);
     const base = -(y + s.height) + 0.16 * s.height * (lump + 0.5 + rough * 0.6);
-    let d = smax(side, top + rough * 0.01 + lump * 0.012, 0.05);
+    let d = smax(side, top + rough * 0.01 + lump * 0.012, 0.025);
     const rim = step(-0.3, -0.02, plan) * step(-0.35, -0.02, top);
     d += s.ruin * (rim * 0.4 * step(0.22, 0.5, at(x * 0.27 + o, y * 0.27 + 0.4, z * 0.27)) + rim * 0.13 * step(0.16, 0.36, at(x * 0.8, y * 0.8 + o, z * 0.8)));
     d = smax(d, base, 0.08);
