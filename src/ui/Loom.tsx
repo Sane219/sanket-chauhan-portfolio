@@ -20,21 +20,23 @@ function punchCard(word: string): boolean[][] {
   );
 }
 
-/** One pass of the shuttle: a rounded weft thread, crossed by warp threads in a twill. */
+/** One pass of the shuttle: a slanted stitch per cell, each a slightly different red. */
 function weaveRow(ctx: CanvasRenderingContext2D, row: boolean[], y: number, c: number) {
+  ctx.lineCap = "round";
   row.forEach((on, x) => {
     if (!on) return;
-    ctx.fillStyle = "#3a0713";
-    ctx.fillRect(x * c, y * c, c + 0.5, c + 0.5);
-    ctx.fillStyle = "#7c0e26";
-    ctx.fillRect(x * c, (y + 0.08) * c, c + 0.5, c * 0.84);
-    ctx.fillStyle = "#a3203a";
-    ctx.fillRect(x * c, (y + 0.2) * c, c + 0.5, c * 0.24);
-    if ((x + y) % 4) return;
     ctx.fillStyle = "#4b0817";
-    ctx.fillRect((x + 0.14) * c, y * c, c * 0.72, c);
-    ctx.fillStyle = "#7c0e26";
-    ctx.fillRect((x + 0.3) * c, y * c, c * 0.26, c);
+    ctx.fillRect(x * c, y * c, c + 0.5, c + 0.5);
+    const strand = (from: number, width: number, color: string) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = c * width;
+      ctx.beginPath();
+      ctx.moveTo((x + 0.2 + from) * c, (y + 0.86 + from) * c);
+      ctx.lineTo((x + 0.8 + from) * c, (y + 0.14 + from) * c);
+      ctx.stroke();
+    };
+    strand(0, 0.56, ["#7a0f27", "#84122b", "#72102a"][(x * 7 + y * 13) % 3]);
+    strand(-0.09, 0.14, "#b4304a");
   });
 }
 

@@ -53,7 +53,7 @@ const ALLOWANCE = 9;
 function draft(width: number, height: number, { rows, neck, hem, sag, centre }: Layout) {
   const pad = 14;
   const tall = height - pad * 2 - sag;
-  const half = (v: number) => width * (neck + (hem - neck) * v ** 0.72);
+  const half = (v: number) => width * (neck + (hem - neck) * v ** 0.86);
   const at = (u: number, v: number): Point => [width * centre + u * half(v), pad + v * tall + sag * (1 - u * u)];
   const across = (v: number, from = -1, to = 1) => Array.from({ length: 17 }, (_, i) => at(from + ((to - from) * i) / 16, v));
   const down = (u: number, from: number, to: number) => Array.from({ length: 25 }, (_, i) => at(u, from + ((to - from) * i) / 24));
