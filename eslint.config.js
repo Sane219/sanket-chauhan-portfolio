@@ -25,5 +25,10 @@ export default tseslint.config(
       ],
       "@typescript-eslint/no-unused-vars": "off",
     },
-  }
+  },
+  {
+    extends: [js.configs.recommended],
+    files: ["scripts/*.mjs", "public/sw.js"],
+    languageOptions: { globals: { ...globals.node, ...globals.serviceworker } },
+  },
 );
