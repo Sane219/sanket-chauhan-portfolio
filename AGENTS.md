@@ -4,13 +4,15 @@ One-page portfolio for Sanket Chauhan. React 19, strict TypeScript, Vite, three.
 
 ## Commands
 
-`npm run dev`, `typecheck`, `lint`, `build`, `preview`, `bake`. CI runs typecheck, lint, bake and build. There is no test runner; `scripts/prerender.mjs` fails the build when the page does not render in Node or a project title is missing.
+`npm run dev`, `typecheck`, `lint`, `build`, `preview`, `bake`, `check:shots` (run it after changing `saga.ts` or `shots.ts`). CI runs typecheck, lint, bake and build. There is no test runner; `scripts/prerender.mjs` fails the build when the page does not render in Node or a project title is missing.
 
 ## Map
 
 - `src/content/` facts: `profile.ts`, `projects.ts`, `corpus.json` (real source lines), `repos.json` (written by `npm run bake`), `repos.ts` (`latestCommit(slug)`).
 - `src/ui/` the HTML page. It must be complete without the 3D scene.
 - `src/scene/` the 3D scene. `world.ts` is the shared contract, `driver.ts` the only frame loop and the only writer of `world`.
+- `src/scene/saga.ts` (where hero and Null are) and `shots.ts` (where the camera is) are pure functions of `world.act`, so the fight also runs backwards. Whole acts are the sections, where everyone rests.
+- `src/night/` the hacker theme.
 - `src/App.tsx` picks the 3D tier and loads `scene/Stage` lazily.
 - `scripts/prerender.mjs` writes the rendered page into `dist/index.html` and the build id and file list into `dist/sw.js`.
 - `public/` files copied as they are: `sw.js`, `404.html`, manifest, icons, fonts, models, textures (sources in `textures/CREDITS.md`).

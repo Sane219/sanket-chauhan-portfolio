@@ -227,7 +227,7 @@ components:
 
 # Design System: Sanket Chauhan, portfolio
 
-Recorded on 2026-12-26 from the code on branch `redesign/film`, working tree. Where this file and the code disagree, the code is right and this file needs an update.
+Recorded on 2026-12-26 from the code. Where this file and the code disagree, the code is right and this file needs an update.
 
 ## Overview
 
@@ -235,7 +235,7 @@ The site has two themes. The superhero ("day") theme is the default and the one 
 
 **Creative North Star: "The Woven Day"**
 
-The page is one day of open sky, from dawn to night. A caped figure stands in it, and his cape carries lines of Sanket's own source code. Scrolling moves the day forward and weaves more of the cape.
+The page is one day of open sky, from dawn to night. A caped figure stands in it, and his cape carries lines of Sanket's own source code. Scrolling moves the day forward and weaves more of the cape. Between the sections he fights Null, a colossus of broken keyboard stone, and the scrollbar plays the fight.
 
 Three materials carry the page: cloth, thread and stone. Text sits on cloth, or on pattern paper in the "Lay it flat" view. Two things sit straight on the sky: the name, and the gold thread message above the contact letter. Thread marks edges, links and joins. Stone is for keys: the keycaps in the scene and the Projects button.
 
@@ -264,7 +264,7 @@ The sky has no hand-picked palette. `src/scene/sky/air.ts` models the atmosphere
 | Projects (`#projects`) | 0.72 | Dusk | 2 degrees |
 | Contact (`#contact`) | 1 | Night, with stars, a moon and moonlight | 16 degrees below |
 
-The scene holds each hour for the first 55% of its section, then travels to the next one. Night colours are added from day 0.8 to 0.98, because the sun model alone would leave the sky black. "More projects" comes at the end of the Projects section, so it is read as dusk turns to night.
+The hour holds through each section and changes in the fight that follows it. Night colours are added from day 0.8 to 0.98, because the sun model alone would leave the sky black. "More projects" comes at the end of the Projects section, so it is read as dusk turns to night.
 
 `src/index.css` names the two sky colours the page itself uses: `--dawn-peach` and `--night-indigo`.
 
@@ -310,13 +310,13 @@ The scene holds each hour for the first 55% of its section, then travels to the 
 Both are served from `public/fonts` under the SIL Open Font License, with the texts in `licenses/`.
 
 ### Hierarchy
-- **Name** (850, `clamp(4.2rem, min(13.4vw, 27svh), 15rem)`, 0.84, -0.055em): the h1, one word per line. Up to 760px wide the size is `min(23.5vw, 24svh)`.
+- **Name** (880, `clamp(4.6rem, min(14.6vw, 29svh), 17rem)`, 0.8, -0.06em): the h1, one word per line. Up to 760px wide the size is `min(25vw, 24svh)`.
 - **Section title** (850, `clamp(2.6rem, 5.6vw, 5.2rem)`, 1, -0.045em): Experience, Powers and Projects, on gold tape. "Contact" is 850 at `clamp(2.7rem, 4.4vw, 4rem)`, "More projects" 800 at `clamp(2rem, 3.2vw, 2.9rem)`, and the pattern sheet title 850 at `clamp(2.2rem, 3vw, 3.2rem)`.
 - **Product name** (800, `clamp(3rem, 6vw, 5.6rem)`, 0.95, -0.035em): the four featured projects.
 - **Employer** (800, lead job `clamp(3rem, 6.4vw, 5.6rem)`, others `clamp(2rem, 3vw, 2.7rem)`).
 - **Skill name** (800, `clamp(2rem, 3.5vw, 3.5rem)`, -0.04em; the first two `clamp(2.7rem, 5vw, 5rem)`).
 - **Tagline** (650, `clamp(1.3rem, 2vw, 1.75rem)`, 1.25).
-- **Pitch** (500, `clamp(1.2rem, 1.6vw, 1.45rem)`, 1.4): the sentence under the name.
+- **Pitch** (560, `clamp(1.12rem, 1.45vw, 1.35rem)`, 1.36): the sentence under the name.
 - **Body** (400, 1.0625rem, 1.55): project descriptions are 1.12rem and stop at 56ch, job points stop at 40rem.
 - **Code** (IBM Plex Mono 400, `clamp(0.7rem, 0.95vw, 0.86rem)`, 1.15): source lines and file paths on the lining. The same font file draws the code on the cape.
 
@@ -334,12 +334,12 @@ The keycaps in the scene are carved, not set in page type. The live R, P and C k
 One page, five sections, in this order: Dawn, Experience, Powers, Projects, Contact. Panels leave room for the figure instead of filling the width.
 
 - **Gutter:** `clamp(1.1rem, 5vw, 6rem)` on both sides.
-- **Dawn:** 190svh tall. The name and the introduction (at most 36rem) are at the left, the figure at the right.
+- **Dawn:** one screen. The name stands at the bottom left with Null behind it and the figure at the right. A full-width linen hem below holds the introduction, Resume, Projects and the scroll cue.
+- **Fight:** a gap of 240svh after each of the first four sections, only while the scene can run. It holds one indigo caption with a Skip link. Without the scene the gaps are gone and the sections follow each other.
 - **Experience:** a quilt at most 50rem wide, pushed right. The lead job takes the full width and the other two sit side by side below it, then the education strip.
 - **Powers:** seven ribbons that run off the right edge at different widths (50vw to 64vw). The cape has the left.
 - **Projects:** four panels, 36rem to 48rem wide, two of them offset by 5vw and 9vw. Each sits in a block at least 118svh tall. "More projects" is a table-like list at most 70rem wide.
 - **Contact:** the letter (at most 30rem) at the left and the contact details at the right, with the signal between them.
-- **Open sky:** Experience ends with 95svh of padding, Powers with 100svh and Projects with 90svh. That space is where the scene is seen and the hour changes.
 
 The header is fixed at the top right and always has Resume, Projects, Contact, "Lay it flat" and "Hacker mode".
 
@@ -350,7 +350,7 @@ The header is fixed at the top right and always has Resume, Projects, Contact, "
 - **1080px and down:** ribbons stack their two columns, the contact cards stack, and "More projects" drops the language column.
 - **999px and down:** the pattern sheet becomes a scrolling column with a 1290px cape, at most 620px wide.
 - **760px and down:** the header spans the width, "Lay it flat" shows its icon only and "Hacker mode" reads "Hacker", jobs stack, panels go full width, ribbons are 94% wide, file paths are hidden and the name and email fields stack.
-- **Portrait:** the name goes to the top and the introduction to the bottom of the first screen, with the figure between them. Portrait also selects the tall stills.
+- **Portrait** selects the tall stills.
 - **1000px and up with height 800px or less:** the pattern sheet uses tighter text.
 - **Fine pointer and 760px or wider:** key hints show and key shortcuts work.
 
@@ -426,18 +426,32 @@ Field paper, 1.5px border, 3px radius, with a visible label above in weight 650.
 The message being typed also appears as gold thread above the letter, in Hanken Grotesk 700. On send the thread rises, the signal in the sky lights, and the visitor's own mail app opens. The page says that the visitor sends the mail from there.
 
 ### The name
-A plain h1 in Hanken Grotesk 850, set straight on the sky in Name Cream with a soft indigo text shadow.
+A plain h1 in Hanken Grotesk 880, set straight on the sky in Name Cream with a soft indigo text shadow.
 
 ### The scene (`src/scene`)
-- **Contents:** sky, clouds, birds, dust, stone keycaps joined by thread, the figure, the cape and the night signal.
+- **Contents:** sky, clouds, birds, dust, stone keycaps joined by thread, the figure, the cape, Null, the blows and the night signal.
 - **Stone:** the keycaps are textured with CC0 photographs of rock from `public/textures`. A plain stone colour stands in until they load, or for good if they fail.
 - **Cape:** a cloth simulation. Its bands hold real lines from the repositories: gold thread for two rows of every three and darker crimson for the middle one. It is 25% woven at dawn and 100% at night. When a project is in focus and has a band, that band glows and the others go quiet.
 - **Keys:** pressing R, P or C sinks the matching keycap. So do the links to the same places.
 - **Signal:** curly braces around an S in gold thread. It lights when a message is sent.
-- **Camera:** one film shot per section, joined by a smooth path. While a shot holds, the camera drifts slowly and sways a little, like a camera on a shoulder. It leans into a fast move and follows the pointer slightly. Portrait screens pull it back and centre it.
+- **Fight (`saga.ts`):** where hero and Null are is a pure function of `world.act`, 0 to 4, so scrolling back rewinds it. Whole numbers are the sections, where everyone rests and the text can be read. Only the dust and sparks of a blow run on their own clock.
+- **Poses:** community clips baked to `motion/clips.json`, mixed by `clips.ts`. The standing poses are written by hand.
+- **Camera (`shots.ts`):** five takes, cut exactly on the four blows. The camera rides with the hero, ducks under the arms and banks through the turns. `Camera.tsx` adds sway, shake and room for portrait screens. `npm run check:shots` fails when the hero leaves the frame.
+- **Impact frame:** each blow flashes the picture in two inks, crimson and cream, for a moment.
 - **Lens and film (`Post.tsx`, `full` only):** light shafts, lens flare, depth of field focused on the figure, bloom, AgX tone mapping, a film grade with cool shadows and warm lights, dark corners, grain at 24 frames a second and SMAA. The depth of field closes from day 0.76 to 0.9, so the stars stay points.
 - **Tiers:** `full` for most laptops, with the lens and film stack and a pixel ratio up to 1.5. `lite` for coarse pointers, widths under 760px, or four cores or fewer, at pixel ratio 1 without that stack. It still tone maps with AgX. `full` lowers its resolution when frames run long and raises it again when they are smooth.
 - **One loop, one writer:** `driver.ts` owns the frame loop and is the only writer of `world`. Scene modules read it.
+
+### The fight
+
+| Between | What happens | Caption |
+|---|---|---|
+| Dawn and Experience | Null rises behind the stone and brings its fist down. He dives clear. | This is Null. It breaks keyboards. |
+| Experience and Powers | He flies between its arms and hits it on the jaw. | He hits back. |
+| Powers and Projects | It catches him by the cape and swings him onto his key. A gold thread tears loose. | Null tears a thread out of the cape. |
+| Projects and Contact | He circles it three times with the thread, pulls, and it breaks apart. | One thread is enough to tie it up. |
+
+Null is an original character: blocks of limestone with carved keycaps in them, embers in the cracks, and a text cursor for an eye.
 
 ### The stand-in (`Backdrop`)
 One still frame per section, wide for landscape and tall for portrait. The stills are in the HTML from the first paint. They stay for good when the visitor asks for reduced motion, when WebGL2 is missing or too slow, when JavaScript is off, or when the scene fails or loses its context. The scene fades in over 0.9s once the figure has stone under his feet, and the stills then fade out.
@@ -469,9 +483,13 @@ One still frame per section, wide for landscape and tall for portrait. The still
 | `public/stills/tall-0.webp` to `tall-4.webp` (800 by 1500) | Frames captured from this site's own 3D scene on 2026-12-26 |
 | `public/og-image.png` (1200 by 630) | A frame captured from this site's own scene on 2026-12-26, with the name and the introduction cloth in front |
 | `public/textures/*.webp` (1024 px) | Poly Haven rock scans, CC0, scaled and graded. See `public/textures/CREDITS.md` |
+| `public/textures/fx/*.webp` | Dust sheets baked for this site by `art/fx/bake.py` |
+| `public/night-still.webp` | A frame captured from the hacker theme's own scene on 2026-12-26 |
 | `public/favicon.svg` and the icons in the interface | Drawn as SVG for this site |
 | `public/apple-touch-icon.png` (180 by 180) | The PNG form of the drawn site icon |
 | `public/models/hero.glb` | Not a raster. From the Universal Base Characters by Quaternius, CC0 1.0, `licenses/hero-model-CC0.txt` |
+
+| `public/models/null.glb` | Not a raster. Built for this site by `art/null/build.py` |
 
 The numbers 0 to 4 follow the section order: dawn, story, powers, work, signal. No capture script is in the repository. In development, `?act=0` to `?act=4` holds the scene at one section. After a visible change to the scene, capture the stills and the share image again.
 
@@ -484,7 +502,7 @@ The numbers 0 to 4 follow the section order: dawn, story, powers, work, signal. 
 - **Do** keep Resume, Projects and Contact in the header at every width.
 - **Do** put every entrance behind the `MOVES` media query in `src/ui/motion.ts` and give the action an instant path.
 - **Do** check a new section with its still frame as well as with the live scene.
-- **Do** keep the open sky after a section, because the change of hour happens there.
+- **Do** keep whole acts at rest. Nobody fights behind text that is being read.
 - **Do** change the sky in `src/scene/sky/air.ts`, then capture the stills again.
 
 ### Don't:
@@ -516,7 +534,7 @@ The same facts in a second identity: a flight through the inside of a computer, 
 
 ### Typography
 - **Label font:** Sofia Sans Extra Condensed, declared as "Sofia Condensed", falling back to Arial Narrow. Weight 900, uppercase. SIL Open Font License.
-- **Name** (`clamp(5.2rem, min(14.2vw, 29vh), 15rem)`, 0.82, at most 5em wide).
+- **Name** (`clamp(6.6rem, min(16.2vw, 31vh), 22rem)`, 0.725). The machine draws the same letters in metal, and the h1 turns transparent under them so it can still be found, read aloud and copied.
 - **Section title** (`clamp(3.4rem, min(7vw, 13vh), 6.6rem)`, 0.82; 3.6rem on a staged screen 860px high or less).
 - **Panel title** (`clamp(2.2rem, 3.1vw, 3.1rem)`, 0.92). The project title keeps its own case.
 - **Tile name** (1.85rem, the lead tile 3.6rem).
@@ -527,13 +545,13 @@ The same facts in a second identity: a flight through the inside of a computer, 
 Five sections, called rooms in the code: Start, Experience, Skills, Projects, Contact. The address bar holds the current one as a hash.
 
 - **Staged** (at least 1000px wide and 660px high, motion allowed): one fixed stage. The panels sit in a column at the left, `min(52vw, 52rem)` wide (Start: `min(62vw, 64rem)`), and the machine fills the right. An invisible track of 3.6 screens per section gives the flight its length. While the camera travels the panels are gone and the machine has the whole screen.
-- **Not staged:** a normal scrolling page, one section per screen or more, with 46svh of room at the top of each for the machine behind. Without WebGL2 the machine and that room are gone.
+- **Not staged:** a normal scrolling page, one section per screen or more, with 46svh of room at the top of each for the machine behind. Without WebGL2 a still frame, `night-still.webp`, stands in.
 - **999px and down:** the header turns solid, skill tiles use two columns, the project list stacks.
 - **620px and down:** the menu is one row that slides and brings the current section into view, "Back to daylight" reads "Daylight", the form is one column and code file names are hidden.
 - **Low screens:** a staged screen 1000px high or less shows six code lines, and 860px or less shows five, with tighter type.
 
 ### Elevation and shapes
-Panels are metal plates: a 1px edge, 4px corners, `inset 0 1px 0 rgb(255 255 255 / 0.09), 0 24px 40px -22px #000`. Buttons, tabs and fields have 3px corners.
+Panels are metal plates (`.n-plate`): two corners cut off by 18px, a bright machined edge and a matt face. Buttons, tabs and fields have 3px corners.
 
 ### Components
 - **Header:** text links for the five sections and Resume, with a 3px amber bar under the current one, and the bone "Back to daylight" button with a sun icon.
@@ -550,17 +568,17 @@ One continuous flight through a computer. The scrollbar is the throttle: `Night.
 
 | Stop | Where the camera is |
 |---|---|
-| Start | Beside a wound copper coil in the power supply |
+| Start | At the bench: a coil, a screw and the letters of the name are put together in 3.5 seconds. Scrolling early finishes it at once |
 | to Experience | Through the coil, between two transformers, past the 24-pin plug and onto the motherboard |
 | Experience | Beside the memory. The stick for the open job stands up |
 | to Skills | Down the aisle between two sticks and round the end |
 | Skills | At the power stage beside the processor. Seven phases, and the chosen skill's phase is lit |
 | to Projects | The cooler and the processor lid lift off and the camera drops into the bare chip |
 | Projects | In the streets of the chip, beside one block per project: bricks, market bars, a graph, pages |
-| to Contact | Along a row of transistors under the copper wiring, back to the board and out through the network port |
-| Contact | Outside, looking back at the port and the board |
+| to Contact | Along a row of transistors under the copper wiring, past the case fans, back to the board and out through the network port |
+| Contact | Outside, at the rear wall with its ports. The network plug slides in as the form is filled |
 
-- **Models** are scripted in Blender (`art/pc/`), 48 parts and about 287,000 triangles before instancing. `layout.py` places them and routes the circuits, and writes `src/night/layout.json`. `build.py` bakes contact shade and writes `src/night/die.json`. Each part's materials are only names, which `materials.ts` replaces.
+- **Models** are scripted in Blender (`art/pc/`), 68 parts before instancing. `layout.py` places them and routes the circuits, and writes `src/night/layout.json`. `build.py` bakes contact shade and writes `src/night/die.json`. Each part's materials are only names, which `materials.ts` replaces.
 - **Scale changes:** the board, the chip and the transistors are three scenes with their own scale (`journey.ts`). A picture of the chip scene lies on the bare chip, so the first change has no cut. The other two burn through light.
 - **Wear:** `wear.webp` holds scratches, smudges and brushing in its three channels, and every material mixes its own amount.
 - **Current:** traces are flat ribbons that know their own length, so pulses run through their corners (`copper.ts`).
