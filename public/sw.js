@@ -50,6 +50,6 @@ self.addEventListener("fetch", (event) => {
   const { method, url } = event.request;
   const { origin: from, pathname } = new URL(url);
   if (method !== "GET" || from !== origin || !pathname.startsWith(base)) return;
-  const fixed = /^(assets|fonts|models)\//.test(pathname.slice(base.length));
+  const fixed = /^(assets|fonts|models|stills)\//.test(pathname.slice(base.length));
   event.respondWith(fixed ? cacheFirst(event) : networkFirst(event.request));
 });

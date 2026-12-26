@@ -23,7 +23,7 @@ function startOffline() {
     // First visit: files loaded before the worker took over go through it once, so they are stored too.
     serviceWorker.addEventListener("controllerchange", () => {
       for (const { name } of performance.getEntriesByType("resource")) {
-        if (/\/(assets|fonts|models)\//.test(name) && name.startsWith(location.origin)) fetch(name).catch(() => {});
+        if (/\/(assets|fonts|models|stills)\//.test(name) && name.startsWith(location.origin)) fetch(name).catch(() => {});
       }
     }, { once: true });
   }
