@@ -1,0 +1,57 @@
+{
+  "Sane219/legoOS": {
+    "sha": "c8fc25e",
+    "date": "2026-08-02",
+    "subject": "test: load test for the worker/executor pipeline (Phase 4)"
+  },
+  "Sane219/kylpup": {
+    "sha": "486fa91",
+    "date": "2026-07-02",
+    "subject": "fix: update agent prompt to ensure all news articles are included in output"
+  },
+  "Sane219/OmniVault": {
+    "sha": "3a6f337",
+    "date": "2026-05-17",
+    "subject": "Merge pull request #8 from Sane219/feature/matrix-hacker-redesign"
+  },
+  "Sane219/SlackBot": {
+    "sha": "5aa137a",
+    "date": "2026-10-03",
+    "subject": "Fix the build failure on Linux that made every CI run red"
+  },
+  "Sane219/lexis-local": {
+    "sha": "cbef886",
+    "date": "2026-07-11",
+    "subject": "refactor: remove InsightsPanel, implement navigation, and expand repository command set"
+  },
+  "Sane219/meeting-copilot": {
+    "sha": "dd6ed2b",
+    "date": "2026-06-07",
+    "subject": "chore: docs, CI, and community files"
+  },
+  "Sane219/ForgeOps": {
+    "sha": "2304a20",
+    "date": "2026-06-01",
+    "subject": "chore: refresh knowledge graph after PR #2"
+  },
+  "Sane219/SyntaxAgent": {
+    "sha": "3e7cf60",
+    "date": "2026-04-04",
+    "subject": "test: add 24 unit tests and apply black/ruff fixes"
+  },
+  "Sane219/TAXBOT": {
+    "sha": "e16bc73",
+    "date": "2025-07-09",
+    "subject": "🛠️ Fix: Resolved make_subplots secondary_y error + Comprehensive Testing"
+  },
+  "Sane219/RAD-Knowledge-Assistant": {
+    "sha": "0011c52",
+    "date": "2025-08-11",
+    "subject": "Updated start.py to use unified streamlit_app.py and OpenRouter configuration"
+  },
+  "Sane219/Ai-Powered-Legal-Summarizer": {
+    "sha": "f66f360",
+    "date": "2025-08-30",
+    "subject": "Added Dev Container Folder"
+  }
+}

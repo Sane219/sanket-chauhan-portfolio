@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "typecheck": "tsc -p tsconfig.app.json --noEmit",
+    "typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.node.json",
     "lint": "eslint .",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/App.tsx --outDir node_modules/.prerender && node scripts/prerender.mjs",
+    "bake": "node scripts/bake-data.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

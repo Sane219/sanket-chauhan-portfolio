@@ -1,99 +1,32 @@
-# AGENTS.md — Coding Agent Guidelines
+# AGENTS.md
 
-## Project Overview
-
-Sanket Chauhan's personal portfolio site. Built with **Vite + React 18 + TypeScript**, styled with **Tailwind CSS** and **shadcn/ui** components.
+One-page portfolio for Sanket Chauhan. React 19, strict TypeScript, Vite, three.js through react-three-fiber. Hosted on GitHub Pages under `/sanket-chauhan-portfolio/`. Read `PRODUCT.md` for the audience and `.impeccable/surfaces/home.md` for the visual direction before changing anything visible.
 
 ## Commands
 
-```sh
-npm run dev          # Start dev server (http://localhost:8080)
-npm run build        # Production build
-npm run build:dev    # Development-mode build
-npm run lint         # Run ESLint (flat config)
-npm run preview      # Preview production build locally
-```
+`npm run dev`, `typecheck`, `lint`, `build`, `preview`, `bake`. CI runs typecheck, lint, bake and build. There is no test runner; `scripts/prerender.mjs` fails the build when the page does not render in Node or a project title is missing.
 
-**Testing:** No test framework is currently configured. To add one, install Vitest:
-```sh
-npm install -D vitest @testing-library/react @testing-library/jest-dom jsdom
-# Add "test": "vitest" to package.json scripts
-# Run: npx vitest (watch mode) or npx vitest run (single run)
-# Run single test: npx vitest run -t "test name" or npx vitest path/to/file.test.tsx
-```
+## Map
 
-## Architecture
+- `src/content/` facts: `profile.ts`, `projects.ts`, `corpus.json` (real source lines), `repos.json` (written by `npm run bake`), `repos.ts` (`latestCommit(slug)`).
+- `src/ui/` the HTML page. It must be complete without the 3D scene.
+- `src/scene/` the 3D scene. `world.ts` is the shared contract, `driver.ts` the only frame loop and the only writer of `world`.
+- `src/App.tsx` picks the 3D tier and loads `scene/Stage` lazily.
+- `scripts/prerender.mjs` writes the rendered page into `dist/index.html` and the build id and file list into `dist/sw.js`.
+- `public/` files copied as they are: `sw.js`, `404.html`, manifest, icons, fonts, models.
 
-```
-src/
-├── App.tsx              # Root: QueryClient, Router, Toaster providers
-├── main.tsx             # Entry point (createRoot)
-├── index.css            # Global styles + Tailwind + CSS variables
-├── components/          # Feature components (Hero, About, Skills, etc.)
-│   └── ui/              # shadcn/ui primitives (Button, Card, Dialog, etc.)
-├── pages/               # Route-level components (Index, NotFound)
-├── hooks/               # Custom hooks (use-toast, use-mobile)
-└── lib/
-    └── utils.ts         # cn() utility (clsx + tailwind-merge)
-```
+## Rules
 
-**Path alias:** `@/*` → `./src/*` (configured in tsconfig + vite.config)
+- Rendering must not read `window`, `document`, `location`, the clock or random numbers, or the build or hydration breaks. Use effects.
+- Text must not start at `opacity: 0` in the first render; it would stay hidden without JavaScript.
+- Read `world` inside `useFrame` and never write to it. No setState and no allocation per frame. Dispose what you create.
+- Prefix hand-built URLs with `import.meta.env.BASE_URL`. `404.html` spells the base path out.
+- Every fact comes from the resume or a repository. Do not invent metrics, clients or quotes.
+- The content security policy is in `vite.config.ts` and applies to builds only. Nothing loads from other origins, so host new assets here and check a production build.
+- Other projects share the origin `sane219.github.io`. Keep the cache prefix in `sw.js`, and prefix any storage key.
+- Files in `assets/`, `fonts/` and `models/` are served from the cache first. Any changed file in `dist/` gives a new build id, which drops the old cache.
+- Only MIT, OFL, CC0 or self-written assets and code, with the licence text in `licenses/`.
 
-## Code Style
+## Git
 
-### Imports
-- Use `@/` alias for all internal imports: `import { Button } from "@/components/ui/button"`
-- Group imports: external libraries first, then internal `@/` imports, then relative imports
-- React hooks imported from `"react"`; named imports preferred
-
-### TypeScript
-- **Strict mode is OFF** (`strict: false`, `strictNullChecks: false`, `noUnusedLocals: false`)
-- Prefer explicit types for function parameters and return types
-- Use `type` for object shapes, `interface` for component props
-- Use `as const` for literal unions and config objects
-- ESLint rule `@typescript-eslint/no-unused-vars` is disabled — still avoid unused vars
-
-### Naming Conventions
-- **Components:** PascalCase (`Hero`, `Navigation`, `NotFound`)
-- **Hooks:** camelCase with `use-` prefix (`use-toast.ts`, `use-mobile.tsx`)
-- **Utility functions:** camelCase (`cn`, `genId`)
-- **CSS classes:** Tailwind utility classes; custom animations kebab-case in `tailwind.config.ts`
-- **Files:** PascalCase for components, camelCase for hooks/utils
-
-### Formatting
-- 2-space indentation
-- Semicolons required
-- Double quotes for strings (per existing codebase convention)
-- Trailing commas in multi-line objects/arrays
-- Arrow functions for components: `const Hero = () => { ... }`
-
-### React Patterns
-- Functional components only (no class components)
-- Use `useState` and `useEffect` from React; prefer early returns in effects
-- Data fetching via **TanStack Query** (`@tanstack/react-query`)
-- Routing via **React Router v6** (`BrowserRouter`, `Routes`, `Route`)
-- Forms via **React Hook Form** + **Zod** validation
-- Toast notifications via `sonner` or shadcn `useToast`
-
-### Styling (Tailwind CSS)
-- Use `cn()` from `@/lib/utils` for conditional class merging: `cn("base", condition && "conditional")`
-- shadcn CSS variables for theming: `hsl(var(--primary))`, `hsl(var(--background))`, etc.
-- Dark mode via class strategy (`darkMode: ["class"]`)
-- Custom animations defined in `tailwind.config.ts` keyframes
-- Prefer Tailwind utility classes over inline styles; use `style={{}}` only for dynamic values (e.g., `animationDelay`)
-
-### Error Handling
-- Use `sonner` toast for user-facing errors
-- Route-level error boundary via `NotFound` catch-all route
-- TanStack Query handles async error states natively
-- No global error boundary currently — add one if new features require it
-
-### shadcn/ui
-- Add components via `npx shadcn@latest add <component>`
-- All UI primitives live in `src/components/ui/`
-- Do not modify shadcn/ui files directly — extend via composition or wrapper components
-
-## Git Workflow
-- Commit messages: imperative mood, concise (`"fix: resolve hero section overflow"`)
-- Feature branches: `feature/<name>`, `fix/<name>`
-- No `.cursorrules`, `.cursor/rules/`, or `.github/copilot-instructions.md` exist — this file is the sole agent instruction source.
+`type(scope): subject`, no AI attribution. A push to `main` deploys, so push only when asked.
