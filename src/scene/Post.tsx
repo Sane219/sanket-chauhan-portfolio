@@ -3,6 +3,7 @@ import { Bloom, DepthOfField, EffectComposer, SMAA, ToneMapping } from "@react-t
 import { BlendFunction, DepthOfFieldEffect, Effect, EffectAttribute, ToneMappingMode } from "postprocessing";
 import { useEffect, useMemo, useRef } from "react";
 import { HalfFloatType, MathUtils, Uniform, Vector3, type Camera } from "three";
+import { HITS } from "./saga";
 import { createAir, sampleAir } from "./sky/air";
 import type { SceneProps, World } from "./world";
 import { Governor } from "./governor";
@@ -69,6 +70,8 @@ class Shafts extends Effect {
 /** The film: contrast with cool shadows and warm lights, red kept crimson, dark corners, grain. */
 const GRADE = /* glsl */ `
 uniform float clock;
+uniform float blow;
+uniform float cut;
 float speck(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
   vec3 c = clamp(inputColor.rgb, 0.0, 1.0);
@@ -83,16 +86,42 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
   c *= mix(vec3(0.90, 0.98, 1.12), vec3(1.05, 1.0, 0.94), smoothstep(0.0, 0.4, grey));
   vec2 q = (uv - 0.5) * vec2(min(aspect, 1.6) / 1.6, 1.0);
   c *= 1.0 - 0.42 * smoothstep(0.25, 0.9, length(q));
+  if (blow > 0.0) {
+    /* The impact frame: for a moment the picture is two inks, crimson and cream. */
+    float ink = smoothstep(cut - 0.03, cut + 0.05, sqrt(max(grey, 0.0)));
+    c = mix(c, mix(vec3(0.20, 0.008, 0.022), vec3(0.80, 0.66, 0.47), ink), blow);
+  }
   vec2 cell = floor(gl_FragCoord.xy);
   float grain = speck(cell + clock) + speck(cell * 1.7 + clock + 9.0) - 1.0;
   c += c * grain * 0.075 * (1.0 - 0.6 * grey) + grain * 0.0012;
   outputColor = vec4(max(c, 0.0), inputColor.a);
 }`;
+/** Seconds an impact frame lasts, and the least time between two of them. Three flashes a second is the WCAG 2.3.1 limit. */
+const IMPACT = 0.07;
+const REST = 1.5;
 class Grade extends Effect {
   private readonly clock = new Uniform(0);
+  private readonly blow = new Uniform(0);
+  /** Brightness where crimson turns to cream. Higher by day, or the whole sky would be cream. */
+  private readonly cut = new Uniform(0);
+  private last = -Infinity;
   constructor() {
     super("Grade", GRADE, { blendFunction: BlendFunction.SET });
     this.uniforms.set("clock", this.clock);
+    this.uniforms.set("blow", this.blow);
+    this.uniforms.set("cut", this.cut);
+  }
+  /** Two inks for a moment after a heavy hit. Scrolling back and forth over a hit must never make it strobe. */
+  strike({ saga, time, day }: World) {
+    let amount = 0;
+    for (let i = 0; i < HITS.length; i++) {
+      const s = saga.since[i];
+      if (HITS[i].power >= 0.8 && s < IMPACT) amount = Math.max(amount, 0.88 * (1 - (s / IMPACT) ** 3));
+    }
+    if (amount > 0 && this.blow.value === 0 && time - this.last < REST) return;
+    if (amount > 0) this.last = time;
+    this.blow.value = amount;
+    this.cut.value = 0.56 - 0.34 * MathUtils.smoothstep(day, 0.6, 0.95);
   }
   /** New grain 24 times a second, like frames of film. */
   roll(seconds: number) {
@@ -128,6 +157,7 @@ function Stack({ world, shown }: PostProps) {
   useFrame(() => {
     shafts.aim(world, camera);
     grade.roll(world.time);
+    grade.strike(world);
     if (lens.current) {
       // The camera focuses on the hero.
       chest.fromArray(world.saga.hero.at).y += CHEST;

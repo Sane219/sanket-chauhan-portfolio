@@ -42,8 +42,8 @@ const TAKES: Shot[][] = [
     { p: jaw, eye: [3.2, -0.4, 1.6], look: [-1, 0.3, -1.6], fov: 42, ride: 1, roll: 0.04 },
   ],
   [
-    { p: jaw, eye: [6, 16, -8], look: [-14, 17.5, -30], fov: 34 },
-    { p: 1.7, eye: [6.5, 14, 0], look: [-9, 18, -22], fov: 48, roll: 0.08 },
+    { p: jaw, eye: [2, 15.5, -14], look: [-14, 18, -30], fov: 32 },
+    { p: 1.7, eye: [2.5, 14.5, -6], look: [-9.5, 18.6, -23], fov: 48, roll: 0.08 },
     { p: 1.84, eye: [3.8, -1.2, 5], look: [-0.6, 0.2, -2], fov: 44, ride: 1, roll: -0.1 },
     // Over the cape, close enough to read it.
     { p: 2, eye: [0.7, 1.35, 2.9], look: [0.78, 1.04, 0], fov: 31, rest: true },
