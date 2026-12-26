@@ -25,9 +25,9 @@ const DETAIL = {
 const COLLAR = { width: 0.4, back: 0.075, rise: 0.045, pleat: 0.017 };
 
 /** World wind is about scrolling. The opening shot and the flight between scenes add their own breeze. */
-const BREEZE_AT_ACT = [0.85, 0.42, 0, 0.42, 0.5];
+const BREEZE_AT_ACT = [0.62, 0.42, 0, 0.42, 0.5];
 /** Weave 0.25..1 to the working edge. All project bands are done by the work act, the hem by the last one. */
-const EDGE_AT_WEAVE = [0.66, 0.77, 0.9, 0.97, 1.1];
+const EDGE_AT_WEAVE = [0.76, 0.83, 0.91, 0.97, 1.1];
 
 const sample = (stops: readonly number[], t: number) => {
   const i = Math.min(Math.max(Math.floor(t), 0), stops.length - 2);
@@ -158,7 +158,7 @@ class Rig {
     const lull = 0.82 + 0.18 * Math.sin(world.time * 0.43) * Math.sin(world.time * 0.29 + 1.1);
     env.time = world.time;
     env.wind[0] = -7.8 * air * lull;
-    env.wind[1] = 2.2 * air;
+    env.wind[1] = 0.8 * air;
     env.wind[2] = 0.35 + 5.2 * air * lull;
     env.gust = 0.03 + 0.6 * air;
     env.spread = MathUtils.lerp(5.5, 6.5, air);
