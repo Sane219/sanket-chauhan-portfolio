@@ -1,14 +1,21 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { gsap } from "gsap";
 import { startDriver, type Driver } from "./scene/driver";
 import { createWorld, type Command, type Tier } from "./scene/world";
 import { Page } from "./ui/Page";
 
 const Stage = lazy(() => import("./scene/Stage"));
+const loadNight = () => import("./night/Night");
+const Night = lazy(loadNight);
+
+type Theme = "day" | "night";
+/** Other projects share this origin, so the key carries the site name. */
+const THEME = "sanket-chauhan-portfolio:theme";
+const stillness = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 type StageState = { kind: "still" } | { kind: "loading"; tier: Tier } | { kind: "live"; tier: Tier };
 
 function pickTier(): Tier | null {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
   const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
   if (!gl) return null;
   gl.getExtension("WEBGL_lose_context")?.loseContext();
@@ -29,7 +36,7 @@ class StageBoundary extends Component<{ onError: () => void; children: ReactNode
   }
 }
 
-export default function App() {
+function Day({ onNight }: { onNight: () => void }) {
   const [stage, setStage] = useState<StageState>({ kind: "still" });
   const [world, setWorld] = useState(() => createWorld("lite"));
   const driver = useRef<Driver | null>(null);
@@ -37,7 +44,7 @@ export default function App() {
   const render = useRef<(seconds: number) => void>(() => {});
 
   useEffect(() => {
-    const tier = pickTier();
+    const tier = stillness() ? null : pickTier();
     if (!tier) return;
     const next = createWorld(tier);
     setWorld(next);
@@ -76,7 +83,96 @@ export default function App() {
           </StageBoundary>
         </div>
       )}
-      <Page live={stage.kind === "live"} dispatch={dispatch} scrollTo={scrollTo} />
+      <Page live={stage.kind === "live"} dispatch={dispatch} scrollTo={scrollTo} onNight={onNight} />
+    </>
+  );
+}
+
+type Change = { kind: "settled" } | { kind: "closing"; to: Theme } | { kind: "opening" };
+
+/** Two identities, one engineer. Armoured shutters close over one and open on the other. */
+export default function App() {
+  const [theme, setTheme] = useState<Theme>("day");
+  const [night, setNight] = useState<{ tier: Tier | null; moving: boolean }>({ tier: null, moving: true });
+  const [change, setChange] = useState<Change>({ kind: "settled" });
+  const shutters = useRef<HTMLDivElement>(null);
+
+  const become = useCallback((to: Theme) => {
+    if (to === "night") setNight({ tier: pickTier(), moving: !stillness() });
+    setTheme(to);
+    try {
+      localStorage.setItem(THEME, to);
+    } catch {
+      // Storage is blocked: the choice lasts for this visit.
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(THEME) === "night") become("night");
+    } catch {
+      // Storage is blocked: start in daylight.
+    }
+  }, [become]);
+
+  const swap = useCallback(
+    (to: Theme) => {
+      if (stillness()) {
+        history.replaceState(null, "", location.pathname);
+        scrollTo(0, 0);
+        become(to);
+        return;
+      }
+      if (to === "night") loadNight().catch(() => {});
+      setChange((now) => (now.kind === "settled" ? { kind: "closing", to } : now));
+    },
+    [become],
+  );
+  const open = useCallback(() => setChange((now) => (now.kind === "closing" ? { kind: "opening" } : now)), []);
+
+  useEffect(() => {
+    const box = shutters.current;
+    if (!box || change.kind === "settled") return;
+    const slats = [...box.children];
+    const away = (i: number) => (i < 8 ? -101 : 101);
+    const from = { grid: [2, 8] as [number, number], from: "center" as const, amount: 0.22 };
+    if (change.kind === "closing") {
+      const { to } = change;
+      const tl = gsap
+        .timeline()
+        .set(box, { visibility: "visible" })
+        .fromTo(slats, { yPercent: away }, { yPercent: 0, duration: 0.46, ease: "power4.in", stagger: from })
+        .add(() => {
+          history.replaceState(null, "", location.pathname);
+          scrollTo({ top: 0, behavior: "instant" });
+          become(to);
+        });
+      // Daylight has a still frame ready at once. The machine reports in, but nobody waits for it for ever.
+      const limit = setTimeout(open, to === "day" ? 1100 : 5000);
+      return () => {
+        clearTimeout(limit);
+        tl.kill();
+      };
+    }
+    const tl = gsap
+      .timeline({ onComplete: () => setChange({ kind: "settled" }) })
+      .to(slats, { yPercent: away, duration: 0.7, ease: "expo.inOut", stagger: from }, 0.12)
+      .set(box, { visibility: "hidden" });
+    return () => void tl.kill();
+  }, [change, become, open]);
+
+  return (
+    <>
+      {theme === "day" ? (
+        <Day onNight={() => swap("night")} />
+      ) : (
+        <Suspense fallback={null}>
+          <Night tier={night.tier} moving={night.moving} onReady={open} onLeave={() => swap("day")} />
+        </Suspense>
+      )}
+      <div className="shutters" ref={shutters} aria-hidden>
+        {Array.from({ length: 16 }, (_, i) => <i key={i} />)}
+      </div>
     </>
   );
 }

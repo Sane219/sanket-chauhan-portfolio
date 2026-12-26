@@ -1,0 +1,401 @@
+import { Component, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import corpus from "@/content/corpus.json";
+import log from "@/content/log.json";
+import { jobs, powers, profile } from "@/content/profile";
+import { projects } from "@/content/projects";
+import { latestCommit } from "@/content/repos";
+import { gsap } from "@/ui/motion";
+import { Flip } from "gsap/Flip";
+import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
+import type { NightWorld } from "./world";
+import { ROOMS, type Room } from "./world";
+import "./night.css";
+
+gsap.registerPlugin(Flip, ScrambleTextPlugin);
+const Machine = lazy(() => import("./Machine"));
+
+const NAMES: Record<Room, string> = { intro: "Start", experience: "Experience", skills: "Skills", projects: "Projects", contact: "Contact" };
+const featured = projects.flatMap((p, i) => (p.thread ? [{ ...p, index: i }] : []));
+const others = projects.filter((p) => !p.thread);
+const code: Partial<Record<string, { file: string; line: string }[]>> = corpus;
+
+const hours = Array.from({ length: 24 }, (_, h) => Object.values(log).reduce((sum, repo) => sum + repo[h], 0));
+const commits = hours.reduce((a, b) => a + b, 0);
+const busiest = hours.indexOf(Math.max(...hours));
+const clock = (h: number) => `${String(h).padStart(2, "0")}:00`;
+
+const Out = ({ href, children }: { href: string; children: ReactNode }) => (
+  <a className="n-link" href={href} target="_blank" rel="noreferrer">{children}</a>
+);
+
+/** Commits by hour of the day, on one strip. */
+function HourStrip() {
+  const top = Math.max(...hours);
+  return (
+    <figure className="n-hours" data-deal>
+      <div role="img" aria-label={`${commits} commits in my public projects by hour of the day. Most were made around ${clock(busiest)}.`}>
+        {hours.map((n, h) => (
+          <i key={h} style={{ height: `${Math.max((n / top) * 100, 3)}%` }} data-top={h === busiest || undefined} />
+        ))}
+      </div>
+      <figcaption>
+        <span>00:00</span>
+        <span>{commits} commits by hour, India time. Busiest at {clock(busiest)}.</span>
+        <span>23:00</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Three case files in one stack. The top one is dealt to the back. */
+function CaseFiles({ moving }: { moving: boolean }) {
+  const [order, setOrder] = useState([0, 1, 2]);
+  const ref = useRef<HTMLDivElement>(null);
+  const dealt = useRef(false);
+  const open = (job: number) => {
+    if (order[0] === job) return;
+    dealt.current = true;
+    setOrder([job, ...order.filter((j) => j !== job)]);
+  };
+  useLayoutEffect(() => {
+    if (!dealt.current || !moving) return;
+    const files = gsap.utils.toArray<HTMLElement>(".n-file", ref.current);
+    const shown = files.filter((f) => f.dataset.place === "0");
+    gsap.fromTo(shown, { xPercent: 26, rotation: 5, rotationY: -38, zIndex: 9 }, { xPercent: 0, rotation: 0, rotationY: 0, duration: 0.6, ease: "expo.out", clearProps: "all" });
+    gsap.fromTo(shown[0].querySelectorAll("li"), { x: 26 }, { x: 0, duration: 0.5, stagger: 0.035, ease: "expo.out", clearProps: "all" });
+  }, [order, moving]);
+  return (
+    <div className="n-files" ref={ref} data-deal>
+      <div className="n-tabs" role="group" aria-label="Choose a job">
+        {jobs.map((job, i) => (
+          <button key={job.org} type="button" aria-pressed={order[0] === i} onClick={() => open(i)}>{job.org}</button>
+        ))}
+      </div>
+      <div className="n-stack">
+        {jobs.map((job, i) => {
+          const place = order.indexOf(i);
+          return (
+            <article key={job.org} className="n-file n-plate" data-place={place} inert={place > 0}>
+              <h3>{job.org}</h3>
+              <p className="n-post">{job.role}. {job.from} to {job.to}.</p>
+              <ul>{job.points.map((p) => <li key={p}>{p}</li>)}</ul>
+              {job.links && <p className="n-links">{job.links.map((l) => <Out key={l.href} href={l.href}>{l.label}</Out>)}</p>}
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** Seven tiles on a grid. The one you pick takes the large slot and the rest shuffle round it. */
+function Loadout({ world, moving }: { world: NightWorld; moving: boolean }) {
+  const [order, setOrder] = useState(() => powers.map((_, i) => i));
+  const ref = useRef<HTMLUListElement>(null);
+  const before = useRef<Flip.FlipState | null>(null);
+  const pick = (skill: number) => {
+    if (order[0] === skill) return;
+    if (moving) before.current = Flip.getState(gsap.utils.toArray<HTMLElement>(".n-tile", ref.current));
+    const rest = order.filter((s) => s !== skill);
+    setOrder([skill, ...rest.slice(3), ...rest.slice(0, 3)]);
+    world.skill = skill;
+  };
+  useLayoutEffect(() => {
+    if (!before.current) return;
+    Flip.from(before.current, { duration: 0.75, ease: "expo.inOut", stagger: { amount: 0.16, from: "random" }, absolute: true, scale: false });
+    before.current = null;
+  }, [order]);
+  useEffect(() => () => void (world.skill = -1), [world]);
+  return (
+    <ul className="n-tiles" ref={ref} data-deal>
+      {order.map((skill, place) => {
+        const { name, does, tools } = powers[skill];
+        return (
+          <li key={name} className="n-tile n-plate" data-lead={place === 0 || undefined} onPointerEnter={() => (world.skill = skill)} onPointerLeave={() => (world.skill = order[0])}>
+            <button type="button" aria-pressed={place === 0} onClick={() => pick(skill)}>{name}</button>
+            <p className="n-does">{does}</p>
+            <p className="n-tools">{tools.join(", ")}</p>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Pick a project: the machine rebuilds as that project and its real source is dealt line by line. */
+function Bench({ chosen, choose, moving }: { chosen: number; choose: (i: number) => void; moving: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const project = featured[chosen];
+  const lines = (code[project.slug.split("/")[1]] ?? []).slice(0, 9);
+  const commit = latestCommit(project.slug);
+  const first = useRef(true);
+  useLayoutEffect(() => {
+    if (first.current || !moving) {
+      first.current = false;
+      return;
+    }
+    const at = gsap.utils.selector(ref);
+    const tl = gsap.timeline({ defaults: { ease: "expo.out", clearProps: "transform" } });
+    tl.fromTo(at(".n-brief > *"), { x: -44 }, { x: 0, duration: 0.6, stagger: 0.05 }, 0.1).fromTo(
+      at(".n-code li"),
+      { rotationX: -88, transformOrigin: "50% 0%" },
+      { rotationX: 0, duration: 0.5, stagger: 0.045 },
+      0.15,
+    );
+    return () => void tl.progress(1).kill();
+  }, [chosen, moving]);
+  return (
+    <div className="n-bench" ref={ref}>
+      <div className="n-tabs" role="group" aria-label="Choose a project" data-deal>
+        {featured.map((p, i) => (
+          <button key={p.slug} type="button" aria-pressed={i === chosen} onClick={() => choose(i)}>{p.title}</button>
+        ))}
+      </div>
+      <article className="n-brief n-plate" data-deal aria-live="polite">
+        <h3>{project.title}</h3>
+        <p className="n-tagline">{project.tagline}</p>
+        <p>{project.description}</p>
+        <p className="n-tools">{project.stack.join(", ")}</p>
+        <p className="n-links">
+          <Out href={project.repo}>Code</Out>
+          {project.live && <Out href={project.live}>Demo</Out>}
+          {commit && <span>Last commit {commit.date}</span>}
+        </p>
+      </article>
+      {lines.length > 0 && (
+        <figure className="n-code n-plate" data-deal>
+          <figcaption>Lines from the {project.title} source</figcaption>
+          <ol>
+            {lines.map(({ file, line }) => (
+              <li key={file + line}><code>{line}</code><span>{file.split("/").pop()}</span></li>
+            ))}
+          </ol>
+        </figure>
+      )}
+      <details className="n-more n-plate" data-deal>
+        <summary>{others.length} more projects</summary>
+        <ul>
+          {others.map((p) => (
+            <li key={p.slug}>
+              <strong>{p.title}</strong>
+              <span>{p.tagline}</span>
+              <span className="n-links"><Out href={p.repo}>Code</Out>{p.live && <Out href={p.live}>Demo</Out>}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </div>
+  );
+}
+
+function Line({ world }: { world: NightWorld }) {
+  const [sent, setSent] = useState(false);
+  const send = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const body = `${data.get("message")}\n\n${data.get("name")}\n${data.get("email")}`;
+    world.flare = 1;
+    setSent(true);
+    setTimeout(() => {
+      location.href = `mailto:${profile.email}?subject=${encodeURIComponent(`Message from ${data.get("name")}`)}&body=${encodeURIComponent(body)}`;
+    }, world.moving ? 900 : 0);
+  };
+  return (
+    <>
+      <form className="n-form n-plate" onSubmit={send} data-deal>
+        <label>Your name<input name="name" autoComplete="name" required maxLength={80} /></label>
+        <label>Your email<input name="email" type="email" autoComplete="email" required maxLength={120} /></label>
+        <label className="n-wide">Message<textarea name="message" rows={4} required maxLength={1500} /></label>
+        <button type="submit" className="n-button">Open in my mail app</button>
+        <p role="status">{sent ? "Your mail app should now show the message. If nothing opened, use the address below." : "This opens your own mail app with the message filled in."}</p>
+      </form>
+      <address className="n-links" data-deal>
+        <a className="n-link" href={`mailto:${profile.email}`}>{profile.email}</a>
+        <Out href={profile.github}>GitHub</Out>
+        <Out href={profile.linkedin}>LinkedIn</Out>
+        <Out href={profile.leetcode}>LeetCode</Out>
+      </address>
+    </>
+  );
+}
+
+/** Losing the machine must never take the page with it. */
+class Guard extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError = () => ({ failed: true });
+  componentDidCatch(error: unknown) {
+    console.error("The machine stopped", error);
+    this.props.onError();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+const roomFromHash = (): Room => ROOMS.find((r) => `#${r}` === location.hash) ?? "intro";
+/** Wide and tall enough for one fixed stage. Otherwise the page is a normal document. */
+const STAGE = "(min-width: 1000px) and (min-height: 660px) and (prefers-reduced-motion: no-preference)";
+
+export interface NightProps {
+  /** null when there is no usable WebGL2. */
+  tier: "full" | "lite" | null;
+  moving: boolean;
+  onReady: () => void;
+  onLeave: () => void;
+}
+
+export default function Night({ tier, moving, onReady, onLeave }: NightProps) {
+  const [room, setRoom] = useState<Room>(roomFromHash);
+  const [chosen, setChosen] = useState(0);
+  const [staged, setStaged] = useState(() => matchMedia(STAGE).matches);
+  const [machine, setMachine] = useState(tier !== null);
+  const page = useRef<HTMLElement>(null);
+  const shown = useRef<Room | null>(null);
+  const world = useMemo<NightWorld>(
+    () => ({ tier: tier ?? "lite", formation: "intro", skill: -1, flare: 0, beside: true, moving }),
+    [tier, moving],
+  );
+  world.formation = room === "projects" ? `projects:${chosen}` : room;
+  world.beside = staged || (typeof innerWidth === "number" && innerWidth >= 1000);
+
+  useEffect(() => {
+    const query = matchMedia(STAGE);
+    const change = () => setStaged(query.matches);
+    query.addEventListener("change", change);
+    return () => query.removeEventListener("change", change);
+  }, []);
+  useEffect(() => {
+    if (!machine) onReady();
+  }, [machine, onReady]);
+
+  const travel = useCallback((to: Room, focus: boolean) => {
+    const section = page.current?.querySelector<HTMLElement>(`#${to}`);
+    if (!section) return;
+    const track = page.current?.querySelector<HTMLElement>(`[data-stop="${to}"]`);
+    (track ?? section).scrollIntoView({ behavior: "instant", block: "start" });
+    setRoom(to);
+    if (focus) section.querySelector<HTMLElement>("h1, h2")?.focus({ preventScroll: true });
+  }, []);
+
+  // The real scrollbar moves; crossing into a room plays its change.
+  useEffect(() => {
+    let queued = 0;
+    const read = () => {
+      queued = 0;
+      const stops = gsap.utils.toArray<HTMLElement>(staged ? "[data-stop]" : ".n-room", page.current);
+      const line = innerHeight * 0.5;
+      const at = stops.filter((s) => s.getBoundingClientRect().top <= line).length - 1;
+      setRoom(ROOMS[Math.max(at, 0)]);
+    };
+    const onScroll = () => {
+      queued ||= requestAnimationFrame(read);
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(queued);
+    };
+  }, [staged]);
+
+  useLayoutEffect(() => {
+    travel(roomFromHash(), false);
+    const back = () => travel(roomFromHash(), true);
+    addEventListener("popstate", back);
+    return () => removeEventListener("popstate", back);
+  }, [travel, staged]);
+  useEffect(() => {
+    const hash = room === "intro" ? " " : `#${room}`;
+    if (location.hash !== hash.trim()) history.replaceState(null, "", hash === " " ? location.pathname + location.search : hash);
+  }, [room]);
+
+  // The deal: old panels turn away in one direction, new ones land from the machine.
+  useLayoutEffect(() => {
+    const root = page.current;
+    if (!root) return;
+    const from = shown.current;
+    shown.current = room;
+    const rooms = gsap.utils.toArray<HTMLElement>(".n-room", root);
+    if (!staged) {
+      gsap.set(rooms, { clearProps: "all" });
+      return;
+    }
+    const cards = (name: Room) => gsap.utils.toArray<HTMLElement>(`#${name} [data-deal]`, root);
+    const forward = !from || ROOMS.indexOf(room) >= ROOMS.indexOf(from) ? 1 : -1;
+    for (const r of rooms) if (r.id !== from && r.id !== room) gsap.set(r, { autoAlpha: 0 });
+    const tl = gsap.timeline();
+    if (from && from !== room) {
+      tl.to(cards(from), { xPercent: 18 * forward, rotationY: 74 * forward, z: -240, duration: 0.34, stagger: 0.03, ease: "power3.in" }, 0).set(`#${from}`, { autoAlpha: 0 });
+    }
+    const enter = from && from !== room ? 0.32 : 0;
+    tl.set(`#${room}`, { autoAlpha: 1 }, enter).fromTo(
+      cards(room),
+      { x: 380, y: (i) => 50 * (i % 2 ? 1 : -1), xPercent: 0, rotationY: -80 * forward, rotation: (i) => (i % 2 ? 4 : -4), z: -180 },
+      { x: 0, y: 0, rotationY: 0, rotation: 0, z: 0, duration: 0.8, stagger: 0.07, ease: "expo.out" },
+      enter,
+    );
+    const title = root.querySelector<HTMLElement>(`#${room} [data-lock]`);
+    if (title) {
+      const text = title.dataset.lock ?? "";
+      tl.to(title, { duration: 0.6, ease: "none", scrambleText: { text, chars: "upperCase", speed: 0.6, revealDelay: 0.1 } }, enter + 0.05);
+    }
+    return () => void tl.progress(1).kill();
+  }, [room, staged]);
+
+  const visit = (to: Room) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (to !== room) history.pushState(null, "", to === "intro" ? location.pathname : `#${to}`);
+    travel(to, true);
+  };
+  /** Tabbing into a room that is out of sight brings it on stage. */
+  const follow = (e: React.FocusEvent) => {
+    const to = e.target.closest(".n-room")?.id as Room | undefined;
+    if (staged && to && to !== room) travel(to, false);
+  };
+  const Title = ({ id }: { id: Room }) => (
+    <h2 tabIndex={-1} aria-label={NAMES[id]}><span aria-hidden data-lock={NAMES[id]}>{NAMES[id]}</span></h2>
+  );
+
+  return (
+    <main className="night" ref={page} data-staged={staged} data-machine={machine} onFocus={follow}>
+      {machine && (
+        <div className="n-machine" aria-hidden>
+          <Guard onError={() => setMachine(false)}>
+            <Suspense fallback={null}>
+              <Machine world={world} onReady={onReady} onLost={() => setMachine(false)} />
+            </Suspense>
+          </Guard>
+        </div>
+      )}
+      <header className="n-bar">
+        <nav aria-label="Main">
+          {ROOMS.map((r) => (
+            <a key={r} href={`#${r}`} aria-current={r === room ? "true" : undefined} onClick={visit(r)}>{NAMES[r]}</a>
+          ))}
+          <a href={profile.resume} target="_blank" rel="noreferrer">Resume</a>
+        </nav>
+        <button type="button" className="n-switch" onClick={onLeave}>
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden><circle cx="10" cy="10" r="3.6" fill="currentColor" /><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3M4 4l2.1 2.1M13.9 13.9 16 16M16 4l-2.1 2.1M6.1 13.9 4 16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+          Back to daylight
+        </button>
+      </header>
+      {staged && <div className="n-track" aria-hidden>{ROOMS.map((r) => <div key={r} data-stop={r} />)}</div>}
+      <div className="n-stage">
+        <section id="intro" className="n-room">
+          <h1 tabIndex={-1} aria-label={profile.name} data-deal><span aria-hidden data-lock={profile.name}>{profile.name}</span></h1>
+          <div className="n-pitch" data-deal>
+            <p>{profile.role} at {profile.employer}. I build Coot AI: agents, voice and local models that run on your own machine.</p>
+            <p className="n-actions">
+              <a className="n-button" href={profile.resume} target="_blank" rel="noreferrer">Resume</a>
+              <a className="n-button n-quiet" href="#projects" onClick={visit("projects")}>Projects</a>
+            </p>
+          </div>
+          <HourStrip />
+        </section>
+        <section id="experience" className="n-room"><Title id="experience" /><CaseFiles moving={moving} /></section>
+        <section id="skills" className="n-room"><Title id="skills" /><Loadout world={world} moving={moving} /></section>
+        <section id="projects" className="n-room"><Title id="projects" /><Bench chosen={chosen} choose={setChosen} moving={moving} /></section>
+        <section id="contact" className="n-room"><Title id="contact" /><Line world={world} /></section>
+      </div>
+    </main>
+  );
+}

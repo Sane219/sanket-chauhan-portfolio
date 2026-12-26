@@ -13,6 +13,8 @@ export interface PageProps {
   live: boolean;
   dispatch: (command: Command) => void;
   scrollTo: (target: string) => void;
+  /** Switches the whole site to the hacker theme. */
+  onNight: () => void;
 }
 
 /** Where each live key leads. R opens the resume, the others travel down the page. */
@@ -24,7 +26,7 @@ const SHORTCUTS = "sanket-chauhan-portfolio:shortcuts";
 /** The same condition that shows the hint, so nobody meets a shortcut they cannot see or switch off. */
 const KEYBOARD = "(pointer: fine) and (min-width: 760px)";
 
-export function Page({ live, dispatch, scrollTo }: PageProps) {
+export function Page({ live, dispatch, scrollTo, onNight }: PageProps) {
   const [flat, setFlat] = useState(false);
   const [shortcuts, setShortcuts] = useState(true);
   const main = useRef<HTMLElement>(null);
@@ -92,6 +94,12 @@ export function Page({ live, dispatch, scrollTo }: PageProps) {
             <path d="M10 5v11" stroke="currentColor" strokeWidth="1.7" strokeDasharray="2.4 2" />
           </svg>
           Lay it flat
+        </button>
+        <button type="button" className="night-button" onClick={onNight}>
+          <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden>
+            <path d="M16.8 12.4A7.4 7.4 0 0 1 7.6 3.2a7.4 7.4 0 1 0 9.2 9.2Z" fill="currentColor" />
+          </svg>
+          Hacker mode
         </button>
       </header>
       <Dawn onResume={pressResume} onProjects={travel("p")} shortcuts={shortcuts} onShortcuts={chooseShortcuts} />

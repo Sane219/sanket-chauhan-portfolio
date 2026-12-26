@@ -65,3 +65,7 @@
 .button.stone > span { transition: transform 0.16s; }
 .button.stone:hover::after, .button.stone:hover > span { transform: translateY(2px); }
 .button.stone:active::after, .button.stone:active > span, .button.stone[data-down]::after, .button.stone[data-down] > span { transform: translateY(7px); }
+
+/* Armoured shutters that hide the change of theme. Outside .night, because both themes use them. */
+.shutters { position: fixed; inset: 0; z-index: 100; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: 1fr 1fr; pointer-events: none; visibility: hidden; }
+.shutters i { background: linear-gradient(160deg, #2b343f, #12171e 45%, #090c10); box-shadow: inset 0 0 0 1px #3a4653, inset 0 2px 0 rgb(255 255 255 / 0.12); }
