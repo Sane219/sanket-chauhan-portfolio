@@ -59,7 +59,7 @@ const TAKES: Shot[][] = [
     { p: key, eye: [10, 5, 2.5], look: [4.9, 6.4, -9], fov: 48, roll: 0.12 },
     { p: 2.76, eye: [1.4, 0.8, 7], look: [-0.3, 0.2, 0], fov: 46, ride: 1, roll: -0.08 },
     // High and far back: how small he is against the sky.
-    { p: 3, eye: [-6.2, 5.6, 12.4], look: [-2.6, 0.9, -6], fov: 38, rest: true },
+    { p: 3, eye: [-6.2, 5.6, 12.4], look: [-2.6, 2.7, -6], fov: 40, rest: true },
     { p: 3.12, eye: [1.4, -0.4, 4.6], look: [-0.4, 1, -6], fov: 56, ride: 1, roll: 0.16 },
     // A crane shot over the knot while he ties it.
     { p: 3.21, eye: [4.5, 1.6, 7], look: [-0.4, 0.6, -5], fov: 54, ride: 1, roll: -0.16 },

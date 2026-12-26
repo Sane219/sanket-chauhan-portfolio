@@ -90,7 +90,7 @@ export function startDriver(world: World, render: (seconds: number) => void): Dr
       // Scrolling back takes the blow back. One that was already past when the page opened has long faded.
       const { since } = world.saga;
       if (act < hit.act - 0.03) since[i] = Infinity;
-      else if (frozen !== null) since[i] = act < hit.act ? Infinity : act - hit.act;
+      else if (frozen !== null) since[i] = act < hit.act ? Infinity : Number.isInteger(frozen) ? 60 : act - hit.act;
       else if (since[i] !== Infinity) since[i] += dt;
       else if (act >= hit.act) since[i] = settled ? 0 : 60;
     });
