@@ -1,73 +1,34 @@
-# Welcome to your Lovable project
+# Sanket Chauhan, portfolio
 
-## Project info
+The site at <https://sane219.github.io/sanket-chauhan-portfolio/>. It is one page about my work as an AI engineer, told as one day of sky: a caped figure wears cloth woven from lines of my own source code, and scrolling weaves more of it. The text, resume and contact links work without the 3D scene and without JavaScript.
 
-**URL**: https://lovable.dev/projects/9ad7288e-459e-4b1e-a76e-f182d2dc0284
+Built with React, TypeScript, Vite and three.js. Static files only, no server.
 
-## How can I edit this code?
+## Run it
 
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/9ad7288e-459e-4b1e-a76e-f182d2dc0284) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Needs Node 22.18 or newer.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+npm ci
+npm run dev        # http://localhost:5173/sanket-chauhan-portfolio/
+npm run typecheck
+npm run lint
+npm run build      # client build, prerendered HTML, service worker file list
+npm run preview    # serves dist/
+npm run bake       # refreshes src/content/repos.json from the GitHub API
 ```
 
-**Edit a file directly in GitHub**
+## Deploy
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+A push to `main` runs `.github/workflows/deploy.yml`: typecheck, lint, bake, build, then GitHub Pages. It also runs once a day so the latest commit of each project stays current. If the GitHub API fails, the build uses the committed `repos.json`.
 
-**Use GitHub Codespaces**
+GitHub turns scheduled runs off after 60 days without activity in the repository. Turn them back on in the Actions tab.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Asset licences
 
-## What technologies are used for this project?
+| Asset | Licence |
+|---|---|
+| Jacquard 12, Jacquard 24, Hanken Grotesk, IBM Plex Mono | SIL Open Font License, texts in `licenses/` |
+| `public/models/hero.glb`, from the Universal Base Characters by Quaternius | CC0 1.0, `licenses/hero-model-CC0.txt` |
 
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/9ad7288e-459e-4b1e-a76e-f182d2dc0284) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+The resume and the written content are mine.
