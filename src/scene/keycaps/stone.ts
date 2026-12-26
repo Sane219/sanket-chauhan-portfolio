@@ -1,7 +1,11 @@
 import { MeshStandardMaterial, type Data3DTexture, type Texture } from "three";
 import type { Tier } from "../world";
 import { LEGEND_REACH } from "./field";
+import type { Photos } from "./photos";
 import { SLOPE_RANGE } from "./noise";
+
+/** Both scans cover about 1.8 m, so the rock is life size next to the hero. */
+const METRES_PER_TILE = 2;
 
 const vertexHead = /* glsl */ `
 attribute vec3 aWear;
@@ -30,6 +34,7 @@ vCapToView = mat3(viewMatrix) * mat3(modelMatrix) * mat3(instanceMatrix) / vCapS
 const fragmentHead = /* glsl */ `
 uniform highp sampler3D uNoise;
 uniform sampler2D uLegends;
+uniform sampler2D uCliff, uCliffRelief, uBoulder, uBoulderRelief;
 varying vec3 vWear;
 varying vec3 vCap;
 varying vec3 vCapNormal;
@@ -44,6 +49,27 @@ vec2 legendDx, legendDy;
 vec4 rock(vec3 p) {
   vec4 t = texture(uNoise, p);
   return vec4((t.rgb - 0.5) * ${(SLOPE_RANGE * 2).toFixed(1)}, t.a * 2.0 - 1.0);
+}
+/* Photographed rock: colour, slope along the two texture axes, and occlusion. */
+struct Photo { vec3 color; vec2 slope; float open; };
+Photo snap(sampler2D colors, sampler2D relief, vec2 uv, vec2 dx, vec2 dy) {
+  vec3 r = textureGrad(relief, uv, dx, dy).rgb;
+  vec2 n = r.rg * 2.0 - 1.0;
+  return Photo(textureGrad(colors, uv, dx, dy).rgb, -n / sqrt(max(1.0 - dot(n, n), 0.12)), r.b);
+}
+/* Two shifted copies meet along a ragged line that follows the rock, so the tile never shows as a grid. */
+Photo photo(sampler2D colors, sampler2D relief, vec2 uv, vec2 dx, vec2 dy, float where) {
+#ifdef FULL_STONE
+  float zone = where * 5.0 + 20.0, step0 = floor(zone);
+  Photo a = snap(colors, relief, uv + sin(vec2(3.0, 7.0) * step0), dx, dy);
+  float turn = fract(zone);
+  if (turn < 0.3) return a;
+  Photo b = snap(colors, relief, uv + sin(vec2(3.0, 7.0) * (step0 + 1.0)), dx, dy);
+  float k = smoothstep(0.4, 0.6, clamp((turn - 0.3) / 0.7, 0.0, 1.0) + 0.35 * dot(b.color - a.color, vec3(1.0)) * turn * (1.0 - turn) * 4.0);
+  return Photo(mix(a.color, b.color, k), mix(a.slope, b.slope, k), mix(a.open, b.open, k));
+#else
+  return snap(colors, relief, uv, dx, dy);
+#endif
 }
 /* Signed distance to the engraved legend, in cap units. Negative is inside the stroke. */
 float legendAt(vec2 p) {
@@ -60,62 +86,59 @@ const fragmentBody = /* glsl */ `
   vec3 n0 = normalize(vCapNormal);
   vec3 p = vCap * vCapScale + vLook.x * 3.17;
   vec3 up = normalize(vec3(viewMatrix[1].xyz) * vCapToView);
-  float side = 1.0 - smoothstep(0.35, 0.8, abs(n0.y));
-
   vec4 broad = rock(p * 0.043);
   vec4 mid = rock(p * 0.21);
   vec4 fine = rock(p * 0.93 + 0.31);
-  vec3 bedScale = vec3(0.025, 0.62, 0.025);
-  vec4 bed = rock(p * bedScale + vec3(0.0, broad.a * 0.12, 0.0));
-  vec3 slope = mid.xyz * 0.21 * 0.11 + fine.xyz * 0.93 * 0.022 + bed.xyz * bedScale * 0.05 * (0.25 + side);
-  vec4 grit = rock(p.yzx * 3.3 + fine.a * 0.05);
-  float micro = grit.a;
-  slope += grit.zxy * 3.3 * 0.007;
-  vec3 laminaScale = vec3(0.06, 2.3, 0.06);
-  vec4 lamina = rock(p * laminaScale + vec3(0.0, mid.a * 0.05, 0.0));
-  slope += lamina.xyz * laminaScale * 0.017 * side;
-#ifdef FULL_STONE
-  vec4 grain = rock(p.zxy * 13.0 + mid.a);
-  slope += grain.yzx * 13.0 * 0.0013;
-  micro = micro * 0.75 + grain.a * 0.6;
+
+  /*
+   * Weathered boulder on the top and underside, layered cliff on the walls. A wall is projected along
+   * the nearest of eight headings, not three axes, so a slanted fracture shows sharp rock and no smear.
+   */
+  vec3 q = p / ${METRES_PER_TILE.toFixed(1)}, qx = dFdx(q), qy = dFdy(q);
+  float ledge = smoothstep(0.68, 0.8, abs(n0.y) + fine.a * 0.15);
+  float heading = atan(n0.z, n0.x) / 0.7853982;
+  float turn = smoothstep(0.42, 0.58, fract(heading) + fine.a * 0.15);
+#ifndef FULL_STONE
+  ledge = step(0.5, ledge);
+  turn = step(0.5, turn);
 #endif
+  vec3 stone = vec3(0.0), slope = vec3(0.0);
+  float cavity = 0.0;
+  if (ledge > 0.0) {
+    Photo s = photo(uBoulder, uBoulderRelief, q.xz, qx.xz, qy.xz, broad.a);
+    stone = ledge * s.color; slope = ledge * vec3(s.slope.x, 0.0, s.slope.y) * 1.4; cavity = ledge * s.open;
+  }
+  for (float i = 0.0; i < 2.0; i++) {
+    float part = (1.0 - ledge) * mix(1.0 - turn, turn, i);
+    if (part <= 0.0) continue;
+    float way = mod(floor(heading) + i, 8.0);
+    vec3 along = vec3(-sin(way * 0.7853982), 0.0, cos(way * 0.7853982));
+    Photo s = photo(uCliff, uCliffRelief, vec2(dot(q, along) + way * 0.37, q.y), vec2(dot(qx, along), qx.y), vec2(dot(qy, along), qy.y), broad.a);
+    stone += part * s.color; slope += part * (along * s.slope.x + vec3(0.0, s.slope.y, 0.0)); cavity += part * s.open;
+  }
+  float light = dot(stone, vec3(0.2126, 0.7152, 0.0722));
+  float micro = clamp((light - 0.24) * 3.0, -1.0, 1.0);
+  slope += mid.xyz * 0.21 * 0.05 + fine.xyz * 0.93 * 0.012;
 
-  /* Bedding planes: thin dark seams between pale courses. */
-  float seam = smoothstep(0.05 + 0.13 * smoothstep(-0.3, 0.3, mid.a), 0.0, abs(bed.a - 0.08)) * smoothstep(-0.5, 0.1, fine.a + mid.a) * (0.2 + 0.8 * side);
-  vec3 limestone = mix(vec3(0.27, 0.215, 0.155), vec3(0.47, 0.40, 0.31), smoothstep(-0.3, 0.4, bed.a + mid.a * 0.4));
-  vec3 slate = mix(vec3(0.095, 0.105, 0.125), vec3(0.23, 0.24, 0.25), smoothstep(-0.35, 0.4, bed.a * 0.6 + mid.a));
-  vec3 stone = mix(limestone, slate, smoothstep(-0.25, 0.25, broad.a * 1.2 + bed.a * 0.35 + vLook.z));
-  stone = mix(stone, vec3(0.30, 0.15, 0.065), 0.4 * smoothstep(0.15, 0.55, mid.a - bed.a * 0.6));
-  stone *= 1.0 - 0.45 * seam;
-  stone *= 0.86 + 0.32 * fine.a + 0.22 * micro;
-
-  stone *= 1.0 - side * (0.55 * smoothstep(-0.05, -0.4, lamina.a) - 0.18 * smoothstep(0.1, 0.4, lamina.a));
-
-  /* Pits, then chipped edges that show paler, fresher stone. */
-  float pit = smoothstep(-0.2, -0.5, micro * 0.55 + fine.a * 0.6) * smoothstep(-0.1, 0.25, mid.a);
-  stone *= 1.0 - 0.5 * pit;
-  float edge = smoothstep(0.25, 0.75, vWear.y + fine.a * 0.35);
-  stone = mix(stone, stone * 1.3 + vec3(0.05, 0.042, 0.03), edge * 0.6);
+  /* Weather stains and the tone of each cap, on top of the photographed colour. */
+  stone = mix(stone, light * vec3(0.82, 0.92, 1.05), clamp(0.3 + vLook.z * 1.2 + broad.a * 0.5, 0.0, 0.65));
+  stone *= 1.0 - 0.3 * clamp(vLook.z, -0.3, 1.0);
+  stone *= 1.0 + 0.4 * broad.a + 0.25 * mid.a;
+  float edge = smoothstep(0.35, 0.8, vWear.y + fine.a * 0.35);
+  stone = mix(stone, stone * 1.25 + 0.03, edge * 0.5);
 
   float open = vWear.x;
-  float damp = smoothstep(0.35, 1.0, vWear.z + mid.a * 0.35) * 0.55;
-  stone *= mix(vec3(1.0), vec3(0.42, 0.45, 0.5), damp);
-  float rough = mix(0.92, 0.6, damp);
+  float damp = smoothstep(0.45, 1.0, vWear.z + mid.a * 0.35) * 0.5;
+  stone *= mix(vec3(1.0), vec3(0.5, 0.52, 0.56), damp);
+  float rough = mix(0.95 - 0.12 * micro, 0.68, damp);
 
-  /* Moss takes ledges and hollows, lichen takes dry sunny faces. */
+  /* Moss takes ledges and hollows. */
   float level = dot(n0, up);
-  float moss = smoothstep(0.32, 0.62, mid.a * 0.75 + fine.a * 0.45 + micro * 0.18 + broad.a * 0.5 + (1.0 - open) * 0.9 + smoothstep(0.1, 0.9, level) * 0.3 - 0.08);
+  float moss = smoothstep(0.55, 0.8, mid.a * 0.8 + fine.a * 0.5 - micro * 0.35 + (1.0 - cavity) * 0.6 + broad.a * 0.5 + (1.0 - open) * 0.8 + smoothstep(0.1, 0.9, level) * 0.2);
   moss *= smoothstep(-0.25, 0.3, level);
-#ifdef FULL_STONE
-  vec4 crust = rock(p * 0.52 + 0.67);
-  float lichen = smoothstep(0.2, 0.3, crust.a + micro * 0.3) * (1.0 - smoothstep(0.0, 0.2, moss)) * smoothstep(-0.2, 0.4, level);
-  vec3 crustColor = mix(vec3(0.33, 0.35, 0.26), vec3(0.42, 0.22, 0.05), smoothstep(0.05, 0.25, broad.a + mid.a * 0.4));
-  stone = mix(stone, crustColor * (0.85 + 0.5 * micro), lichen * 0.36);
-#endif
-  vec3 mossColor = mix(vec3(0.022, 0.030, 0.010), vec3(0.105, 0.110, 0.030), smoothstep(-0.4, 0.5, fine.a * 0.6 + micro));
-  stone = mix(stone, mossColor, moss * 0.9);
+  vec3 mossColor = mix(vec3(0.03, 0.036, 0.014), vec3(0.12, 0.12, 0.045), smoothstep(-0.4, 0.6, fine.a * 0.5 + micro)) * (0.6 + 1.6 * light);
+  stone = mix(stone, mossColor, moss * 0.8);
   rough = mix(rough, 1.0, moss);
-  slope *= 1.0 + moss * 0.6;
 
   /* Engraving: look down into the cut and see either its gold floor or its wall. */
   float metal = 0.0;
@@ -163,11 +186,11 @@ const fragmentBody = /* glsl */ `
 
   vec3 n = normalize(n0 - (slope - n0 * dot(slope, n0)));
   normal = normalize(vCapToView * n);
-  diffuseColor.rgb = clamp(stone * mix(1.55, 1.0, metal * 2.0), 0.0, 0.9);
+  diffuseColor.rgb = clamp(stone * mix(1.25, 1.0, metal * 2.0), 0.0, 0.9);
   roughnessFactor = clamp(rough, 0.05, 1.0);
   metalnessFactor = metal;
   totalEmissiveRadiance += glow;
-  stoneOpen = mix(0.3, 1.0, open) * (1.0 - 0.35 * pit);
+  stoneOpen = mix(0.3, 1.0, open) * mix(cavity, 1.0, metal);
 }
 `;
 
@@ -178,13 +201,14 @@ reflectedLight.indirectSpecular *= stoneOpen;
 reflectedLight.directDiffuse *= mix(0.7, 1.0, stoneOpen);
 `;
 
-/** One weathered limestone and slate material shared by every instanced cap. */
-export function createStone(tier: Tier, noise: Data3DTexture, legends: Texture): MeshStandardMaterial {
+/** One photographed rock material shared by every instanced cap. */
+export function createStone(tier: Tier, noise: Data3DTexture, legends: Texture, photos: Photos): MeshStandardMaterial {
   const material = new MeshStandardMaterial({ roughness: 1 });
   if (tier === "full") material.defines = { ...material.defines, FULL_STONE: "" };
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uNoise = { value: noise };
     shader.uniforms.uLegends = { value: legends };
+    Object.assign(shader.uniforms, photos);
     shader.vertexShader = vertexHead + shader.vertexShader.replace("#include <begin_vertex>", vertexBody);
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <lights_pars_begin>", `#include <lights_pars_begin>\n${fragmentHead}`)

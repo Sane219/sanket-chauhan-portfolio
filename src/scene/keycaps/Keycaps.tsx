@@ -11,6 +11,7 @@ import { ATLAS } from "./field";
 import { type Cap, CAPS, SHAPES, type ShapeName, sinkOf, type Tie, TIES } from "./layout";
 import { drawLegends, LEGENDS } from "./legends";
 import { NOISE_SIZE } from "./noise";
+import { loadPhotos } from "./photos";
 import type { QuarryMessage, QuarryOrder } from "./quarry.worker";
 import { createStone } from "./stone";
 import { Threads } from "./Threads";
@@ -83,7 +84,11 @@ interface QuarryEvents {
 /** Starts the worker and reports each batch as soon as it is cut. Returns the cleanup. */
 function quarry(tier: Tier, { onBatch, onDone, onFailed }: QuarryEvents) {
   const worker = new Worker(new URL("./quarry.worker.ts", import.meta.url), { type: "module" });
-  const trash: { dispose: () => void }[] = [];
+  const photos = loadPhotos();
+  const trash: { dispose: () => void }[] = [photos];
+  let closed = false;
+  /** Carved stone waits for its photographs, in order, so it never changes its look on screen. */
+  const show = (reveal: () => void) => void photos.settled.then(() => closed || reveal());
   let stone: MeshStandardMaterial | null = null;
   const fail = (reason: unknown) => {
     console.error("Keycaps could not be carved", reason);
@@ -93,17 +98,17 @@ function quarry(tier: Tier, { onBatch, onDone, onFailed }: QuarryEvents) {
   worker.onmessage = ({ data }: MessageEvent<QuarryMessage>) => {
     if (data.kind === "textures") {
       const { noise, legends } = createTextures(data.noise, data.legends);
-      stone = createStone(tier, noise, legends);
+      stone = createStone(tier, noise, legends, photos.uniforms);
       trash.push(noise, legends, stone);
     }
     if (data.kind === "shape" && stone) {
       const batch = createBatch(data.name, tier, data.carved, stone);
       trash.push(batch.mesh, batch.mesh.geometry);
-      onBatch(batch);
+      show(() => onBatch(batch));
     }
     if (data.kind === "done") {
       worker.terminate();
-      onDone();
+      show(onDone);
     }
   };
   drawLegends().then(
@@ -111,6 +116,7 @@ function quarry(tier: Tier, { onBatch, onDone, onFailed }: QuarryEvents) {
     fail,
   );
   return () => {
+    closed = true;
     worker.terminate();
     for (const item of trash) item.dispose();
   };

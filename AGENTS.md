@@ -13,7 +13,7 @@ One-page portfolio for Sanket Chauhan. React 19, strict TypeScript, Vite, three.
 - `src/scene/` the 3D scene. `world.ts` is the shared contract, `driver.ts` the only frame loop and the only writer of `world`.
 - `src/App.tsx` picks the 3D tier and loads `scene/Stage` lazily.
 - `scripts/prerender.mjs` writes the rendered page into `dist/index.html` and the build id and file list into `dist/sw.js`.
-- `public/` files copied as they are: `sw.js`, `404.html`, manifest, icons, fonts, models.
+- `public/` files copied as they are: `sw.js`, `404.html`, manifest, icons, fonts, models, textures (sources in `textures/CREDITS.md`).
 
 ## Rules
 
@@ -24,7 +24,7 @@ One-page portfolio for Sanket Chauhan. React 19, strict TypeScript, Vite, three.
 - Every fact comes from the resume or a repository. Do not invent metrics, clients or quotes.
 - The content security policy is in `vite.config.ts` and applies to builds only. Nothing loads from other origins, so host new assets here and check a production build.
 - Other projects share the origin `sane219.github.io`. Keep the cache prefix in `sw.js`, and prefix any storage key.
-- Files in `assets/`, `fonts/` and `models/` are served from the cache first. Any changed file in `dist/` gives a new build id, which drops the old cache.
+- Files in `assets/`, `fonts/`, `models/`, `stills/` and `textures/` are served from the cache first. Any changed file in `dist/` gives a new build id, which drops the old cache.
 - Only MIT, OFL, CC0 or self-written assets and code, with the licence text in `licenses/`.
 
 ## Git
