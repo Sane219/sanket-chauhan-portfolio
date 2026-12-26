@@ -20,8 +20,8 @@ export interface Project {
   dateDisplay: string;
   repo: string;
   live?: string;
-  /** Whether the project is the headline card. */
-  featured?: boolean;
+  /** Set on the four projects that get a scene of their own: the colour of their thread. */
+  thread?: string;
 }
 
 export const projects: Project[] = [
@@ -37,7 +37,7 @@ export const projects: Project[] = [
     hash: "c8fc25e",
     dateDisplay: "2026-08-02",
     repo: "https://github.com/Sane219/legoOS",
-    featured: true,
+    thread: "#f3b73a",
   },
   {
     slug: "Sane219/kylpup",
@@ -52,6 +52,7 @@ export const projects: Project[] = [
     dateDisplay: "2026-07-02",
     repo: "https://github.com/Sane219/kylpup",
     live: "https://kylpup.vercel.app",
+    thread: "#f6b794",
   },
   {
     slug: "Sane219/OmniVault",
@@ -66,6 +67,7 @@ export const projects: Project[] = [
     dateDisplay: "2026-05-17",
     repo: "https://github.com/Sane219/OmniVault",
     live: "https://omni-vault-web.vercel.app",
+    thread: "#2f7ec8",
   },
   {
     slug: "Sane219/SlackBot",
@@ -92,6 +94,7 @@ export const projects: Project[] = [
     hash: "cbef886",
     dateDisplay: "2026-07-11",
     repo: "https://github.com/Sane219/lexis-local",
+    thread: "#ef9a62",
   },
   {
     slug: "Sane219/meeting-copilot",

@@ -1,6 +1,12 @@
-import { jobs, powers, profile } from "@/content/profile";
-import { projects } from "@/content/projects";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { profile } from "@/content/profile";
 import type { Command } from "@/scene/world";
+import { Dawn } from "./Dawn";
+import { Pattern } from "./Pattern";
+import { Powers } from "./Powers";
+import { Signal } from "./Signal";
+import { Story } from "./Story";
+import { Work } from "./Work";
 
 export interface PageProps {
   /** True once the 3D scene is drawing. The page must stand on its own without it. */
@@ -9,16 +15,67 @@ export interface PageProps {
   scrollTo: (target: string) => void;
 }
 
-/** Placeholder layout with the real section contract; the UI build replaces it. */
-export function Page(_: PageProps) {
-  const act = { minHeight: "180vh", padding: "20vh 6vw" };
+/** Where each live key leads. R opens the resume, the others travel down the page. */
+const ROUTES = { p: { key: "P", target: "#projects" }, c: { key: "C", target: "#contact" } } as const;
+export type Route = keyof typeof ROUTES;
+
+export function Page({ live, dispatch, scrollTo }: PageProps) {
+  const [flat, setFlat] = useState(false);
+  const main = useRef<HTMLElement>(null);
+
+  const go = useCallback(
+    (route: Route) => {
+      const { key, target } = ROUTES[route];
+      setFlat(false);
+      dispatch({ type: "press", key });
+      scrollTo(target);
+      main.current?.querySelector<HTMLElement>(target)?.focus({ preventScroll: true });
+    },
+    [dispatch, scrollTo],
+  );
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      if (e.target instanceof Element && e.target.closest("input, textarea, select, [contenteditable]")) return;
+      const key = e.key.toLowerCase();
+      if (key === "r") {
+        dispatch({ type: "press", key: "R" });
+        window.open(profile.resume, "_blank", "noopener");
+      } else if (key === "p" || key === "c") go(key);
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, [dispatch, go]);
+
+  const travel = (route: Route) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    go(route);
+  };
+  const pressResume = () => dispatch({ type: "press", key: "R" });
+
   return (
-    <main>
-      <section data-act="dawn" id="top" style={act}><h1>{profile.name}</h1></section>
-      <section data-act="story" id="story" style={act}>{jobs.map((j) => <h2 key={j.org}>{j.org}</h2>)}</section>
-      <section data-act="powers" id="powers" style={act}>{powers.map((p) => <h2 key={p.name}>{p.name}</h2>)}</section>
-      <section data-act="work" id="projects" style={act}>{projects.map((p) => <h2 key={p.slug}>{p.title}</h2>)}</section>
-      <section data-act="signal" id="contact" style={act}><a href={`mailto:${profile.email}`}>{profile.email}</a></section>
+    <main className="page" data-live={live} ref={main}>
+      <header className="nav cloth">
+        <nav aria-label="Main">
+          <a className="link" href={profile.resume} target="_blank" rel="noreferrer" onClick={pressResume}>Resume</a>
+          <a className="link" href="#projects" onClick={travel("p")}>Projects</a>
+          <a className="link" href="#contact" onClick={travel("c")}>Contact</a>
+        </nav>
+        <button type="button" className="flat-button" aria-haspopup="dialog" onClick={() => setFlat(true)}>
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden>
+            <path d="M7 2.5h6l5 14.5c-5 1.6-11 1.6-16 0Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+            <path d="M10 5v11" stroke="currentColor" strokeWidth="1.7" strokeDasharray="2.4 2" />
+          </svg>
+          Lay it flat
+        </button>
+      </header>
+      <Dawn onResume={pressResume} onProjects={travel("p")} />
+      <Story />
+      <Powers />
+      <Work dispatch={dispatch} />
+      <Signal dispatch={dispatch} />
+      <Pattern open={flat} onClose={() => setFlat(false)} />
     </main>
   );
 }

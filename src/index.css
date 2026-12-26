@@ -1,3 +1,7 @@
+@import "./ui/cloth.css";
+@import "./ui/sections.css";
+@import "./ui/pattern.css";
+
 @font-face { font-family: "Jacquard 24"; src: url("/fonts/jacquard-24-latin.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Jacquard 12"; src: url("/fonts/jacquard-12-latin.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Hanken Grotesk"; src: url("/fonts/hanken-grotesk-var-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
@@ -16,9 +20,25 @@
   --display: "Jacquard 24", "Hanken Grotesk", serif;
   --body: "Hanken Grotesk", system-ui, sans-serif;
   --code: "Plex Mono", ui-monospace, monospace;
+  --gutter: clamp(1.1rem, 5vw, 6rem);
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
 }
+
 * { box-sizing: border-box; margin: 0; }
-html { background: var(--dawn-peach); }
-body { font-family: var(--body); color: var(--ink); min-height: 100vh; }
-.stage { position: fixed; inset: 0; z-index: 0; }
+html { background: var(--dawn-peach); scrollbar-color: var(--crimson) var(--linen); -webkit-text-size-adjust: 100%; }
+body { font: 400 1.0625rem/1.55 var(--body); color: var(--ink); min-height: 100vh; overflow-x: clip; caret-color: var(--crimson); }
+::selection { background: var(--gold); color: var(--ink); }
+h1, h2, h3 { font-weight: 400; text-wrap: balance; }
+p, li { text-wrap: pretty; }
+ul, ol { list-style: none; padding: 0; }
+a { color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--linen); }
+
+.stage { position: fixed; inset: 0; z-index: 0; opacity: 0; transition: opacity 0.9s; }
+.stage:has(~ .page[data-live="true"]) { opacity: 1; }
 main { position: relative; z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
