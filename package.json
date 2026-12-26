@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "build": "vite build && vite build --ssr src/App.tsx --outDir node_modules/.prerender && node scripts/prerender.mjs",
     "bake": "node scripts/bake-data.mjs",
+    "check:shots": "esbuild scripts/check-shots.ts --bundle --platform=node --format=esm --external:three --outfile=node_modules/.cache/check-shots.mjs --log-level=error && node node_modules/.cache/check-shots.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
