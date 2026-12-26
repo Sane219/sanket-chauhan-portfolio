@@ -9,7 +9,7 @@ const SHOTS: { eye: [number, number, number]; look: [number, number, number]; fo
   { eye: [5.4, 2.3, 4.6], look: [1.2, 1.2, -1.2], fov: 40 },
   { eye: [0.7, 1.35, 2.9], look: [0.75, 1.02, 0], fov: 32 },
   { eye: [-4.6, 3.4, 7.4], look: [-1.6, 1.9, -5], fov: 44 },
-  { eye: [-2.2, 0.7, 8.4], look: [-1.6, 4.4, -8], fov: 48 },
+  { eye: [0.3, 0.7, 8.4], look: [-2.2, 4.4, -8], fov: 48 },
 ];
 
 export function CameraRig({ world }: SceneProps) {

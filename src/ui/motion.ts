@@ -1,0 +1,10 @@
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger, DrawSVGPlugin);
+
+export const MOVES = "(prefers-reduced-motion: no-preference)";
+export const canMove = () => matchMedia(MOVES).matches;
+export { gsap, useGSAP };

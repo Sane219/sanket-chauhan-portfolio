@@ -1,0 +1,64 @@
+.pattern {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0;
+  overflow: auto; overflow-x: hidden; overscroll-behavior: contain;
+  color: var(--ink);
+  --rule: rgb(19 26 74 / 0.13);
+  background: linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 100% 40px, linear-gradient(90deg, var(--rule) 1px, transparent 1px) 50% 0 / 40px 100%, #ecdcbc;
+}
+.pattern::backdrop { background: #ecdcbc; }
+.sheet { position: relative; height: 100%; min-height: 690px; }
+.sheet > header { position: absolute; z-index: 2; left: 2rem; top: 1.5rem; }
+.sheet h2 { font: 400 clamp(2.6rem, 3.6vw, 4rem) / 0.9 var(--display); color: var(--crimson-deep); }
+.sheet header p { margin-top: 0.7rem; font-weight: 600; font-size: 1.1rem; max-width: 17rem; line-height: 1.35; }
+.fold { position: absolute; z-index: 3; right: 2rem; top: 1.5rem; min-height: 2.9rem; padding: 0.4rem 1.1rem; border: 2px dashed var(--night-indigo); border-radius: 4px; background: #f6ead0; cursor: pointer; font-weight: 650; }
+.fold:hover { border-style: solid; }
+.fold:active { translate: 0 2px; }
+.fold kbd { margin-left: 0.4rem; }
+.care { position: absolute !important; z-index: 2; right: 2rem; top: 6.2rem; width: 17.5rem; padding: 1.5rem 1.7rem; box-shadow: 0 14px 18px -12px rgb(28 21 51 / 0.5); font-size: 0.95rem; line-height: 1.4; }
+.care p { margin-block: 0.6rem; }
+.care .resume { font-size: 1.4rem; }
+.care > .link:not(.resume) { font-size: 0.92rem; }
+.care .links { margin-bottom: 0; }
+
+.pattern-cape { position: absolute; inset: 0; }
+.pattern-cape > * { position: absolute; inset: 0; }
+.pattern-cape > svg.pattern-text { pointer-events: none; }
+.allowance { fill: #f8eed8; stroke: var(--night-indigo); stroke-width: 2.4; stroke-linejoin: round; }
+.piece { fill: #f8eed8; stroke: var(--crimson); stroke-width: 1.8; stroke-dasharray: 7 5; }
+.piece.main { fill: url(#crimson-weave) #a81029; stroke: var(--gold); }
+.pattern-seam { fill: none; stroke: none; }
+.notch { fill: var(--night-indigo); }
+.grain { fill: none; stroke: var(--night-indigo); stroke-width: 1.6; }
+.pattern-cape text { font: 600 0.95rem var(--body); fill: var(--ink); }
+.pattern-cape .org { font-weight: 800; font-size: 1.1rem; }
+.pattern-text li { position: absolute; display: flex; flex-direction: column; align-items: start; justify-content: center; padding: 0.5rem 0.9rem 0.5rem 1.1rem; }
+.pattern-text li > a:first-child { text-decoration: none; color: inherit; }
+.pattern-text li > a:first-child::after { content: ""; position: absolute; inset: 4px; }
+.pattern-text li > a:first-child:hover strong { text-decoration: underline dashed 2px var(--crimson); text-underline-offset: 4px; }
+.pattern-text li > a:first-child:focus-visible { outline: 0; box-shadow: none; }
+.pattern-text li > a:first-child:focus-visible::after { outline: 3px solid var(--ink); outline-offset: -4px; }
+.pattern-text li.main > a:first-child:focus-visible::after { outline-color: var(--gold); }
+.pattern-text strong { display: block; font-size: 1.15rem; line-height: 1.15; }
+.pattern-text li span:not(.sr) { display: block; font-size: 0.95rem; line-height: 1.3; margin-top: 0.15rem; }
+.pattern-text .link { position: relative; font-size: 0.95rem; margin-top: 0.3rem; }
+.pattern-text .main { color: #fdf3e4; --thread: var(--gold); }
+.pattern-text .main strong { font: 400 clamp(2.4rem, 3.9vw, 3.9rem) / 0.9 var(--display); }
+.pattern-text .main > a:first-child:hover strong { text-decoration-color: var(--gold); }
+.pattern-text .main span:not(.sr) { font-size: 1.05rem; margin-top: 0.4rem; }
+
+@media (max-height: 800px) and (min-width: 1000px) {
+  .pattern-text li { padding-block: 0.2rem; }
+  .pattern-text li:not(.main) span:not(.sr), .pattern-text .link { font-size: 0.88rem; margin-top: 0.1rem; }
+  .pattern-text .main strong { font-size: 2.6rem; }
+}
+@media (max-width: 999px) {
+  .sheet { height: auto; padding: 1.1rem 0.9rem 2rem; }
+  .sheet > header, .pattern-cape, .care { position: relative !important; inset: auto; }
+  .sheet > header { padding-right: 9.5rem; }
+  .fold { top: 1.1rem; right: 0.9rem; padding-inline: 0.8rem; }
+  .fold kbd { display: none; }
+  .pattern-cape { height: 1290px; max-width: 620px; margin: 1rem auto 0; }
+  .care { margin: 1.4rem auto 0; width: 100%; max-width: 26rem; }
+  .pattern-text li { padding: 0.4rem 0.7rem 0.4rem 0.95rem; }
+  .pattern-text .main strong { font-size: 3rem; }
+}
