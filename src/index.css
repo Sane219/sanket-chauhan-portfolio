@@ -3,20 +3,16 @@
 @import "./ui/pattern.css";
 
 @font-face { font-family: "Jacquard 24"; src: url("/fonts/jacquard-24-latin.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "Jacquard 12"; src: url("/fonts/jacquard-12-latin.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Hanken Grotesk"; src: url("/fonts/hanken-grotesk-var-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Plex Mono"; src: url("/fonts/ibm-plex-mono-400-latin.woff2") format("woff2"); font-display: swap; }
 
 :root {
   /* The day */
-  --dawn-peach: #f6b794; --dawn-rose: #dd8a8c; --dawn-slate: #6d86b4;
-  --noon-sky: #2f7ec8; --noon-milk: #e4f0f7;
-  --dusk-copper: #e07a45; --dusk-violet: #5a3a78;
-  --night-indigo: #131a4a; --night-deep: #0a1030;
+  --dawn-peach: #f6b794;
+  --night-indigo: #131a4a;
   /* The cloth */
-  --crimson: #b5122b; --crimson-deep: #6f0a1e; --crimson-lit: #df3140;
+  --crimson: #b5122b; --crimson-deep: #6f0a1e;
   --gold: #f3b73a; --linen: #f4ecdf; --ink: #1c1533;
-  --stone: #8f8678;
   --display: "Jacquard 24", "Hanken Grotesk", serif;
   --body: "Hanken Grotesk", system-ui, sans-serif;
   --code: "Plex Mono", ui-monospace, monospace;
@@ -40,5 +36,5 @@ button, input, textarea { font: inherit; color: inherit; }
 main { position: relative; z-index: 1; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }

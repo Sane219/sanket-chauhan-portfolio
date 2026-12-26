@@ -1,0 +1,728 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-26T11:45:06+05:30",
+  "title": "Design System: Sanket Chauhan, portfolio",
+  "extensions": {
+    "colorMeta": {
+      "crimson": {
+        "role": "primary",
+        "displayName": "Crimson",
+        "canonical": "#b5122b",
+        "tonalRamp": [
+          "#1f0002",
+          "#4e020c",
+          "#85021b",
+          "#bb1b2f",
+          "#e54b52",
+          "#fd8584",
+          "#febfbc",
+          "#ffe9e7"
+        ]
+      },
+      "crimson-deep": {
+        "role": "primary",
+        "displayName": "Crimson Deep",
+        "canonical": "#6f0a1e",
+        "tonalRamp": [
+          "#1f0003",
+          "#4e0211",
+          "#7c1b28",
+          "#a44048",
+          "#cc656a",
+          "#ef8e91",
+          "#ffbebe",
+          "#ffe8e8"
+        ]
+      },
+      "crimson-cloth": {
+        "role": "primary",
+        "displayName": "Crimson Cloth",
+        "canonical": "#a81029",
+        "tonalRamp": [
+          "#1e0002",
+          "#4f000c",
+          "#84061d",
+          "#b72535",
+          "#e15057",
+          "#fe8484",
+          "#ffbebc",
+          "#fee9e7"
+        ]
+      },
+      "crimson-label": {
+        "role": "primary",
+        "displayName": "Crimson Label",
+        "canonical": "#8c0f24",
+        "tonalRamp": [
+          "#1f0002",
+          "#4e020e",
+          "#85021e",
+          "#ad353e",
+          "#d75b60",
+          "#fa8788",
+          "#febfbd",
+          "#ffe8e8"
+        ]
+      },
+      "gold": {
+        "role": "secondary",
+        "displayName": "Gold",
+        "canonical": "#f3b73a",
+        "tonalRamp": [
+          "#120900",
+          "#342300",
+          "#5a4004",
+          "#845f04",
+          "#b0800c",
+          "#d9a438",
+          "#efcc8c",
+          "#feeccd"
+        ]
+      },
+      "gold-cloth": {
+        "role": "secondary",
+        "displayName": "Gold Cloth",
+        "canonical": "#eeb23a",
+        "tonalRamp": [
+          "#120900",
+          "#342302",
+          "#5b3f02",
+          "#845f0b",
+          "#b17f02",
+          "#d9a43d",
+          "#efcb8e",
+          "#feecce"
+        ]
+      },
+      "linen": {
+        "role": "neutral",
+        "displayName": "Linen",
+        "canonical": "#f4ecdf",
+        "tonalRamp": [
+          "#0d0b07",
+          "#2a261e",
+          "#4b443a",
+          "#6c655a",
+          "#8f887c",
+          "#b4ada2",
+          "#d5d0c9",
+          "#f0eeea"
+        ]
+      },
+      "cream": {
+        "role": "neutral",
+        "displayName": "Cream",
+        "canonical": "#fdf3e4",
+        "tonalRamp": [
+          "#0e0b06",
+          "#2b251d",
+          "#4c4438",
+          "#6d6558",
+          "#91887a",
+          "#b5ada0",
+          "#d6d0c7",
+          "#f1eee9"
+        ]
+      },
+      "cream-violet": {
+        "role": "neutral",
+        "displayName": "Cream Violet",
+        "canonical": "#f8eee2",
+        "tonalRamp": [
+          "#0e0b07",
+          "#2b251e",
+          "#4c443a",
+          "#6d655a",
+          "#91887d",
+          "#b5aca2",
+          "#d6d0c9",
+          "#f1eeea"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1c1533",
+        "tonalRamp": [
+          "#0b0916",
+          "#27223b",
+          "#453f61",
+          "#666084",
+          "#8983a9",
+          "#aea9cc",
+          "#d1cde6",
+          "#eeedf9"
+        ]
+      },
+      "dawn-peach": {
+        "role": "tertiary",
+        "displayName": "Dawn Peach",
+        "canonical": "#f6b794",
+        "tonalRamp": [
+          "#180600",
+          "#401a01",
+          "#693513",
+          "#8e5636",
+          "#b47958",
+          "#d7a081",
+          "#eec8b3",
+          "#feeadf"
+        ]
+      },
+      "indigo-cloth": {
+        "role": "tertiary",
+        "displayName": "Indigo Cloth",
+        "canonical": "#1c2560",
+        "tonalRamp": [
+          "#050821",
+          "#19214f",
+          "#323f7c",
+          "#5161a2",
+          "#7385c9",
+          "#99abea",
+          "#c2cffb",
+          "#e9eeff"
+        ]
+      },
+      "night-indigo": {
+        "role": "tertiary",
+        "displayName": "Night Indigo",
+        "canonical": "#131a4a",
+        "tonalRamp": [
+          "#06091e",
+          "#1b2349",
+          "#354174",
+          "#546299",
+          "#7686bf",
+          "#9cabe1",
+          "#c4d0f5",
+          "#e9eeff"
+        ]
+      },
+      "violet-cloth": {
+        "role": "tertiary",
+        "displayName": "Violet Cloth",
+        "canonical": "#4b2f67",
+        "tonalRamp": [
+          "#10051b",
+          "#301a44",
+          "#51356e",
+          "#735792",
+          "#977ab8",
+          "#bba0db",
+          "#dac8f0",
+          "#f3eaff"
+        ]
+      },
+      "copper-thread": {
+        "role": "tertiary",
+        "displayName": "Copper Thread",
+        "canonical": "#ef9a62",
+        "tonalRamp": [
+          "#170600",
+          "#3f1b01",
+          "#6c3301",
+          "#9b4e0a",
+          "#c37239",
+          "#e69a68",
+          "#f9c4a4",
+          "#ffeadd"
+        ]
+      },
+      "blue-thread": {
+        "role": "tertiary",
+        "displayName": "Blue Thread",
+        "canonical": "#2f7ec8",
+        "tonalRamp": [
+          "#000b1d",
+          "#01274a",
+          "#06477b",
+          "#1268b1",
+          "#3f8dd8",
+          "#6fb3f9",
+          "#afd5fe",
+          "#e3f0ff"
+        ]
+      },
+      "file-lavender": {
+        "role": "tertiary",
+        "displayName": "File Lavender",
+        "canonical": "#b9bfe6",
+        "tonalRamp": [
+          "#090a17",
+          "#21243c",
+          "#3e4262",
+          "#5e6386",
+          "#8186ab",
+          "#a6abce",
+          "#cbcfe7",
+          "#eceefa"
+        ]
+      },
+      "field-paper": {
+        "role": "neutral",
+        "displayName": "Field Paper",
+        "canonical": "#fffaf1",
+        "tonalRamp": [
+          "#0c0b08",
+          "#292621",
+          "#48443d",
+          "#6a655e",
+          "#8d8980",
+          "#b2ada6",
+          "#d3d1cb",
+          "#f0eeeb"
+        ]
+      },
+      "field-border": {
+        "role": "neutral",
+        "displayName": "Field Border",
+        "canonical": "#7c6c62",
+        "tonalRamp": [
+          "#0f0a07",
+          "#2f241d",
+          "#504238",
+          "#726259",
+          "#96857b",
+          "#baaaa1",
+          "#d9cfc8",
+          "#f3edea"
+        ]
+      },
+      "stone-light": {
+        "role": "neutral",
+        "displayName": "Stone Light",
+        "canonical": "#e9e1d2",
+        "tonalRamp": [
+          "#0d0b06",
+          "#2b261d",
+          "#4b4438",
+          "#6c6558",
+          "#90887b",
+          "#b4ada0",
+          "#d5d0c8",
+          "#f1eeea"
+        ]
+      },
+      "stone-mid": {
+        "role": "neutral",
+        "displayName": "Stone Mid",
+        "canonical": "#c4baa8",
+        "tonalRamp": [
+          "#0e0b05",
+          "#2c261a",
+          "#4c4434",
+          "#6e6555",
+          "#918877",
+          "#b6ad9d",
+          "#d6d0c5",
+          "#f1eee8"
+        ]
+      },
+      "stone-shade": {
+        "role": "neutral",
+        "displayName": "Stone Shade",
+        "canonical": "#a99e8c",
+        "tonalRamp": [
+          "#0e0b05",
+          "#2c251a",
+          "#4d4434",
+          "#6f6554",
+          "#928876",
+          "#b7ad9c",
+          "#d7d0c5",
+          "#f1eee8"
+        ]
+      },
+      "stone-side": {
+        "role": "neutral",
+        "displayName": "Stone Side",
+        "canonical": "#6d6458",
+        "tonalRamp": [
+          "#0e0b06",
+          "#2c251d",
+          "#4c4438",
+          "#6e6559",
+          "#91887b",
+          "#b5aca1",
+          "#d6d0c8",
+          "#f1eeea"
+        ]
+      },
+      "stone-side-deep": {
+        "role": "neutral",
+        "displayName": "Stone Side Deep",
+        "canonical": "#4d463f",
+        "tonalRamp": [
+          "#0d0b08",
+          "#2a2520",
+          "#4b443d",
+          "#6c655d",
+          "#8f8880",
+          "#b4aca5",
+          "#d5d0cb",
+          "#f0eeeb"
+        ]
+      },
+      "key-face": {
+        "role": "neutral",
+        "displayName": "Key Face",
+        "canonical": "#ddd3c2",
+        "tonalRamp": [
+          "#0e0b06",
+          "#2c261b",
+          "#4c4436",
+          "#6e6556",
+          "#918878",
+          "#b5ad9e",
+          "#d6d0c6",
+          "#f1eee9"
+        ]
+      },
+      "pattern-paper": {
+        "role": "neutral",
+        "displayName": "Pattern Paper",
+        "canonical": "#ecdcbc",
+        "tonalRamp": [
+          "#100a02",
+          "#2f2510",
+          "#504328",
+          "#726448",
+          "#96876a",
+          "#baac91",
+          "#d9d0bd",
+          "#f3eee4"
+        ]
+      },
+      "pattern-piece": {
+        "role": "neutral",
+        "displayName": "Pattern Piece",
+        "canonical": "#f8eed8",
+        "tonalRamp": [
+          "#0e0b05",
+          "#2c2618",
+          "#4c4432",
+          "#6e6552",
+          "#918874",
+          "#b6ad9a",
+          "#d6d0c4",
+          "#f1eee8"
+        ]
+      },
+      "fold-button": {
+        "role": "neutral",
+        "displayName": "Fold Button",
+        "canonical": "#f6ead0",
+        "tonalRamp": [
+          "#0f0b04",
+          "#2d2615",
+          "#4e442e",
+          "#6f654e",
+          "#938870",
+          "#b7ad97",
+          "#d7d0c1",
+          "#f2eee6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "name": {
+        "displayName": "Name",
+        "purpose": "The h1 only."
+      },
+      "section-title": {
+        "displayName": "Section title",
+        "purpose": "Section titles."
+      },
+      "product-name": {
+        "displayName": "Product name",
+        "purpose": "The four featured project names."
+      },
+      "employer-lead": {
+        "displayName": "Employer lead",
+        "purpose": "The current employer."
+      },
+      "employer": {
+        "displayName": "Employer",
+        "purpose": "The two earlier employers."
+      },
+      "tagline": {
+        "displayName": "Tagline",
+        "purpose": "One line under a project name."
+      },
+      "pitch": {
+        "displayName": "Pitch",
+        "purpose": "The sentence under the name."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Everything else that is read."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Cloth and stone buttons."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Real source lines and their file paths."
+      }
+    },
+    "shadows": [
+      {
+        "name": "header",
+        "value": "0 10px 22px -12px rgb(28 21 51 / 0.55)",
+        "purpose": "The fixed header label."
+      },
+      {
+        "name": "cloth-button",
+        "value": "0 10px 18px -8px rgb(28 21 51 / 0.55)",
+        "purpose": "Cloth buttons at rest."
+      },
+      {
+        "name": "cloth-button-pressed",
+        "value": "0 3px 6px -3px rgb(28 21 51 / 0.6)",
+        "purpose": "Cloth buttons when pressed."
+      },
+      {
+        "name": "introduction",
+        "value": "0 26px 30px -20px rgb(28 21 51 / 0.6)",
+        "purpose": "The introduction panel at dawn."
+      },
+      {
+        "name": "quilt",
+        "value": "drop-shadow(0 26px 26px rgb(28 21 51 / 0.32))",
+        "purpose": "A filter on the whole job quilt."
+      },
+      {
+        "name": "dusk-panel",
+        "value": "0 30px 34px -22px rgb(10 16 48 / 0.75)",
+        "purpose": "Project panels and More projects."
+      },
+      {
+        "name": "night-panel",
+        "value": "0 34px 40px -24px #04071c",
+        "purpose": "The contact cards."
+      },
+      {
+        "name": "care-label",
+        "value": "0 14px 18px -12px rgb(28 21 51 / 0.5)",
+        "purpose": "The resume label in the flat view."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Hover changes on links, corners and icons."
+      },
+      {
+        "name": "stitch-link",
+        "value": "0.5s",
+        "purpose": "A stitch runs across a link on hover and focus."
+      },
+      {
+        "name": "sew",
+        "value": "0.7s linear infinite",
+        "purpose": "The hem of a cloth button on hover and focus."
+      },
+      {
+        "name": "key-press",
+        "value": "0.16s",
+        "purpose": "The stone button face."
+      },
+      {
+        "name": "weave-name",
+        "value": "1.3s power1.inOut",
+        "purpose": "The name on first view."
+      },
+      {
+        "name": "weave-panel",
+        "value": "1.3s power2.inOut",
+        "purpose": "A project panel on arrival, once."
+      },
+      {
+        "name": "open-flat",
+        "value": "0.9s expo.out",
+        "purpose": "The flat pattern opening."
+      },
+      {
+        "name": "scene-fade",
+        "value": "0.9s",
+        "purpose": "The live scene fading in over the stills."
+      },
+      {
+        "name": "scroll-to",
+        "value": "1.6s",
+        "purpose": "Travel to a section while the scene is running."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "max-width: 760px",
+        "purpose": "Header spans the width, jobs stack, panels go full width."
+      },
+      {
+        "name": "pattern-narrow",
+        "value": "max-width: 999px",
+        "purpose": "The flat view scrolls as one column."
+      },
+      {
+        "name": "medium",
+        "value": "max-width: 1080px",
+        "purpose": "Ribbons and contact cards stack."
+      },
+      {
+        "name": "wide",
+        "value": "min-width: 1081px",
+        "purpose": "The Experience title hangs left of the quilt."
+      },
+      {
+        "name": "pattern-short",
+        "value": "max-height: 800px and min-width: 1000px",
+        "purpose": "Tighter text in the flat view."
+      },
+      {
+        "name": "tall",
+        "value": "orientation: portrait",
+        "purpose": "Tall stills, and the first screen splits top and bottom."
+      },
+      {
+        "name": "keyboard",
+        "value": "pointer: fine and min-width: 760px",
+        "purpose": "Key hints and shortcuts."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Cloth Button",
+      "kind": "button",
+      "refersTo": "button-cloth",
+      "description": "The main action: Resume, and sending the contact message.",
+      "html": "<button class=\"ds-button-cloth\"><svg class=\"ds-stitch\" aria-hidden=\"true\"><rect width=\"100%\" height=\"100%\" rx=\"3\"/></svg>Resume</button>",
+      "css": ".ds-button-cloth { --thread: #f3b73a; position: relative; color: #fdf3e4; font-family: \"Hanken Grotesk\", system-ui, sans-serif; background: linear-gradient(97deg, transparent 4%, rgb(255 255 255 / 0.1) 11%, rgb(8 4 24 / 0.15) 19%, transparent 33%, transparent 50%, rgb(255 255 255 / 0.08) 61%, rgb(8 4 24 / 0.13) 71%, transparent 85%), linear-gradient(178deg, rgb(255 255 255 / 0.08), transparent 22%, transparent 74%, rgb(8 4 24 / 0.12)), url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 1.5h3.2M3 4.5h3.2' stroke='%23fff' stroke-opacity='.07' stroke-width='2.1'/%3E%3Cpath d='M4.5 0v3M1.5 3v3' stroke='%23000' stroke-opacity='.05' stroke-width='2.1'/%3E%3C/svg%3E\"), #a81029; } .ds-button-cloth { display: inline-flex; align-items: center; justify-content: center; min-height: 3.5rem; padding: 0.7rem 1.9rem 0.8rem; border: 0; font: 650 1.15rem/1.55 \"Hanken Grotesk\", system-ui, sans-serif; cursor: pointer; border-radius: 5px 7px 6px 8px / 7px 5px 8px 6px; box-shadow: 0 10px 18px -8px rgb(28 21 51 / 0.55); transition: border-radius 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s; } .ds-stitch { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); overflow: visible; pointer-events: none; } .ds-stitch rect { fill: none; stroke: var(--thread); stroke-width: 2; stroke-dasharray: 8 5; stroke-linecap: round; } .ds-button-cloth:hover, .ds-button-cloth:focus-visible { border-radius: 14px 5px 16px 6px / 6px 15px 5px 13px; } .ds-button-cloth:hover rect, .ds-button-cloth:focus-visible rect { animation: ds-sew 0.7s linear infinite; } .ds-button-cloth:focus-visible { outline: 3px solid #1c1533; outline-offset: 3px; box-shadow: 0 0 0 3px #f4ecdf; } .ds-button-cloth:active { border-radius: 22px 18px 24px 16px / 12px 16px 12px 18px; box-shadow: 0 3px 6px -3px rgb(28 21 51 / 0.6); } @keyframes ds-sew { to { stroke-dashoffset: -13; } } @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }"
+    },
+    {
+      "name": "Stone Button",
+      "kind": "button",
+      "refersTo": "button-stone",
+      "description": "A keycap that travels down into its own side wall. Used for Projects.",
+      "html": "<button class=\"ds-button-stone\"><span>Projects</span></button>",
+      "css": ".ds-button-stone { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 3.5rem; padding: 0.7rem 1.9rem 0.8rem; border: 0; font: 650 1.15rem/1.55 \"Hanken Grotesk\", system-ui, sans-serif; cursor: pointer; background: none; color: #1c1533; isolation: isolate; border-radius: 7px; } .ds-button-stone::before, .ds-button-stone::after { content: \"\"; position: absolute; z-index: -1; border-radius: 7px; } .ds-button-stone::before { inset: 0 0 -9px; background: linear-gradient(#6d6458, #4d463f); box-shadow: 0 12px 16px -8px rgb(28 21 51 / 0.6); } .ds-button-stone::after { inset: 0; background: radial-gradient(120% 140% at 30% 0%, #e9e1d2, #c4baa8 62%, #a99e8c); transition: transform 0.16s; } .ds-button-stone > span { transition: transform 0.16s; } .ds-button-stone:hover::after, .ds-button-stone:hover > span { transform: translateY(2px); } .ds-button-stone:active::after, .ds-button-stone:active > span { transform: translateY(7px); } .ds-button-stone:focus-visible { outline: 3px solid #1c1533; outline-offset: 3px; box-shadow: 0 0 0 3px #f4ecdf; } @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }"
+    },
+    {
+      "name": "Dashed Button",
+      "kind": "button",
+      "description": "A quiet action on cloth: copying the address.",
+      "html": "<div class=\"ds-ground\"><button class=\"ds-copy\">Copy the address</button></div>",
+      "css": ".ds-ground { --thread: #f6b794; position: relative; color: #f4ecdf; font-family: \"Hanken Grotesk\", system-ui, sans-serif; background: linear-gradient(97deg, transparent 4%, rgb(255 255 255 / 0.1) 11%, rgb(8 4 24 / 0.15) 19%, transparent 33%, transparent 50%, rgb(255 255 255 / 0.08) 61%, rgb(8 4 24 / 0.13) 71%, transparent 85%), linear-gradient(178deg, rgb(255 255 255 / 0.08), transparent 22%, transparent 74%, rgb(8 4 24 / 0.12)), url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 1.5h3.2M3 4.5h3.2' stroke='%23fff' stroke-opacity='.07' stroke-width='2.1'/%3E%3Cpath d='M4.5 0v3M1.5 3v3' stroke='%23000' stroke-opacity='.05' stroke-width='2.1'/%3E%3C/svg%3E\"), #1c2560; } .ds-ground { padding: 1.9rem 2rem; width: fit-content; } .ds-copy { min-height: 2.75rem; padding: 0.4rem 1rem; background: none; color: inherit; border: 2px dashed var(--thread); border-radius: 4px; cursor: pointer; font-family: inherit; font-size: 1.0625rem; font-weight: 600; } .ds-copy:hover { border-style: solid; } .ds-copy:active { translate: 0 2px; } .ds-copy:focus-visible { outline: 3px solid #f3b73a; outline-offset: 3px; box-shadow: 0 0 0 3px #1c1533; }"
+    },
+    {
+      "name": "Header Label",
+      "kind": "nav",
+      "refersTo": "nav",
+      "description": "The fixed navigation, on one linen label.",
+      "html": "<div class=\"ds-nav\"><nav aria-label=\"Main\"><a class=\"ds-link\" href=\"#\">Resume</a><a class=\"ds-link\" href=\"#\">Projects</a><a class=\"ds-link\" href=\"#\">Contact</a></nav><button class=\"ds-flat\">Lay it flat</button></div>",
+      "css": ".ds-nav { --thread: #b5122b; position: relative; color: #1c1533; font-family: \"Hanken Grotesk\", system-ui, sans-serif; background: linear-gradient(97deg, transparent 4%, rgb(255 255 255 / 0.1) 11%, rgb(150 92 48 / 0.15) 19%, transparent 33%, transparent 50%, rgb(255 255 255 / 0.08) 61%, rgb(150 92 48 / 0.13) 71%, transparent 85%), linear-gradient(178deg, rgb(255 255 255 / 0.08), transparent 22%, transparent 74%, rgb(150 92 48 / 0.12)), url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 1.5h3.2M3 4.5h3.2' stroke='%23fff' stroke-opacity='.07' stroke-width='2.1'/%3E%3Cpath d='M4.5 0v3M1.5 3v3' stroke='%23000' stroke-opacity='.05' stroke-width='2.1'/%3E%3C/svg%3E\"), #f4ecdf; } .ds-nav { display: flex; align-items: center; width: fit-content; border-radius: 3px; box-shadow: 0 10px 22px -12px rgb(28 21 51 / 0.55); font-size: 1rem; } .ds-nav nav { display: flex; gap: clamp(1rem, 2vw, 1.8rem); padding-inline: 1.3rem 1.2rem; } .ds-link { color: inherit; text-decoration: none; font-weight: 600; padding-block: 0.15em 0.25em; background: repeating-linear-gradient(90deg, var(--thread) 0 7px, transparent 7px 11px) 0 100% / 0% 2.5px no-repeat, linear-gradient(currentColor, currentColor) 0 calc(100% - 0.5px) / 100% 1px no-repeat; transition: background-size 0.5s cubic-bezier(0.16, 1, 0.3, 1); } .ds-link:hover, .ds-link:focus-visible { background-size: 100% 2.5px, 0% 1px; } .ds-link:focus-visible { outline: 3px solid #1c1533; outline-offset: 3px; box-shadow: 0 0 0 3px #f4ecdf; } .ds-link:active { translate: 0 1px; } .ds-nav .ds-link { display: flex; align-items: center; min-height: 2.9rem; padding: 0; background-position: 0 calc(100% - 9px), 0 calc(100% - 9px); } .ds-flat { min-height: 2.9rem; padding: 0 1.2rem 0 1.1rem; border: 0; border-left: 2px dashed rgb(181 18 43 / 0.55); background: none; color: #8c0f24; font-family: inherit; font-size: inherit; font-weight: 650; cursor: pointer; } .ds-flat:focus-visible { outline: 3px solid #1c1533; outline-offset: 3px; box-shadow: 0 0 0 3px #f4ecdf; } @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "A labelled field on the contact letter.",
+      "html": "<div class=\"ds-letter\"><label class=\"ds-label\">Your name<input class=\"ds-field\" name=\"name\" autocomplete=\"name\" required></label></div>",
+      "css": ".ds-letter { --thread: #b5122b; position: relative; color: #1c1533; font-family: \"Hanken Grotesk\", system-ui, sans-serif; background: linear-gradient(97deg, transparent 4%, rgb(255 255 255 / 0.1) 11%, rgb(150 92 48 / 0.15) 19%, transparent 33%, transparent 50%, rgb(255 255 255 / 0.08) 61%, rgb(150 92 48 / 0.13) 71%, transparent 85%), linear-gradient(178deg, rgb(255 255 255 / 0.08), transparent 22%, transparent 74%, rgb(150 92 48 / 0.12)), url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 1.5h3.2M3 4.5h3.2' stroke='%23fff' stroke-opacity='.07' stroke-width='2.1'/%3E%3Cpath d='M4.5 0v3M1.5 3v3' stroke='%23000' stroke-opacity='.05' stroke-width='2.1'/%3E%3C/svg%3E\"), #f4ecdf; } .ds-letter { padding: 1.8rem; max-width: 20rem; } .ds-label { display: block; font-weight: 650; font-size: 1.0625rem; } .ds-field { box-sizing: border-box; display: block; width: 100%; margin-top: 0.3rem; padding: 0.65rem 0.8rem; font: 450 1.0625rem/1.55 \"Hanken Grotesk\", system-ui, sans-serif; color: #1c1533; background: #fffaf1; border: 1.5px solid #7c6c62; border-radius: 3px; } .ds-field:focus-visible { outline: 3px solid #b5122b; outline-offset: 0; } .ds-field:user-invalid { border: 2px dashed #b5122b; }"
+    },
+    {
+      "name": "Cloth Panel",
+      "kind": "card",
+      "refersTo": "cloth-crimson",
+      "description": "A project panel: dyed cloth with a stitched hem.",
+      "html": "<article class=\"ds-panel\"><svg class=\"ds-stitch\" aria-hidden=\"true\"><rect width=\"100%\" height=\"100%\" rx=\"3\"/></svg><h3>legoOS</h3><p class=\"ds-tagline\">Self-hosted operating system for AI agents.</p><p><a class=\"ds-link\" href=\"#\">Code</a></p></article>",
+      "css": ".ds-panel { --thread: #f3b73a; position: relative; color: #fdf3e4; font-family: \"Hanken Grotesk\", system-ui, sans-serif; background: linear-gradient(97deg, transparent 4%, rgb(255 255 255 / 0.1) 11%, rgb(8 4 24 / 0.15) 19%, transparent 33%, transparent 50%, rgb(255 255 255 / 0.08) 61%, rgb(8 4 24 / 0.13) 71%, transparent 85%), linear-gradient(178deg, rgb(255 255 255 / 0.08), transparent 22%, transparent 74%, rgb(8 4 24 / 0.12)), url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 1.5h3.2M3 4.5h3.2' stroke='%23fff' stroke-opacity='.07' stroke-width='2.1'/%3E%3Cpath d='M4.5 0v3M1.5 3v3' stroke='%23000' stroke-opacity='.05' stroke-width='2.1'/%3E%3C/svg%3E\"), #a81029; } .ds-panel { max-width: 44rem; padding: clamp(1.7rem, 3.4vw, 3.1rem) clamp(1.6rem, 3.6vw, 3.4rem) clamp(2.2rem, 3.6vw, 3.2rem); box-shadow: 0 30px 34px -22px rgb(10 16 48 / 0.75); } .ds-panel h3 { margin: 0 0 0 -0.04em; font-size: clamp(3rem, 6vw, 5.6rem); font-weight: 800; line-height: 0.95; letter-spacing: -0.035em; } .ds-panel p { margin: 1rem 0 0; } .ds-tagline { font-size: clamp(1.3rem, 2vw, 1.75rem); line-height: 1.25; font-weight: 650; } .ds-stitch { position: absolute; inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); overflow: visible; pointer-events: none; } .ds-stitch rect { fill: none; stroke: var(--thread); stroke-width: 2; stroke-dasharray: 8 5; stroke-linecap: round; } .ds-panel .ds-link:focus-visible { outline-color: #f3b73a !important; box-shadow: 0 0 0 3px #1c1533 !important; } .ds-link { color: inherit; text-decoration: none; font-weight: 600; padding-block: 0.15em 0.25em; background: repeating-linear-gradient(90deg, var(--thread) 0 7px, transparent 7px 11px) 0 100% / 0% 2.5px no-repeat, linear-gradient(currentColor, currentColor) 0 calc(100% - 0.5px) / 100% 1px no-repeat; transition: background-size 0.5s cubic-bezier(0.16, 1, 0.3, 1); } .ds-link:hover, .ds-link:focus-visible { background-size: 100% 2.5px, 0% 1px; } .ds-link:focus-visible { outline: 3px solid #1c1533; outline-offset: 3px; box-shadow: 0 0 0 3px #f4ecdf; } .ds-link:active { translate: 0 1px; } @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }"
+    },
+    {
+      "name": "Title Tape",
+      "kind": "custom",
+      "refersTo": "cloth-gold",
+      "description": "A gold strip that holds a section title.",
+      "html": "<h2 class=\"ds-tape\">Projects</h2>",
+      "css": ".ds-tape { --thread: #6f0a1e; position: relative; color: #1c1533; font-family: \"Hanken Grotesk\", system-ui, sans-serif; background: linear-gradient(97deg, transparent 4%, rgb(255 255 255 / 0.1) 11%, rgb(60 22 30 / 0.15) 19%, transparent 33%, transparent 50%, rgb(255 255 255 / 0.08) 61%, rgb(60 22 30 / 0.13) 71%, transparent 85%), linear-gradient(178deg, rgb(255 255 255 / 0.08), transparent 22%, transparent 74%, rgb(60 22 30 / 0.12)), url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 1.5h3.2M3 4.5h3.2' stroke='%23fff' stroke-opacity='.07' stroke-width='2.1'/%3E%3Cpath d='M4.5 0v3M1.5 3v3' stroke='%23000' stroke-opacity='.05' stroke-width='2.1'/%3E%3C/svg%3E\"), #eeb23a; } .ds-tape { width: fit-content; margin: 0; font: 400 clamp(3rem, 7vw, 6.5rem) / 0.9 \"Jacquard 24\", \"Hanken Grotesk\", serif; padding: 0.12em 0.42em 0.2em 0.34em; clip-path: polygon(0 0, 100% 0, calc(100% - 0.22em) 50%, 100% 100%, 0 100%); }"
+    },
+    {
+      "name": "Thread Tag",
+      "kind": "custom",
+      "refersTo": "cloth-linen",
+      "description": "The tag that pulls a project panel apart. The site also lets it be dragged.",
+      "html": "<button class=\"ds-tag\" aria-pressed=\"false\">Pull the thread</button>",
+      "css": ".ds-tag { --thread: #b5122b; position: relative; color: #1c1533; font-family: \"Hanken Grotesk\", system-ui, sans-serif; background: linear-gradient(97deg, transparent 4%, rgb(255 255 255 / 0.1) 11%, rgb(150 92 48 / 0.15) 19%, transparent 33%, transparent 50%, rgb(255 255 255 / 0.08) 61%, rgb(150 92 48 / 0.13) 71%, transparent 85%), linear-gradient(178deg, rgb(255 255 255 / 0.08), transparent 22%, transparent 74%, rgb(150 92 48 / 0.12)), url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 1.5h3.2M3 4.5h3.2' stroke='%23fff' stroke-opacity='.07' stroke-width='2.1'/%3E%3Cpath d='M4.5 0v3M1.5 3v3' stroke='%23000' stroke-opacity='.05' stroke-width='2.1'/%3E%3C/svg%3E\"), #f4ecdf; } .ds-tag { min-height: 2.9rem; padding: 0.55rem 1.1rem 0.6rem 2.2rem; border: 0; cursor: grab; white-space: nowrap; font-size: 1.0625rem; font-weight: 650; clip-path: polygon(0.9rem 0, 100% 0, 100% 100%, 0.9rem 100%, 0 72%, 0 28%); } .ds-tag::before { content: \"\"; position: absolute; left: 0.8rem; top: 50%; width: 0.6rem; height: 0.6rem; translate: 0 -50%; border-radius: 50%; background: #131a4a; box-shadow: 0 0 0 2.5px var(--thread); } .ds-tag:hover { cursor: grab; } .ds-tag:active { cursor: grabbing; } .ds-tag:focus-visible { outline: 3px solid #b5122b; outline-offset: -5px; }"
+    },
+    {
+      "name": "Key Hint",
+      "kind": "chip",
+      "refersTo": "key-hint",
+      "description": "A keyboard key named in a sentence.",
+      "html": "<kbd class=\"ds-key\">R</kbd>",
+      "css": ".ds-key { font: 700 1rem/1.55 \"Hanken Grotesk\", system-ui, sans-serif; padding: 0 0.42em 0.08em; border-radius: 4px; background: #ddd3c2; color: #1c1533; box-shadow: 0 2px 0 #6d6458; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Woven Day",
+    "overview": "The page is one day of open sky, from dawn to night. A caped figure stands in it, and his cape carries lines of Sanket's own source code. Scrolling moves the day forward and weaves more of the cape.\n\nThree materials carry the page: cloth, thread and stone. Text sits on cloth, or on pattern paper in the \"Lay it flat\" view. Two things sit straight on the sky, and both are thread: the woven name, and the gold message above the contact letter. Thread marks edges, links and joins. Stone is for keys: the keycaps in the scene and the Projects button.\n\nThe HTML page is complete without the 3D scene. The scene is a layer behind it, and still frames of the same scene stand in when it is not running.",
+    "keyCharacteristics": [
+      "Five sections, each tied to a time of day.",
+      "Crimson cloth and gold thread at every hour. The sky changes, they do not.",
+      "Dashed stitches as the border language.",
+      "Blackletter for large titles, a plain sans for everything a visitor must read exactly.",
+      "Night is deep indigo, never black."
+    ],
+    "rules": [
+      {
+        "name": "The Dye and Thread Rule",
+        "body": "A cloth variant sets its dye, its text and its thread together. Use a variant from `src/ui/cloth.css`; do not recolour one of the three alone. The one exception is a featured project, which brings its own thread colour from `src/content/projects.ts`.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Black Rule",
+        "body": "Night backgrounds are deep indigo. Shadows are tinted with ink or indigo.",
+        "section": "colors"
+      },
+      {
+        "name": "The Constant Cloth Rule",
+        "body": "The hour changes the sky, not the page cloth. A panel keeps its dye wherever the day has got to.",
+        "section": "colors"
+      },
+      {
+        "name": "The Exact Word Rule",
+        "body": "Jacquard 24 is for the name and section titles only. Product names, employer names, labels, links and sentences use Hanken Grotesk.",
+        "section": "typography"
+      },
+      {
+        "name": "The Real Code Rule",
+        "body": "IBM Plex Mono is only for real source lines and their file paths. They come from `src/content/corpus.json`. It is not used for labels, tool lists or key hints.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "**Do** put new text on a `.cloth` variant and add a `Stitch` when it is a free-standing panel.",
+      "**Do** set product and employer names in Hanken Grotesk 800.",
+      "**Do** take code lines from `src/content/corpus.json`, with their file names.",
+      "**Do** keep Resume, Projects and Contact in the header at every width.",
+      "**Do** put every entrance behind the `MOVES` media query in `src/ui/motion.ts` and give the action an instant path.",
+      "**Do** check a new section with its still frame as well as with the live scene.",
+      "**Do** keep the open sky after a section, because the change of hour happens there.",
+      "**Do** change the sky in `src/scene/sky/air.ts`, then capture the stills again."
+    ],
+    "donts": [
+      "**Don't** set product names, employer names, labels, links or sentences in Jacquard 24.",
+      "**Don't** use IBM Plex Mono as decoration.",
+      "**Don't** set text straight on the sky. Only the woven name and the gold message thread do that.",
+      "**Don't** use black for night or for shadows.",
+      "**Don't** place jobs between projects in the flat view.",
+      "**Don't** hide text at opacity 0 in the first render.",
+      "**Don't** make any link or fact depend on the 3D scene.",
+      "**Don't** add an image without a line in the provenance table."
+    ]
+  }
+}
