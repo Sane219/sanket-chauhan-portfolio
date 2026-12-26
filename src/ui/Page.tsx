@@ -19,9 +19,31 @@ export interface PageProps {
 const ROUTES = { p: { key: "P", target: "#projects" }, c: { key: "C", target: "#contact" } } as const;
 export type Route = keyof typeof ROUTES;
 
+/** Other projects share this origin, so the key carries the site name. */
+const SHORTCUTS = "sanket-chauhan-portfolio:shortcuts";
+/** The same condition that shows the hint, so nobody meets a shortcut they cannot see or switch off. */
+const KEYBOARD = "(pointer: fine) and (min-width: 760px)";
+
 export function Page({ live, dispatch, scrollTo }: PageProps) {
   const [flat, setFlat] = useState(false);
+  const [shortcuts, setShortcuts] = useState(true);
   const main = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    try {
+      setShortcuts(localStorage.getItem(SHORTCUTS) !== "off");
+    } catch {
+      // Storage is blocked: shortcuts stay on for this visit.
+    }
+  }, []);
+  const chooseShortcuts = (on: boolean) => {
+    setShortcuts(on);
+    try {
+      localStorage.setItem(SHORTCUTS, on ? "on" : "off");
+    } catch {
+      // Storage is blocked: the choice lasts for this visit.
+    }
+  };
 
   const go = useCallback(
     (route: Route) => {
@@ -36,8 +58,9 @@ export function Page({ live, dispatch, scrollTo }: PageProps) {
   );
 
   useEffect(() => {
+    if (!shortcuts) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      if (!matchMedia(KEYBOARD).matches || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
       if (e.target instanceof Element && e.target.closest("input, textarea, select, [contenteditable]")) return;
       const key = e.key.toLowerCase();
       if (key === "r") {
@@ -47,7 +70,7 @@ export function Page({ live, dispatch, scrollTo }: PageProps) {
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
-  }, [dispatch, go]);
+  }, [dispatch, go, shortcuts]);
 
   const travel = (route: Route) => (e: React.MouseEvent) => {
     e.preventDefault();
@@ -71,7 +94,7 @@ export function Page({ live, dispatch, scrollTo }: PageProps) {
           Lay it flat
         </button>
       </header>
-      <Dawn onResume={pressResume} onProjects={travel("p")} />
+      <Dawn onResume={pressResume} onProjects={travel("p")} shortcuts={shortcuts} onShortcuts={chooseShortcuts} />
       <Story />
       <Powers />
       <Work dispatch={dispatch} />

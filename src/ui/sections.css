@@ -56,6 +56,7 @@
 .actions { display: flex; flex-wrap: wrap; gap: 1.1rem; margin-top: 1.6rem; }
 .keys { display: none; margin-top: 1.7rem; font-size: 1rem; }
 @media (pointer: fine) and (min-width: 760px) { .keys { display: block; } }
+.keys .link { border: 0; cursor: pointer; font-size: inherit; background-color: transparent; }
 kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 4px; background: #ddd3c2; color: var(--ink); box-shadow: 0 2px 0 #6d6458; }
 
 /* Story */
@@ -65,8 +66,8 @@ kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 
 .bolt { position: relative; }
 .length { height: 100%; }
 .job { padding: clamp(1.5rem, 3.4vw, 3rem) clamp(1.3rem, 3.4vw, 3.2rem) clamp(2.2rem, 4vw, 3.4rem); }
-.job h3 { font: 400 clamp(2.6rem, 4vw, 3.6rem) / 0.95 var(--display); }
-.quilt > .bolt h3 { font-size: clamp(4.4rem, 10vw, 8.6rem); line-height: 0.82; }
+.job h3 { font: 800 clamp(2rem, 3vw, 2.7rem) / 1 var(--body); letter-spacing: -0.03em; }
+.quilt > .bolt h3 { font-size: clamp(3rem, 6.4vw, 5.6rem); line-height: 0.95; letter-spacing: -0.04em; margin-left: -0.04em; }
 .post { font-weight: 650; margin-top: 0.7rem; font-size: 1.1rem; }
 .post span { display: block; font-weight: 450; font-variant-numeric: tabular-nums; }
 .job ul { margin-top: 1.3rem; display: grid; gap: 0.85rem; max-width: 40rem; }
@@ -178,6 +179,7 @@ kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 
 .send p { flex: 1 1 14rem; font-size: 0.98rem; line-height: 1.4; }
 .send [aria-disabled="true"] { opacity: 0.7; }
 .gold-thread { position: absolute; left: 0; bottom: calc(100% - 26px); width: 100%; overflow: visible; pointer-events: none; }
+.gold-thread text { font: 400 34px var(--display); fill: var(--gold); }
 .gold-thread path { fill: none; stroke: var(--gold); stroke-width: 2.8; filter: drop-shadow(0 2px 1px rgb(4 7 28 / 0.5)); stroke-linecap: round; stroke-linejoin: round; }
 .reach { font-style: normal; padding: 1.9rem 2rem 1.8rem; box-shadow: 0 34px 40px -24px #04071c; }
 .reach .email { font-size: 1.12rem; }
@@ -190,6 +192,9 @@ kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 
 
 @media (orientation: portrait) {
   .first { justify-content: space-between; }
+}
+@media (min-width: 1081px) {
+  .quilt .tape { margin-left: -4rem; }
 }
 @media (max-width: 1080px) {
   .ribbon { grid-template-columns: 1fr; gap: 0.35rem; }

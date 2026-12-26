@@ -3,10 +3,11 @@ import { jobs, profile } from "@/content/profile";
 import { projects } from "@/content/projects";
 import { External, Stitch } from "./cloth";
 import { canMove, gsap, useGSAP } from "./motion";
+import { Links } from "./Work";
 
-/** Rows of project indexes, the share of the cape each row takes, and the job sewn under it. */
+/** Rows of project indexes, and the share of the cape each row takes. */
 interface Layout {
-  rows: { ids: number[]; share: number; job?: number }[];
+  rows: { ids: number[]; share: number }[];
   /** Half the width at the shoulders and at the hem, as a share of the space. */
   neck: number;
   hem: number;
@@ -16,9 +17,9 @@ interface Layout {
 }
 const WIDE: Layout = {
   rows: [
-    { ids: [0, 1], share: 28, job: 0 },
-    { ids: [2, 4], share: 25, job: 1 },
-    { ids: [3, 5, 6], share: 23, job: 2 },
+    { ids: [0, 1], share: 28 },
+    { ids: [2, 4], share: 25 },
+    { ids: [3, 5, 6], share: 23 },
     { ids: [7, 8, 9, 10], share: 24 },
   ],
   neck: 0.19,
@@ -29,11 +30,11 @@ const WIDE: Layout = {
 const NARROW: Layout = {
   rows: [
     { ids: [0], share: 15 },
-    { ids: [1], share: 14, job: 0 },
+    { ids: [1], share: 14 },
     { ids: [2], share: 14 },
-    { ids: [4], share: 14, job: 1 },
+    { ids: [4], share: 14 },
     { ids: [3, 5], share: 11 },
-    { ids: [6, 7], share: 11, job: 2 },
+    { ids: [6, 7], share: 11 },
     { ids: [8, 9], share: 11 },
     { ids: [10], share: 10 },
   ],
@@ -45,7 +46,6 @@ const NARROW: Layout = {
 
 type Point = [number, number];
 const line = (points: Point[]) => points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L");
-const SEAM = 30;
 const CUT = 7;
 /** Cloth left outside the stitching at the edge of the cape. */
 const ALLOWANCE = 9;
@@ -58,18 +58,13 @@ function draft(width: number, height: number, { rows, neck, hem, sag, centre }: 
   const across = (v: number, from = -1, to = 1) => Array.from({ length: 17 }, (_, i) => at(from + ((to - from) * i) / 16, v));
   const down = (u: number, from: number, to: number) => Array.from({ length: 25 }, (_, i) => at(u, from + ((to - from) * i) / 24));
 
-  const gaps = rows.slice(0, -1).reduce((sum, r) => sum + (r.job === undefined ? CUT : SEAM), 0);
+  const gaps = CUT * (rows.length - 1);
   const total = rows.reduce((sum, r) => sum + r.share, 0);
-  const seams: { job: number; path: string; ends: [Point, Point] }[] = [];
   let v = 0;
-  const panels = rows.flatMap(({ ids, share, job }, r) => {
+  const panels = rows.flatMap(({ ids, share }, r) => {
     const top = v + (r ? 0 : ALLOWANCE / tall);
     const bottom = v + ((share / total) * (tall - gaps)) / tall - (r === rows.length - 1 ? ALLOWANCE / tall : 0);
-    const gap = r === rows.length - 1 ? 0 : (job === undefined ? CUT : SEAM) / tall;
-    if (job !== undefined) {
-      const middle = bottom + gap / 2 + 5 / tall;
-      seams.push({ job, path: `M${line(across(middle, -0.97, 0.97))}`, ends: [at(-1, middle), at(1, middle)] });
-    }
+    const gap = r === rows.length - 1 ? 0 : CUT / tall;
     v = bottom + gap;
     return ids.map((id, i) => {
       const inset = CUT / 2 / half(top);
@@ -90,8 +85,8 @@ function draft(width: number, height: number, { rows, neck, hem, sag, centre }: 
     });
   });
   const outline = `M${line(across(0))}L${line(down(1, 0, 1))}L${line(across(1).reverse())}L${line(down(-1, 0, 1).reverse())}Z`;
-  const grain = `M${line(down(-1, 0.72, 0.36).map(([x, y]): Point => [x - 22, y]))}`;
-  return { panels, seams, outline, grain };
+  const grain = `M${line(down(-1, 0.94, 0.62).map(([x, y]): Point => [x - 22, y]))}`;
+  return { panels, outline, grain };
 }
 
 function Cape() {
@@ -113,7 +108,6 @@ function Cape() {
       gsap
         .timeline({ defaults: { ease: "expo.out" } })
         .from(ref.current, { scaleX: 0.16, duration: 0.9 })
-        .from(".pattern-seam", { drawSVG: "50% 50%", duration: 0.8, ease: "power2.inOut" }, 0.15)
         .from(".pattern-text", { opacity: 0, duration: 0.35, ease: "none" }, 0.3);
     },
     { scope: ref, dependencies: [drawn] },
@@ -134,14 +128,6 @@ function Cape() {
             {cape.panels.map(({ id, path }) => (
               <path key={id} className={projects[id].thread ? "piece main" : "piece"} d={path} />
             ))}
-            {cape.seams.map(({ job, path, ends }) => (
-              <g key={job}>
-                <path className="pattern-seam" id={`seam-${job}`} d={path} />
-                {ends.map(([x, y], i) => (
-                  <path key={x} className="notch" d={`M${x} ${y - 7}l${i ? 13 : -13} 7l${i ? -13 : 13} 7Z`} />
-                ))}
-              </g>
-            ))}
             {wide && (
               <>
                 <defs>
@@ -159,30 +145,13 @@ function Cape() {
               const project = projects[id];
               return (
                 <li key={id} className={project.thread ? "main" : undefined} style={box}>
-                  <a href={project.repo} target="_blank" rel="noreferrer">
-                    <strong>{project.title}</strong>
-                    <span>{project.tagline}</span>
-                  </a>
-                  {project.live && (
-                    <External href={project.live}>
-                      Demo<span className="sr"> of {project.title}</span>
-                    </External>
-                  )}
+                  <strong>{project.title}</strong>
+                  <span>{project.tagline}</span>
+                  <p className="links"><Links project={project} /></p>
                 </li>
               );
             })}
           </ol>
-          <svg className="pattern-text" width="100%" height="100%" role="img" aria-label={jobs.map((j) => `${j.org}, ${j.role}, ${j.from} to ${j.to}`).join(". ")}>
-            {cape.seams.map(({ job }) => (
-              <text key={job} className="job-seam" dy="-1">
-                <textPath href={`#seam-${job}`} startOffset="50%" textAnchor="middle">
-                  <tspan className="org">{jobs[job].org}</tspan>
-                  {wide && `, ${jobs[job].role}`}
-                  {`, ${jobs[job].from} to ${jobs[job].to}`}
-                </textPath>
-              </text>
-            ))}
-          </svg>
         </>
       )}
     </div>
@@ -207,6 +176,14 @@ export function Pattern({ open, onClose }: { open: boolean; onClose: () => void 
             <p>
               {profile.role} at {profile.employer}. {profile.place}.
             </p>
+            <ul aria-label="Experience">
+              {jobs.map((job) => (
+                <li key={job.org}>
+                  <strong>{job.org}</strong>
+                  {job.role.split(",")[0]}, {job.from} to {job.to}
+                </li>
+              ))}
+            </ul>
           </header>
           <button type="button" className="fold" onClick={onClose}>
             Fold it up <kbd>Esc</kbd>

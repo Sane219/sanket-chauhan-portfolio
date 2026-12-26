@@ -36,7 +36,7 @@ button, input, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--linen); }
 
 .stage { position: fixed; inset: 0; z-index: 0; opacity: 0; transition: opacity 0.9s; }
-.stage:has(~ .page[data-live="true"]) { opacity: 1; }
+.stage[data-live="true"] { opacity: 1; }
 main { position: relative; z-index: 1; }
 
 @media (prefers-reduced-motion: reduce) {

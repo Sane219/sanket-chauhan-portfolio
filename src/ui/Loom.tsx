@@ -15,6 +15,8 @@ function punchCard(word: string): boolean[][] {
   ctx.fillText(word, 0, BASELINE);
   const { data } = ctx.getImageData(0, 0, canvas.width, EM);
   const width = Math.min(Math.ceil(ctx.measureText(word).width) + 1, canvas.width);
+  // Browsers that fight fingerprinting return made-up pixels. The canvas is empty past the word, so ink there gives them away.
+  if (width < canvas.width && data[(canvas.width - 1) * 4 + 3] > 0) return [];
   return Array.from({ length: EM }, (_, y) =>
     Array.from({ length: width }, (_, x) => data[(y * canvas.width + x) * 4 + 3] > 127),
   );

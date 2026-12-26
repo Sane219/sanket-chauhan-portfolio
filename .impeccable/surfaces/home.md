@@ -11,4 +11,4 @@ Mode: Experience. Audience and job: see PRODUCT.md.
 - FORM: seed: none (pinned) "build around a theme like i think i chose coding and a bit fantsy superhero dwell on that". The cape and the loom come from research on 2026-12-26.
 - FINISH: "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"
 
-Signature interactions: the cape grows with scroll and settles when scrolling stops; "Lay it flat" spreads the cape into a sewing pattern showing all 11 projects, three jobs as seams and the resume as the care label; R, P and C on a real keyboard sink the matching stone keycap; the visitor's message rises as a gold thread and lights the signal.
+Signature interactions: the cape grows with scroll and settles when scrolling stops; "Lay it flat" spreads the cape into a sewing pattern showing all 11 projects, with the jobs listed beside it (never between projects, which would imply the work was done there) and the resume as the care label; R, P and C on a real keyboard sink the matching stone keycap; the visitor's message rises as a gold thread and lights the signal.

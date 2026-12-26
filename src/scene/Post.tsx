@@ -77,6 +77,11 @@ class Governor {
   private frames = 0;
   private slow = 0;
   private calm = 0;
+  /** The canvas goes back to full resolution on a resize, so the count starts over with it. */
+  reset() {
+    this.scale = 1;
+    this.frames = this.slow = this.calm = 0;
+  }
   push(dt: number): number | null {
     if (dt > 0.021) this.slow++;
     if (++this.frames < WINDOW) return null;
@@ -110,6 +115,8 @@ function Stack({ world, shown }: PostProps) {
   );
   const setDpr = useThree((s) => s.setDpr);
   const governor = useMemo(() => new Governor(), []);
+  const size = useThree((s) => s.size);
+  useEffect(() => governor.reset(), [governor, size]);
   useFrame(() => {
     shafts.aim(world, camera);
     const scale = shown ? governor.push(world.dt) : null;

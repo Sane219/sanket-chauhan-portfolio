@@ -6,7 +6,14 @@ import { Loom } from "./Loom";
 
 const words = profile.name.split(" ");
 
-export function Dawn({ onResume, onProjects }: { onResume: () => void; onProjects: (e: MouseEvent) => void }) {
+interface DawnProps {
+  onResume: () => void;
+  onProjects: (e: MouseEvent) => void;
+  shortcuts: boolean;
+  onShortcuts: (on: boolean) => void;
+}
+
+export function Dawn({ onResume, onProjects, shortcuts, onShortcuts }: DawnProps) {
   const resume = useMagnet<HTMLAnchorElement>();
   const projects = useMagnet<HTMLAnchorElement>();
   return (
@@ -29,7 +36,14 @@ export function Dawn({ onResume, onProjects }: { onResume: () => void; onProject
             </a>
           </div>
           <p className="keys">
-            Or press <kbd>R</kbd>, <kbd>P</kbd> or <kbd>C</kbd> for resume, projects and contact.
+            {shortcuts ? (
+              <>Or press <kbd>R</kbd>, <kbd>P</kbd> or <kbd>C</kbd> for resume, projects and contact. </>
+            ) : (
+              "Key shortcuts are off. "
+            )}
+            <button type="button" className="link" onClick={() => onShortcuts(!shortcuts)}>
+              {shortcuts ? "Turn off" : "Turn on"}<span className="sr"> key shortcuts</span>
+            </button>
           </p>
         </div>
       </div>

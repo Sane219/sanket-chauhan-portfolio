@@ -5,27 +5,19 @@ import { External, Stitch, useMagnet, type Dispatch } from "./cloth";
 import { canMove, gsap, useGSAP } from "./motion";
 
 const WIDTH = 600;
-const LINE = 66;
-/** How far a letter's loop rises above the line, or falls below it. */
-const reach = (letter: string) => {
-  if (/[bdfhklt]/.test(letter) || /\p{Lu}|\d/u.test(letter)) return 44;
-  if (/[gjpqy]/.test(letter)) return -26;
-  return /\p{L}/u.test(letter) ? 17 : 0;
-};
+const LETTER = 14;
 
-/** The message in one line of looped handwriting: tall letters loop high, g and y loop low. */
-function threadOf(message: string) {
-  const letters = [...message].slice(-42);
-  if (!letters.length) return `M16 104C2 84 12 ${LINE} 40 ${LINE}S92 50 96 72 64 92 72 66`;
-  const step = Math.min(15, (WIDTH - 60) / letters.length);
-  let d = `M16 104C2 84 6 ${LINE} 28 ${LINE}`;
-  letters.forEach((letter, i) => {
-    const x = 28 + i * step;
-    const y = LINE - reach(letter) * 1.25;
-    const lean = reach(letter) * 0.28;
-    d += y === LINE ? `H${x + step}` : `C${x + step * 2.5 + lean} ${y} ${x - step + lean} ${y} ${x + step} ${LINE}`;
-  });
-  return `${d}q12 4 22 -6`;
+/** The gold thread under the message. It leaves the hem, then runs on for as many letters as it holds. */
+function threadUnder(letters: number) {
+  if (!letters) return "M16 104C2 84 12 66 40 66S92 50 96 72 64 92 72 66";
+  const waves = Math.ceil((letters * LETTER) / 60);
+  return `M16 104C2 84 6 66 28 66${"q15 -9 30 0t30 0".repeat(waves)}`;
+}
+
+/** The end of the message, cut at a word so the thread never starts mid-letter. */
+function lastWords(message: string) {
+  const text = message.replace(/\s+/g, " ").trimStart();
+  return text.length <= 38 ? text : text.slice(-38).replace(/^\S*\s/, "");
 }
 
 type Outbox = "writing" | "rising" | "sent";
@@ -73,6 +65,7 @@ export function Signal({ dispatch }: { dispatch: Dispatch }) {
     setMessage(text);
   });
 
+  const words = lastWords(message);
   const copyEmail = () =>
     navigator.clipboard.writeText(profile.email).then(
       () => setCopy("copied"),
@@ -85,7 +78,8 @@ export function Signal({ dispatch }: { dispatch: Dispatch }) {
       <div className="desk">
         <form className="letter cloth" onSubmit={onSubmit}>
           <svg className="gold-thread" viewBox={`0 0 ${WIDTH} 120`} aria-hidden>
-            <path d={threadOf(message)} />
+            <path d={threadUnder(words.length)} />
+            <text x="32" y="52">{words}</text>
           </svg>
           <Stitch />
           <h2 id="signal-title">Contact</h2>
@@ -101,7 +95,7 @@ export function Signal({ dispatch }: { dispatch: Dispatch }) {
           </div>
           <label>
             Message
-            <textarea name="message" rows={5} required maxLength={1500} value={message} onChange={(e) => write(e.target.value)} />
+            <textarea name="message" data-lenis-prevent rows={5} required maxLength={1500} value={message} onChange={(e) => write(e.target.value)} />
           </label>
           <div className="send">
             <button ref={send} type="submit" className="button fabric cloth crimson" aria-disabled={outbox === "rising"}>

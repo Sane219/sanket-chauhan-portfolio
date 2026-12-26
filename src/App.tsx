@@ -9,7 +9,7 @@ type StageState = { kind: "still" } | { kind: "loading"; tier: Tier } | { kind: 
 
 function pickTier(): Tier | null {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
-  const gl = document.createElement("canvas").getContext("webgl2");
+  const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
   if (!gl) return null;
   gl.getExtension("WEBGL_lose_context")?.loseContext();
   const small = matchMedia("(pointer: coarse)").matches || innerWidth < 760;
@@ -68,7 +68,7 @@ export default function App() {
   return (
     <>
       {stage.kind !== "still" && (
-        <div className="stage" aria-hidden>
+        <div className="stage" data-live={stage.kind === "live"} aria-hidden>
           <StageBoundary onError={fallBack}>
             <Suspense fallback={null}>
               <Stage world={world} shown={stage.kind === "live"} onReady={ready} onGrounded={grounded} onLost={fallBack} />

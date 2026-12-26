@@ -27,7 +27,7 @@ const cached = async (request) => (await caches.open(CACHE)).match(request, { ig
 async function cacheFirst(event) {
   const hit = await cached(event.request);
   if (hit) return hit;
-  const response = await fetch(event.request);
+  const response = await fetch(event.request, { cache: "no-cache" });
   if (response.status === 200) {
     const copy = response.clone();
     event.waitUntil(caches.open(CACHE).then((cache) => cache.put(event.request, copy)));

@@ -198,9 +198,11 @@ diffuseColor.rgb = mix(diffuseColor.rgb, SHADE, stitch.g * .82 * outside);
   bump += vec2(.25, .5) * cos(strand) * gold * (1. - smoothstep(.2, .5, px / .0013));
 }
 #endif
-diffuseColor.rgb = mix(diffuseColor.rgb, GOLD, gold * (1. - .7 * quiet));
+/* Far away the letters average into the cloth, so the gold is lifted to keep the bands visible. */
+gold = min(gold * (1. + 1.6 * smoothstep(.0055, .009, px)), 1.);
+diffuseColor.rgb = mix(diffuseColor.rgb, GOLD, gold * (1. - .25 * quiet));
 diffuseColor.rgb *= relief * (1. - .28 * quiet) * mix(.62, 1., outside);
-gold *= 1. - .7 * quiet;`;
+gold *= 1. - .25 * quiet;`;
 
 const THREAD_COLOR = /* glsl */ `
 gold = step(.88, vSeed);
@@ -238,7 +240,7 @@ totalEmissiveRadiance += vec3(1., .56, .12) * litThread * 1.5;`;
 /** Low sun is orange and film tone mapping bends bright red the same way. Dye wins over both. */
 const DYE = /* glsl */ `
 float red = outgoingLight.r / (1. + .5 * outgoingLight.r);
-outgoingLight = mix(vec3(red, min(outgoingLight.g, red * .035), clamp(outgoingLight.b, red * .09, red * .2)), outgoingLight, max(smoothstep(.25, .9, gold), litThread));
+outgoingLight = mix(vec3(red, min(outgoingLight.g, red * .035), clamp(outgoingLight.b, red * .09, red * .2)), outgoingLight, max(smoothstep(.12, .6, gold), litThread));
 #include <opaque_fragment>`;
 
 interface Surface {
