@@ -170,9 +170,9 @@ kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 
 .others .links { gap: 1.1rem; }
 
 /* Signal */
-.signal { min-height: 100svh; padding: 30svh var(--gutter) 14svh; }
+.signal { min-height: 100svh; padding: 26svh var(--gutter) 14svh; }
 .desk { display: flex; justify-content: space-between; align-items: end; gap: 2rem; }
-.letter { width: min(100%, 36rem); padding: clamp(1.8rem, 3vw, 2.6rem) clamp(1.5rem, 3vw, 2.6rem); box-shadow: 0 34px 40px -24px #04071c; }
+.letter { width: min(100%, 30rem); padding: clamp(1.8rem, 3vw, 2.6rem) clamp(1.5rem, 3vw, 2.6rem); box-shadow: 0 34px 40px -24px #04071c; }
 .letter h2 { font: 400 clamp(3rem, 5vw, 4.6rem) / 0.9 var(--display); }
 .letter label { display: block; font-weight: 650; margin-top: 1rem; }
 .who { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.2rem; }
