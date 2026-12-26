@@ -22,6 +22,7 @@ export interface Job {
   from: string;
   to: string;
   points: string[];
+  links?: { label: string; href: string }[];
 }
 
 export const jobs: Job[] = [
@@ -31,11 +32,17 @@ export const jobs: Job[] = [
     from: "Jan 2026",
     to: "now",
     points: [
-      "Split model inference out of the application layer. p95 API response time fell by about 45%, and inference and backend pods now scale separately.",
-      "Moved the Python environment from venv to uv. Docker images build about 65% faster, and cold-start setup went from about 3 minutes to under 15 seconds.",
-      "Run the services in Docker on AWS-hosted Kubernetes, managed through Rancher, with rolling updates and horizontal scaling.",
-      "Added Kafka event streaming between the microservices.",
-      "Build AI features end to end: computer vision inference, React and TypeScript frontends, NestJS and MongoDB backends.",
+      "Build Coot AI, a private AI workforce that runs on your own Mac or Linux machine: agents, chat, voice and local models in one desktop app.",
+      "Trained and released open models for it on Hugging Face: Coot Scribe (0.8B) cleans up dictation, and Coot Nano (2B) calls tools.",
+      "Built the voice mode, which runs on the device from microphone to spoken reply. In our benchmark the first audio came in about 0.6 seconds.",
+      "Tuned self-hosted inference so one 16 GB GPU serves a 35B model with a 262K context to five users at 148 tokens a second in total.",
+      "Built agent teams that plan a task, split it up and work in parallel, and dashboards generated from a spreadsheet or a database.",
+      "Split model inference out of the application layer: p95 API response time fell by about 45%. Moving from venv to uv made Docker builds about 65% faster.",
+      "Run services on AWS-hosted Kubernetes through Rancher, with Kafka event streaming between them.",
+    ],
+    links: [
+      { label: "Coot AI", href: "https://coot.ai" },
+      { label: "Models on Hugging Face", href: "https://huggingface.co/Coot-AI" },
     ],
   },
   {

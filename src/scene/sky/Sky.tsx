@@ -132,7 +132,7 @@ const createSky: CreateRig = (gl, tier, scene) => {
   key.shadow.radius = 3;
   key.target.position.set(0, 0.95, 0);
   const fill = new HemisphereLight();
-  const fog = new FogExp2(0xffffff, 0.0095);
+  const fog = new FogExp2(0xffffff, 0.0062);
   scene.fog = fog;
 
   return {

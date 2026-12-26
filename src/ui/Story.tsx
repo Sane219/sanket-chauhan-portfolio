@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { jobs, profile, type Job } from "@/content/profile";
 import { Backdrop } from "./Backdrop";
-import { Seam } from "./cloth";
+import { External, Seam } from "./cloth";
 import { gsap, MOVES, useGSAP } from "./motion";
 
 const DYES = ["crimson", "", "indigo"];
@@ -21,6 +21,13 @@ const Length = ({ job, dye }: { job: Job; dye: string }) => (
           <li key={point}>{point}</li>
         ))}
       </ul>
+      {job.links && (
+        <p className="links">
+          {job.links.map(({ label, href }) => (
+            <External key={href} href={href}>{label}</External>
+          ))}
+        </p>
+      )}
     </div>
   </article>
 );

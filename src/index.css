@@ -2,7 +2,6 @@
 @import "./ui/sections.css";
 @import "./ui/pattern.css";
 
-@font-face { font-family: "Jacquard 24"; src: url("/fonts/jacquard-24-latin.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Hanken Grotesk"; src: url("/fonts/hanken-grotesk-var-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Plex Mono"; src: url("/fonts/ibm-plex-mono-400-latin.woff2") format("woff2"); font-display: swap; }
 
@@ -13,7 +12,6 @@
   /* The cloth */
   --crimson: #b5122b; --crimson-deep: #6f0a1e;
   --gold: #f3b73a; --linen: #f4ecdf; --ink: #1c1533;
-  --display: "Jacquard 24", "Hanken Grotesk", serif;
   --body: "Hanken Grotesk", system-ui, sans-serif;
   --code: "Plex Mono", ui-monospace, monospace;
   --gutter: clamp(1.1rem, 5vw, 6rem);

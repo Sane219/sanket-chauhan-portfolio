@@ -7,6 +7,7 @@ import { Hero } from "./hero/Hero";
 import { Keycaps } from "./keycaps/Keycaps";
 import { Post } from "./Post";
 import { Clouds } from "./sky/Clouds";
+import { Life } from "./sky/Life";
 import { Signal } from "./sky/Signal";
 import { Sky } from "./sky/Sky";
 import { createHeroBody, type World } from "./world";
@@ -41,6 +42,7 @@ export default function Stage({ world, shown, onReady, onGrounded, onLost }: Sta
       <Sky world={world} />
       <Clouds world={world} />
       <Signal world={world} />
+      <Life world={world} />
       <Suspense fallback={null}>
         <Keycaps world={world} onGrounded={onGrounded} onFailed={onLost} />
         <Hero world={world} body={body} />

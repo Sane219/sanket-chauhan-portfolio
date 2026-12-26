@@ -5,8 +5,8 @@
 /* A name tape sewn on the sky: section titles. */
 .tape {
   width: fit-content;
-  font: 400 clamp(3rem, 7vw, 6.5rem) / 0.9 var(--display);
-  padding: 0.12em 0.42em 0.2em 0.34em;
+  font: 850 clamp(2.6rem, 5.6vw, 5.2rem) / 1 var(--body); letter-spacing: -0.045em;
+  padding: 0.14em 0.6em 0.2em 0.34em;
   clip-path: polygon(0 0, 100% 0, calc(100% - 0.22em) 50%, 100% 100%, 0 100%);
 }
 
@@ -41,16 +41,11 @@
 .dawn { min-height: 190svh; }
 .first { min-height: 100svh; padding: 5.5rem var(--gutter) 3rem; display: flex; flex-direction: column; justify-content: center; gap: 2.6rem; }
 .name {
-  font-family: var(--display); line-height: 1; color: var(--crimson-deep);
-  font-size: min(17.6vw, 37svh);
-  font-size: round(down, min(17.6vw, 37svh), 21.5px);
-  margin-left: -0.03em;
+  font: 850 clamp(4.2rem, min(13.4vw, 27svh), 15rem) / 0.84 var(--body);
+  letter-spacing: -0.055em; margin-left: -0.05em; color: #fff6e6;
+  text-shadow: 0 0.02em 0.32em rgb(12 14 44 / 0.45);
 }
-.name span { position: relative; display: block; width: fit-content; }
-.name span + span { margin-top: -0.24em; }
-.name canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
-.name[data-loom] { color: rgb(111 10 30 / 0.22); }
-.name[data-loom="woven"] { color: transparent; }
+.name span { display: block; }
 .intro { width: fit-content; max-width: 36rem; padding: 1.6rem 2rem 1.8rem; box-shadow: 0 26px 30px -20px rgb(28 21 51 / 0.6); }
 .pitch { font-size: clamp(1.2rem, 1.6vw, 1.45rem); line-height: 1.4; font-weight: 500; }
 .actions { display: flex; flex-wrap: wrap; gap: 1.1rem; margin-top: 1.6rem; }
@@ -70,7 +65,8 @@ kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 
 .quilt > .bolt h3 { font-size: clamp(3rem, 6.4vw, 5.6rem); line-height: 0.95; letter-spacing: -0.04em; margin-left: -0.04em; }
 .post { font-weight: 650; margin-top: 0.7rem; font-size: 1.1rem; }
 .post span { display: block; font-weight: 450; font-variant-numeric: tabular-nums; }
-.job ul { margin-top: 1.3rem; display: grid; gap: 0.85rem; max-width: 40rem; }
+.job ul { margin-top: 1.4rem; display: grid; gap: 1rem; max-width: 40rem; padding: 0; list-style: none; font-size: 1.1rem; line-height: 1.5; }
+.job .links { margin-top: 1.6rem; flex-wrap: wrap; }
 .quilt > .bolt li:nth-child(-n + 2) { font-size: clamp(1.2rem, 1.7vw, 1.5rem); line-height: 1.42; font-weight: 520; }
 .quilt > .bolt li:nth-child(2) { margin-bottom: 0.7rem; }
 .pair { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); }
@@ -98,10 +94,10 @@ kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, clamp(1.4rem, 2.4vw, 2.6rem) 50%);
 }
 .ribbon::before { content: ""; position: absolute; inset: 6px 0; border-block: 2px dashed var(--thread); opacity: 0.9; pointer-events: none; }
-.ribbon h3 { font: 400 clamp(2.6rem, 4.6vw, 4.7rem) / 0.9 var(--display); }
+.ribbon h3 { font: 800 clamp(2rem, 3.5vw, 3.5rem) / 1 var(--body); letter-spacing: -0.04em; }
 .powers li:nth-child(-n + 2) .ribbon { padding-block: 1.5rem 1.7rem; }
-.powers li:nth-child(-n + 2) h3 { font-size: clamp(3.4rem, 6.4vw, 6.6rem); }
-.ribbon p { font-weight: 550; line-height: 1.4; }
+.powers li:nth-child(-n + 2) h3 { font-size: clamp(2.7rem, 5vw, 5rem); }
+.ribbon p { font-size: 1.12rem; font-weight: 560; line-height: 1.4; }
 .ribbon .tools { font-weight: 430; margin-top: 0.2rem; }
 
 /* Work */
@@ -118,7 +114,7 @@ kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 
 /* Product names must read exactly, and the blackletter O looks like a D. */
 .scene h3 { font: 800 clamp(3rem, 6vw, 5.6rem) / 0.95 var(--body); letter-spacing: -0.035em; margin-left: -0.04em; }
 .tagline { font-size: clamp(1.3rem, 2vw, 1.75rem); line-height: 1.25; font-weight: 650; margin-top: 1rem; text-wrap: balance; }
-.about { margin-top: 0.9rem; max-width: 60ch; }
+.about { margin-top: 1rem; max-width: 56ch; font-size: 1.12rem; line-height: 1.55; }
 .scene .tools { margin-top: 0.9rem; font-weight: 600; }
 .links { display: flex; gap: 1.5rem; }
 .front .links { margin-top: 1.4rem; font-size: 1.15rem; }
@@ -154,7 +150,7 @@ kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 
 .tag:active { cursor: grabbing; }
 .tag:focus-visible { outline-offset: -5px; outline-color: var(--crimson); box-shadow: none; }
 .others { padding: clamp(1.8rem, 3.4vw, 3rem) clamp(1.4rem, 3.4vw, 3.2rem); box-shadow: 0 30px 34px -22px rgb(10 16 48 / 0.75); max-width: 70rem; }
-.others h3 { font: 400 clamp(2.4rem, 4vw, 3.6rem) / 1 var(--display); margin-bottom: 0.8rem; }
+.others h3 { font: 800 clamp(2rem, 3.2vw, 2.9rem) / 1.05 var(--body); letter-spacing: -0.035em; margin-bottom: 0.8rem; }
 .others li {
   display: grid; grid-template-columns: 14.5rem minmax(0, 1fr) 6rem 8rem; gap: 1.2rem; align-items: baseline;
   padding: 0.62rem 0; border-top: 1.5px dashed rgb(181 18 43 / 0.4);
@@ -166,7 +162,7 @@ kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 
 .signal { min-height: 100svh; padding: 26svh var(--gutter) 14svh; }
 .desk { display: flex; justify-content: space-between; align-items: end; gap: 2rem; }
 .letter { width: min(100%, 30rem); padding: clamp(1.8rem, 3vw, 2.6rem) clamp(1.5rem, 3vw, 2.6rem); box-shadow: 0 34px 40px -24px #04071c; }
-.letter h2 { font: 400 clamp(3rem, 5vw, 4.6rem) / 0.9 var(--display); }
+.letter h2 { font: 850 clamp(2.7rem, 4.4vw, 4rem) / 1 var(--body); letter-spacing: -0.045em; }
 .letter label { display: block; font-weight: 650; margin-top: 1rem; }
 .who { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.2rem; }
 .letter input, .letter textarea {
@@ -179,7 +175,7 @@ kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 
 .send p { flex: 1 1 14rem; font-size: 0.98rem; line-height: 1.4; }
 .send [aria-disabled="true"] { opacity: 0.7; }
 .gold-thread { position: absolute; left: 0; bottom: calc(100% - 26px); width: 100%; overflow: visible; pointer-events: none; }
-.gold-thread text { font: 400 34px var(--display); fill: var(--gold); }
+.gold-thread text { font: 700 27px var(--body); fill: var(--gold); }
 .gold-thread path { fill: none; stroke: var(--gold); stroke-width: 2.8; filter: drop-shadow(0 2px 1px rgb(4 7 28 / 0.5)); stroke-linecap: round; stroke-linejoin: round; }
 .reach { font-style: normal; padding: 1.9rem 2rem 1.8rem; box-shadow: 0 34px 40px -24px #04071c; }
 .reach .email { font-size: 1.12rem; }

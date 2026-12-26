@@ -207,6 +207,8 @@ gold *= 1. - .25 * quiet;`;
 const THREAD_COLOR = /* glsl */ `
 gold = step(.88, vSeed);
 diffuseColor.rgb = mix(CRIMSON * (.45 + .6 * hash1(vSeed * 91.)), GOLD, gold);
+/* Faint ends leave no depth behind, or the lens would focus on nothing. */
+if (vCover < .3) discard;
 diffuseColor.a = vCover;
 `;
 
@@ -279,7 +281,7 @@ function hook(material: Material, { kind, tier, uniforms }: Surface) {
 
 export function createFabric(surface: Surface): MeshStandardMaterial {
   const loose = surface.kind === "threads";
-  const base = { side: DoubleSide, roughness: 0.82, transparent: loose, depthWrite: !loose };
+  const base = { side: DoubleSide, roughness: 0.82, transparent: loose };
   const material =
     surface.tier === "full" && surface.kind === "cape"
       ? new MeshPhysicalMaterial({

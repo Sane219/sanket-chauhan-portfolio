@@ -2,7 +2,6 @@ import type { MouseEvent } from "react";
 import { profile } from "@/content/profile";
 import { Backdrop } from "./Backdrop";
 import { Stitch, useMagnet } from "./cloth";
-import { Loom } from "./Loom";
 
 const words = profile.name.split(" ");
 
@@ -20,11 +19,15 @@ export function Dawn({ onResume, onProjects, shortcuts, onShortcuts }: DawnProps
     <section data-act="dawn" id="top" className="dawn">
       <Backdrop act="dawn" />
       <div className="first">
-        <Loom words={words} />
+        <h1 className="name">
+          {words.map((word) => (
+            <span key={word}>{word} </span>
+          ))}
+        </h1>
         <div className="intro cloth">
           <Stitch />
           <p className="pitch">
-            {profile.role} at {profile.employer}, building inference services, LLM agents and the interfaces around them.
+            {profile.role} at {profile.employer}. I build Coot AI: agents, voice and local models that run on your own machine.
           </p>
           <div className="actions">
             <a ref={resume} className="button fabric cloth crimson" href={profile.resume} target="_blank" rel="noreferrer" onClick={onResume}>

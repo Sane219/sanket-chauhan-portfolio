@@ -152,9 +152,9 @@ const radiance = (d: Vector3, sun: Vector3): Rgb => {
 
 /** [day, azimuth from -Z towards +X, elevation], degrees. */
 const SUN_PATH: [number, number, number][] = [
-  [0, 7, 4.2],
-  [0.4, 118, 44],
-  [0.75, -16, 3.2],
+  [0, 3.2, 2.8],
+  [0.4, 82, 38],
+  [0.75, -19, 1.6],
   [0.87, -17, -5],
   [1, -18, -16],
 ];

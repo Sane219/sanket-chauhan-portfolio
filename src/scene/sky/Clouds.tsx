@@ -107,16 +107,16 @@ void main() {
         reach *= 2.3;
       }
       float shade = textureLod(uShape, (p.xz + light.xz * 30.0) / SPAN + 0.5, 0.0).z;
-      float tau = shadow * 2.6 / b.y + (1.0 - max(shade, b.z)) * 1.1;
+      float tau = shadow * 4.2 / b.y + (1.0 - max(shade, b.z)) * 1.1;
       float open = exp(-max(depth, 0.0) / (b.y * 0.8));
       float crown = smoothstep(-1.5, 0.9, b.x / b.y);
       /* Light that bounced once, twice, three times: each pass is dimmer, less directed and reaches deeper. */
       vec3 passes = vec3(exp(-tau), 0.55 * exp(-tau * 0.32), 0.3 * exp(-tau * 0.09));
       float direct = dot(passes, phases);
       /* Thin edges facing away from the sun send little light back, which draws the dark creases. */
-      float crease = mix(1.0, 1.0 - 0.75 * exp(-tau * 2.2 - depth / soft * 0.8), 0.6 * (1.0 - mu));
+      float crease = mix(1.0, 1.0 - 0.85 * exp(-tau * 2.2 - depth / soft * 0.8), 0.6 * (1.0 - mu));
       vec3 c = uCloudSun * direct * crease;
-      c += mix(uCloudGround, uCloudSky, crown) * (0.35 + 0.65 * open) * (0.4 + 0.6 * crown);
+      c += mix(uCloudGround, uCloudSky, crown) * (0.3 + 0.7 * open) * (0.25 + 0.75 * crown);
 
       if (uSewn > 0.0) {
         vec3 r = p - vec3(BANK.xy, BANK.z + 3.0);

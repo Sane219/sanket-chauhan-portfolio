@@ -1,7 +1,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { Bloom, EffectComposer, SMAA, ToneMapping } from "@react-three/postprocessing";
-import { BlendFunction, Effect, EffectAttribute, ToneMappingMode } from "postprocessing";
-import { useEffect, useMemo } from "react";
+import { Bloom, DepthOfField, EffectComposer, SMAA, ToneMapping } from "@react-three/postprocessing";
+import { BlendFunction, DepthOfFieldEffect, Effect, EffectAttribute, ToneMappingMode } from "postprocessing";
+import { useEffect, useMemo, useRef } from "react";
 import { HalfFloatType, Uniform, Vector3, type Camera } from "three";
 import { createAir, sampleAir } from "./sky/air";
 import type { SceneProps, World } from "./world";
@@ -23,8 +23,28 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
     light += open * exp(-dot((at - sun.xy) * round, (at - sun.xy) * round) * 26.0);
   }
   float reach = exp(-length(path * round) * 2.1);
-  outputColor.rgb += tint * light / 14.0 * reach * sun.z * step(depth, 0.99999) * 0.15;
-  outputColor.rgb += tint * light / 14.0 * reach * sun.z * 0.05;
+  outputColor.rgb += tint * light / 14.0 * reach * sun.z * step(depth, 0.99999) * 0.3;
+  outputColor.rgb += tint * light / 14.0 * reach * sun.z * 0.08;
+
+  /* What a bright sun does inside a lens: a flat streak and a few faint ghosts across the middle. */
+  float seen = 0.0;
+  for (int i = 0; i < 5; i++) {
+    float a = float(i) * 1.2566;
+    seen += step(0.99999, readDepth(sun.xy + vec2(cos(a), sin(a)) * vec2(0.008 / aspect, 0.008))) * 0.2;
+  }
+  seen *= sun.z;
+  if (seen > 0.0) {
+    vec2 off = (uv - sun.xy) * round;
+    outputColor.rgb += tint * vec3(0.75, 0.85, 1.25) * seen * 0.16 * exp(-abs(off.y) * 260.0) * exp(-abs(off.x) * 3.2);
+    vec2 axis = (vec2(0.5) - sun.xy) * round;
+    for (int i = 0; i < 4; i++) {
+      float k = 0.55 + float(i) * 0.42;
+      float size = 0.018 + 0.021 * float((i * 2) % 3);
+      float r = length(off - axis * k) / size;
+      vec3 coat = i % 2 == 0 ? vec3(0.4, 0.9, 0.7) : vec3(1.0, 0.55, 0.75);
+      outputColor.rgb += tint * coat * seen * 0.012 * smoothstep(1.0, 0.82, r) * (0.35 + 0.65 * smoothstep(0.55, 1.0, r));
+    }
+  }
 }`;
 
 class Shafts extends Effect {
@@ -45,26 +65,42 @@ class Shafts extends Effect {
   }
 }
 
-/** Keeps lit reds crimson instead of orange, lifts the deepest shadows to violet, darkens the corners. */
+/** The film: contrast with cool shadows and warm lights, red kept crimson, dark corners, grain. */
 const GRADE = /* glsl */ `
+uniform float clock;
+float speck(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
-  vec3 c = inputColor.rgb;
+  vec3 c = clamp(inputColor.rgb, 0.0, 1.0);
+  c = pow(c, vec3(1.0 / 2.2));
+  c = mix(c, c * c * (3.0 - 2.0 * c), 0.62);
+  c = pow(c, vec3(2.2));
   float grey = dot(c, vec3(0.2126, 0.7152, 0.0722));
   float red = smoothstep(0.12, 0.45, (c.r - max(c.g, c.b)) / max(c.r, 1e-3));
   float orange = clamp((c.g - c.b) / max(c.r, 1e-3), 0.0, 1.0);
-  c = mix(vec3(grey), c, 1.05 + 0.12 * red);
-  c.g -= c.g * red * 0.16 * (1.0 - smoothstep(0.1, 0.3, orange));
-  c = max(c, 0.0);
-  c += vec3(0.010, 0.006, 0.020) * (1.0 - smoothstep(0.0, 0.16, grey));
+  c = max(mix(vec3(grey), c, 1.34 + 0.12 * red), 0.0);
+  c.g -= c.g * red * 0.2 * (1.0 - smoothstep(0.1, 0.3, orange));
+  c *= mix(vec3(0.90, 0.98, 1.12), vec3(1.05, 1.0, 0.94), smoothstep(0.0, 0.4, grey));
   vec2 q = (uv - 0.5) * vec2(min(aspect, 1.6) / 1.6, 1.0);
-  c *= 1.0 - 0.30 * smoothstep(0.28, 0.85, length(q));
-  outputColor = vec4(c, inputColor.a);
+  c *= 1.0 - 0.42 * smoothstep(0.25, 0.9, length(q));
+  vec2 cell = floor(gl_FragCoord.xy);
+  float grain = speck(cell + clock) + speck(cell * 1.7 + clock + 9.0) - 1.0;
+  c += c * grain * 0.075 * (1.0 - 0.6 * grey) + grain * 0.0012;
+  outputColor = vec4(max(c, 0.0), inputColor.a);
 }`;
 class Grade extends Effect {
+  private readonly clock = new Uniform(0);
   constructor() {
     super("Grade", GRADE, { blendFunction: BlendFunction.SET });
+    this.uniforms.set("clock", this.clock);
+  }
+  /** New grain 24 times a second, like frames of film. */
+  roll(seconds: number) {
+    this.clock.value = (Math.floor(seconds * 24) % 97) * 1.37;
   }
 }
+
+/** The camera focuses on the hero. */
+const CHEST = new Vector3(0, 1.3, 0);
 
 const WINDOW = 120;
 
@@ -113,19 +149,23 @@ function Stack({ world, shown }: PostProps) {
     },
     [shafts, grade],
   );
+  const lens = useRef<DepthOfFieldEffect>(null);
   const setDpr = useThree((s) => s.setDpr);
   const governor = useMemo(() => new Governor(), []);
   const size = useThree((s) => s.size);
   useEffect(() => governor.reset(), [governor, size]);
   useFrame(() => {
     shafts.aim(world, camera);
+    grade.roll(world.time);
+    if (lens.current) lens.current.cocMaterial.focusDistance = camera.position.distanceTo(CHEST);
     const scale = shown ? governor.push(world.dt) : null;
     if (scale) setDpr(Math.max(Math.min(devicePixelRatio, 1.5) * scale, 0.75));
   });
   return (
     <EffectComposer multisampling={0} frameBufferType={HalfFloatType}>
       <primitive object={shafts} dispose={null} />
-      <Bloom mipmapBlur luminanceThreshold={1.7} luminanceSmoothing={0.6} intensity={0.4} radius={0.72} />
+      <DepthOfField ref={lens} worldFocusRange={16} bokehScale={2.6} resolutionScale={0.5} />
+      <Bloom mipmapBlur luminanceThreshold={1.1} luminanceSmoothing={0.7} intensity={0.5} radius={0.8} />
       <ToneMapping mode={ToneMappingMode.AGX} />
       <primitive object={grade} dispose={null} />
       <SMAA />
