@@ -804,18 +804,18 @@
         "purpose": "Shutters open on the new theme."
       },
       {
-        "name": "rebuild",
-        "value": "1.25s",
-        "purpose": "The machine changes formation."
+        "name": "flight",
+        "value": "about 2.4s from Start to Projects",
+        "purpose": "The camera flies between sections."
       },
       {
         "name": "deal-out",
-        "value": "0.34s power3.in",
+        "value": "0.42s power3.in",
         "purpose": "Night panels turn away."
       },
       {
         "name": "deal-in",
-        "value": "0.8s expo.out",
+        "value": "0.85s expo.out",
         "purpose": "Night panels land."
       },
       {
@@ -1034,7 +1034,7 @@
       },
       {
         "name": "The No Borrowed Marks Rule",
-        "body": "The theme carries no Batman, Superman or Iron Man marks or characters. Keep it that way. The mask is this site's own cowl with no ears, and the contact emblem is the same braces and S that the day theme lights in the sky.",
+        "body": "The theme carries no Batman, Superman or Iron Man marks or characters. Keep it that way.",
         "section": "night"
       }
     ],
@@ -1050,7 +1050,7 @@
       "**Do** keep new styles scoped under `.night`.",
       "**Do** put text on a plate, or give it a dark backing where the machine passes behind it.",
       "**Do** add `data-deal` to a new panel so it joins the section change.",
-      "**Do** give a new section or featured project its own formation and pose.",
+      "**Do** give a new section or featured project its own place on the route in `journey.ts`.",
       "**Do** take numbers and code lines from `src/content`.",
       "**Do** keep the page usable without WebGL2 and on small screens."
     ],

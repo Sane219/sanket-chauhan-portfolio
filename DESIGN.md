@@ -1,6 +1,6 @@
 ---
 name: Sanket Chauhan, portfolio
-description: "One page in two themes. Superhero: one day of sky, text on woven cloth, a cape made of source code. Hacker: a machine of armour plates that rebuilds itself per section."
+description: "One page in two themes. Superhero: one day of sky, text on woven cloth, a cape made of source code. Hacker: one camera flight through a computer, from the power supply to a single transistor."
 colors:
   crimson: "#b5122b"
   crimson-deep: "#6f0a1e"
@@ -499,9 +499,9 @@ The numbers 0 to 4 follow the section order: dawn, story, powers, work, signal. 
 
 ## Night theme (hacker mode)
 
-The same facts in a second identity: a dark workshop, a wet city and one machine. The code is in `src/night/`. Every style is scoped to `.night`, so the two themes do not touch. The `night-*` tokens in the frontmatter belong to it.
+The same facts in a second identity: a flight through the inside of a computer, lit like a product film. The code is in `src/night/`. Every style is scoped to `.night`, so the two themes do not touch. The `night-*` tokens in the frontmatter belong to it.
 
-**The No Borrowed Marks Rule.** The theme carries no Batman, Superman or Iron Man marks or characters. Keep it that way. The mask is this site's own cowl with no ears, and the contact emblem is the same braces and S that the day theme lights in the sky.
+**The No Borrowed Marks Rule.** The theme carries no Batman, Superman or Iron Man marks or characters. Keep it that way.
 
 ### Switching
 "Hacker mode" in the day header and "Back to daylight" in the night header swap themes. Sixteen armoured shutters (eight columns, two rows) close over one theme and open on the other. They close in 0.46s (`power4.in`) and open in 0.7s (`expo.inOut`), from the centre out. With reduced motion the swap is instant. The choice is kept in `localStorage` under `sanket-chauhan-portfolio:theme`. The day theme is what gets prerendered, so the night theme needs JavaScript.
@@ -512,7 +512,7 @@ The same facts in a second identity: a dark workshop, a wet city and one machine
 - **Amber** (#ff9d2e, hover #ffb45f, text on it #170c00): the main button, links, focus, the current section mark, the lead skill tile and the busiest hour. Link hover is #ffc078.
 - **Steel** (#8fc7d9): the hour bars.
 - **Quiet** (#27303b, hover #364250): the second button. **Field** (#080b0f, border #66737f): form fields.
-- The machine's own glow is #ff8a1e, set in `Machine.tsx`.
+- The current in the machine is #ff8a2a, set in `materials.ts`.
 
 ### Typography
 - **Label font:** Sofia Sans Extra Condensed, declared as "Sofia Condensed", falling back to Arial Narrow. Weight 900, uppercase. SIL Open Font License.
@@ -526,7 +526,7 @@ The same facts in a second identity: a dark workshop, a wet city and one machine
 ### Layout
 Five sections, called rooms in the code: Start, Experience, Skills, Projects, Contact. The address bar holds the current one as a hash.
 
-- **Staged** (at least 1000px wide and 660px high, motion allowed): one fixed stage. The panels sit in a column at the left, `min(52vw, 52rem)` wide (Start: `min(62vw, 64rem)`), and the machine stands at the right. An invisible track one screen tall per section lets the real scrollbar choose the section.
+- **Staged** (at least 1000px wide and 660px high, motion allowed): one fixed stage. The panels sit in a column at the left, `min(52vw, 52rem)` wide (Start: `min(62vw, 64rem)`), and the machine fills the right. An invisible track of 3.6 screens per section gives the flight its length. While the camera travels the panels are gone and the machine has the whole screen.
 - **Not staged:** a normal scrolling page, one section per screen or more, with 46svh of room at the top of each for the machine behind. Without WebGL2 the machine and that room are gone.
 - **999px and down:** the header turns solid, skill tiles use two columns, the project list stacks.
 - **620px and down:** the menu is one row that slides and brings the current section into view, "Back to daylight" reads "Daylight", the form is one column and code file names are hidden.
@@ -540,39 +540,45 @@ Panels are metal plates: a 1px edge, 4px corners, `inset 0 1px 0 rgb(255 255 255
 - **Buttons:** amber for Resume and sending, quiet for Projects. They move 2px down when pressed.
 - **Hour strip:** 24 steel bars of real commits by hour from `src/content/log.json`, India time. The busiest hour is amber. It has a text label for screen readers.
 - **Case files (Experience):** a tab per job over a stack of three plates. The chosen file is dealt to the top, and the two behind are inert.
-- **Loadout (Skills):** seven tiles on a six-column grid. The chosen tile takes the whole top row in amber and the others reshuffle. The tile under the pointer lifts its sector of the machine.
+- **Loadout (Skills):** seven tiles on a six-column grid. The chosen tile takes the whole top row in amber and the others reshuffle. The tile under the pointer lights its phase on the board.
 - **Project bench:** a tab per featured project, a brief, up to nine real source lines with file names, and a closed list of the other projects.
 - **Contact form:** name, email and message. It opens the visitor's mail app. The address and profile links sit below it.
 - **Focus:** a 3px amber outline, 3px out. Headings take focus without an outline.
 
 ### The machine
-`Machine.tsx` and `formations.ts`. One machine of 3,000 armour plates, 1,300 on the `lite` tier, rebuilds itself into a different object for each section and each featured project.
+One continuous flight through a computer. The scrollbar is the throttle: `Night.tsx` turns it into a target between 0 and 4, and `Machine.tsx` flies there.
 
-| Section | Formation |
+| Stop | Where the camera is |
 |---|---|
-| Start | An armoured mask with collar and shoulders |
-| Experience | A city at night, with a tall tower for each job |
-| Skills | A core with rings in seven sectors, one per skill |
-| legoOS | Studded bricks pulled apart |
-| Klypup | Market candles |
-| OmniVault | A knowledge graph |
-| LexisLocal | A document fanned into pages |
-| Contact | The braces and S emblem |
+| Start | Beside a wound copper coil in the power supply |
+| to Experience | Through the coil, between two transformers, past the 24-pin plug and onto the motherboard |
+| Experience | Beside the memory. The stick for the open job stands up |
+| to Skills | Down the aisle between two sticks and round the end |
+| Skills | At the power stage beside the processor. Seven phases, and the chosen skill's phase is lit |
+| to Projects | The cooler and the processor lid lift off and the camera drops into the bare chip |
+| Projects | In the streets of the chip, beside one block per project: bricks, market bars, a graph, pages |
+| to Contact | Along a row of transistors under the copper wiring, back to the board and out through the network port |
+| Contact | Outside, looking back at the port and the board |
 
-Behind it are three rows of city towers in mist and falling rain. Plates lift under the pointer. The `full` tier adds bloom, AgX tone mapping, a film grade with grain and SMAA at a pixel ratio up to 1.5. `lite` stops at 1.25 and has no effects.
+- **Models** are scripted in Blender (`art/pc/`), 48 parts and about 287,000 triangles before instancing. `layout.py` places them and routes the circuits, and writes `src/night/layout.json`. `build.py` bakes contact shade and writes `src/night/die.json`. Each part's materials are only names, which `materials.ts` replaces.
+- **Scale changes:** the board, the chip and the transistors are three scenes with their own scale (`journey.ts`). A picture of the chip scene lies on the bare chip, so the first change has no cut. The other two burn through light.
+- **Wear:** `wear.webp` holds scratches, smudges and brushing in its three channels, and every material mixes its own amount.
+- **Current:** traces are flat ribbons that know their own length, so pulses run through their corners (`copper.ts`).
+- **Tiers:** `full` adds shadows, depth of field, bloom, AgX tone mapping, speed streaks, grain and SMAA at a pixel ratio up to 1.5. `lite` has none of these, stops at 1.25 and places fewer small parts. Both drop resolution when frames run long.
 
 ### Motion
-- **Rebuild:** 1.25s. Plates leave in a sweep, travel in blocks along arcs and stop like a latch. Rebuilds never queue: the next one goes to where the visitor is now.
-- **Section change (staged):** old panels turn away in 0.34s (`power3.in`), new ones land in 0.8s (`expo.out`), 0.07s apart. The title letters scramble into place in 0.6s.
+- **Flight:** the camera rests at each stop and moves between them. A jump from the menu flies the whole way, faster the further it goes: Start to Projects takes about 2.4s.
+- **Parts lock in:** each part drops, turns and stops hard just before the camera reaches it.
+- **Panels (staged):** they turn away in 0.42s (`power3.in`) as the camera leaves a stop and land in 0.85s (`expo.out`), 0.07s apart, when it rests again. The title letters scramble into place in 0.6s.
 - **Inside a section:** case files deal in 0.6s, tiles reshuffle in 0.75s (`expo.inOut`), source lines flip down in 0.5s.
-- **Send:** a searchlight climbs behind the machine and the plates burn brighter. The mail app opens after 0.9s.
-- **Reduced motion:** no shutters, no staging, no rain or drift, and plates change place without travelling. Every action works at once.
+- **Send:** the current surges for about three seconds. The mail app opens after 0.9s.
+- **Reduced motion:** no shutters, no staging and no flight. The picture changes from stop to stop and the panels are always out.
 
 ### Do:
 - **Do** keep new styles scoped under `.night`.
 - **Do** put text on a plate, or give it a dark backing where the machine passes behind it.
 - **Do** add `data-deal` to a new panel so it joins the section change.
-- **Do** give a new section or featured project its own formation and pose.
+- **Do** give a new section or featured project its own place on the route in `journey.ts`.
 - **Do** take numbers and code lines from `src/content`.
 - **Do** keep the page usable without WebGL2 and on small screens.
 

@@ -17,7 +17,7 @@ Signature interactions: the cape grows with scroll and settles when scrolling st
 
 Reached by the "Hacker mode" button; "Back to daylight" returns. Armoured shutters hide the swap and the choice is remembered. Same facts, second identity.
 
-- THESIS: One machine is the portfolio. 3,000 armour plates (1,300 on phones) rebuild into a different object for each section and each featured project.
-- OWN-WORLD: A dark workshop in a wet city at night. Metal plates, amber heat, steel blue. Sofia Sans Extra Condensed for titles, Hanken Grotesk for text, IBM Plex Mono only for real code. No Batman, Superman or Iron Man marks or characters.
-- STORY: Start (mask, commits by hour), Experience (case files), Skills (loadout tiles), Projects (project bench with real source), Contact (form).
-- LAYOUT: One fixed stage on wide screens, with a timed shuffle between sections. A normal scrolling page on small screens and with reduced motion.
+- THESIS: The portfolio is a flight through a computer: power supply, memory, power stage, processor, chip, transistors, and out through the network port.
+- OWN-WORLD: The inside of a machine, lit like a product film. Wound copper, brushed and scratched metal, amber current, steel blue shadow. Sofia Sans Extra Condensed for titles, Hanken Grotesk for text, IBM Plex Mono only for real code. No Batman, Superman or Iron Man marks or characters.
+- STORY: Start (copper coil, commits by hour), Experience (case files), Skills (loadout tiles), Projects (project bench with real source), Contact (form).
+- LAYOUT: One fixed stage on wide screens, with the scrollbar flying the camera between sections. A normal scrolling page on small screens and with reduced motion.
