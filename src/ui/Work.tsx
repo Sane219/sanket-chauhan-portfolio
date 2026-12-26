@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { projects, type Project } from "@/content/projects";
+import { latestCommit } from "@/content/repos";
 import { Backdrop } from "./Backdrop";
 import { External, Stitch, type Dispatch } from "./cloth";
 import { Unravel } from "./Unravel";
@@ -32,6 +33,7 @@ const Scene = ({ project, index, dye }: { project: Project; index: number; dye: 
       <p className="links">
         <Links project={project} />
       </p>
+      <p className="commit">Last commit {latestCommit(project.slug)?.date}</p>
     </Unravel>
   </article>
 );
@@ -57,7 +59,7 @@ export function Work({ dispatch }: { dispatch: Dispatch }) {
   return (
     <section data-act="work" id="projects" className="work" ref={ref} tabIndex={-1} aria-labelledby="work-title">
       <Backdrop act="work" />
-      <h2 id="work-title" className="tape cloth">Projects</h2>
+      <h2 id="work-title" className="tape cloth gold">Projects</h2>
       {featured.map(({ project, index }, i) => (
         <Scene key={project.slug} project={project} index={index} dye={DYES[i]} />
       ))}

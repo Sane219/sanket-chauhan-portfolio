@@ -25,7 +25,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; }
-html { background: var(--dawn-peach); scrollbar-color: var(--crimson) var(--linen); -webkit-text-size-adjust: 100%; }
+html { overflow-x: clip; background: var(--dawn-peach); scrollbar-color: var(--crimson) var(--linen); -webkit-text-size-adjust: 100%; }
 body { font: 400 1.0625rem/1.55 var(--body); color: var(--ink); min-height: 100vh; overflow-x: clip; caret-color: var(--crimson); }
 ::selection { background: var(--gold); color: var(--ink); }
 h1, h2, h3 { font-weight: 400; text-wrap: balance; }

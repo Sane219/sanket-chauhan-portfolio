@@ -49,7 +49,7 @@ export function Story() {
         gsap.utils.toArray<HTMLElement>(".joint", ref.current).forEach((joint) => {
           const along = { trigger: joint, start: "top 82%", end: "top 42%", scrub: 0.5 };
           gsap.fromTo(joint.querySelector(".seam"), { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", ease: "none", scrollTrigger: along });
-          gsap.fromTo(joint.querySelector(".needle"), { x: 0, autoAlpha: 1 }, { x: () => joint.offsetWidth, ease: "none", scrollTrigger: { ...along, invalidateOnRefresh: true } });
+          gsap.fromTo(joint.querySelector(".needle"), { x: 0, autoAlpha: 1 }, { x: () => joint.offsetWidth - 50, ease: "none", scrollTrigger: { ...along, invalidateOnRefresh: true } });
         });
       });
     },
@@ -70,7 +70,7 @@ export function Story() {
     <section data-act="story" id="story" className="story" ref={ref} aria-labelledby="story-title">
       <Backdrop act="story" />
       <div className="quilt">
-        <h2 id="story-title" className="tape cloth">Experience</h2>
+        <h2 id="story-title" className="tape cloth gold">Experience</h2>
         <div className="bolt">
           <Length job={jobs[0]} dye={DYES[0]} />
           <div className="roll cloth crimson" aria-hidden />

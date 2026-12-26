@@ -27,7 +27,7 @@ export function Powers() {
   return (
     <section data-act="powers" id="powers" className="powers" ref={ref} aria-labelledby="powers-title">
       <Backdrop act="powers" />
-      <h2 id="powers-title" className="tape cloth">Powers</h2>
+      <h2 id="powers-title" className="tape cloth gold">Powers</h2>
       <ul>
         {powers.map((power, i) => (
           <li key={power.name}>

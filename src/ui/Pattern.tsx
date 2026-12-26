@@ -11,17 +11,20 @@ interface Layout {
   neck: number;
   hem: number;
   sag: number;
+  /** Where the centre back falls, as a share of the space. */
+  centre: number;
 }
 const WIDE: Layout = {
   rows: [
-    { ids: [0, 1], share: 31, job: 0 },
-    { ids: [2, 4], share: 27, job: 1 },
-    { ids: [3, 5, 6], share: 22, job: 2 },
-    { ids: [7, 8, 9, 10], share: 20 },
+    { ids: [0, 1], share: 28, job: 0 },
+    { ids: [2, 4], share: 25, job: 1 },
+    { ids: [3, 5, 6], share: 23, job: 2 },
+    { ids: [7, 8, 9, 10], share: 24 },
   ],
   neck: 0.19,
   hem: 0.375,
   sag: 26,
+  centre: 0.475,
 };
 const NARROW: Layout = {
   rows: [
@@ -37,28 +40,31 @@ const NARROW: Layout = {
   neck: 0.38,
   hem: 0.485,
   sag: 12,
+  centre: 0.5,
 };
 
 type Point = [number, number];
 const line = (points: Point[]) => points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L");
 const SEAM = 30;
 const CUT = 7;
+/** Cloth left outside the stitching at the edge of the cape. */
+const ALLOWANCE = 9;
 
-function draft(width: number, height: number, { rows, neck, hem, sag }: Layout) {
+function draft(width: number, height: number, { rows, neck, hem, sag, centre }: Layout) {
   const pad = 14;
   const tall = height - pad * 2 - sag;
   const half = (v: number) => width * (neck + (hem - neck) * v ** 0.72);
-  const at = (u: number, v: number): Point => [width / 2 + u * half(v), pad + v * tall + sag * (1 - u * u)];
+  const at = (u: number, v: number): Point => [width * centre + u * half(v), pad + v * tall + sag * (1 - u * u)];
   const across = (v: number, from = -1, to = 1) => Array.from({ length: 17 }, (_, i) => at(from + ((to - from) * i) / 16, v));
-  const down = (u: number, from: number, to: number) => Array.from({ length: 9 }, (_, i) => at(u, from + ((to - from) * i) / 8));
+  const down = (u: number, from: number, to: number) => Array.from({ length: 25 }, (_, i) => at(u, from + ((to - from) * i) / 24));
 
   const gaps = rows.slice(0, -1).reduce((sum, r) => sum + (r.job === undefined ? CUT : SEAM), 0);
   const total = rows.reduce((sum, r) => sum + r.share, 0);
   const seams: { job: number; path: string; ends: [Point, Point] }[] = [];
   let v = 0;
   const panels = rows.flatMap(({ ids, share, job }, r) => {
-    const top = v;
-    const bottom = v + ((share / total) * (tall - gaps)) / tall;
+    const top = v + (r ? 0 : ALLOWANCE / tall);
+    const bottom = v + ((share / total) * (tall - gaps)) / tall - (r === rows.length - 1 ? ALLOWANCE / tall : 0);
     const gap = r === rows.length - 1 ? 0 : (job === undefined ? CUT : SEAM) / tall;
     if (job !== undefined) {
       const middle = bottom + gap / 2 + 5 / tall;
@@ -67,8 +73,9 @@ function draft(width: number, height: number, { rows, neck, hem, sag }: Layout) 
     v = bottom + gap;
     return ids.map((id, i) => {
       const inset = CUT / 2 / half(top);
-      const from = -1 + (2 * i) / ids.length + (i ? inset : 0);
-      const to = -1 + (2 * (i + 1)) / ids.length - (i < ids.length - 1 ? inset : 0);
+      const edge = ALLOWANCE / half(top);
+      const from = -1 + (2 * i) / ids.length + (i ? inset : edge);
+      const to = -1 + (2 * (i + 1)) / ids.length - (i < ids.length - 1 ? inset : edge);
       const upper = across(top, from, to);
       const lower = across(bottom, from, to);
       const left = down(from, top, bottom);
@@ -117,6 +124,12 @@ function Cape() {
       {cape && (
         <>
           <svg aria-hidden width="100%" height="100%">
+            <defs>
+              <pattern id="crimson-weave" width="6" height="6" patternUnits="userSpaceOnUse">
+                <path d="M0 0h6v6H0Z" fill="#a81029" />
+                <path d="M0 1.5h3.2M3 4.5h3.2" stroke="#fff" strokeOpacity="0.09" strokeWidth="2.1" />
+              </pattern>
+            </defs>
             <path className="allowance" d={cape.outline} />
             {cape.panels.map(({ id, path }) => (
               <path key={id} className={projects[id].thread ? "piece main" : "piece"} d={path} />
@@ -164,8 +177,8 @@ function Cape() {
               <text key={job} className="job-seam" dy="-1">
                 <textPath href={`#seam-${job}`} startOffset="50%" textAnchor="middle">
                   <tspan className="org">{jobs[job].org}</tspan>
-                  {wide && `  ${jobs[job].role}`}
-                  {`  ${jobs[job].from} to ${jobs[job].to}`}
+                  {wide && `, ${jobs[job].role}`}
+                  {`, ${jobs[job].from} to ${jobs[job].to}`}
                 </textPath>
               </text>
             ))}

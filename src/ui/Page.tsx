@@ -26,7 +26,8 @@ export function Page({ live, dispatch, scrollTo }: PageProps) {
   const go = useCallback(
     (route: Route) => {
       const { key, target } = ROUTES[route];
-      setFlat(false);
+      // Closing hands focus back to the button, so it has to happen before the section takes it.
+      main.current?.querySelector("dialog")?.close();
       dispatch({ type: "press", key });
       scrollTo(target);
       main.current?.querySelector<HTMLElement>(target)?.focus({ preventScroll: true });

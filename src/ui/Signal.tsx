@@ -5,22 +5,27 @@ import { External, Stitch, useMagnet, type Dispatch } from "./cloth";
 import { canMove, gsap, useGSAP } from "./motion";
 
 const WIDTH = 600;
-const MIDDLE = 60;
+const LINE = 66;
+/** How far a letter's loop rises above the line, or falls below it. */
+const reach = (letter: string) => {
+  if (/[bdfhklt]/.test(letter) || /\p{Lu}|\d/u.test(letter)) return 44;
+  if (/[gjpqy]/.test(letter)) return -26;
+  return /\p{L}/u.test(letter) ? 17 : 0;
+};
 
-/** Every character of the message bends the thread by its own amount. */
+/** The message in one line of looped handwriting: tall letters loop high, g and y loop low. */
 function threadOf(message: string) {
-  const letters = [...message].slice(-90);
-  const step = Math.min(14, (WIDTH - 30) / Math.max(letters.length, 1));
-  let d = `M0 ${MIDDLE}`;
-  let x = 0;
-  let y = MIDDLE;
-  for (const letter of letters) {
-    const next = letter === " " ? MIDDLE : MIDDLE + (((letter.codePointAt(0) ?? 0) * 37) % 71) - 35;
-    d += `Q${x} ${y} ${x + step / 2} ${(y + next) / 2}`;
-    x += step;
-    y = next;
-  }
-  return `${d}Q${x} ${y} ${x + 16} ${MIDDLE}`;
+  const letters = [...message].slice(-42);
+  if (!letters.length) return `M16 104C2 84 12 ${LINE} 40 ${LINE}S92 50 96 72 64 92 72 66`;
+  const step = Math.min(15, (WIDTH - 60) / letters.length);
+  let d = `M16 104C2 84 6 ${LINE} 28 ${LINE}`;
+  letters.forEach((letter, i) => {
+    const x = 28 + i * step;
+    const y = LINE - reach(letter) * 1.25;
+    const lean = reach(letter) * 0.28;
+    d += y === LINE ? `H${x + step}` : `C${x + step * 2.5 + lean} ${y} ${x - step + lean} ${y} ${x + step} ${LINE}`;
+  });
+  return `${d}q12 4 22 -6`;
 }
 
 type Outbox = "writing" | "rising" | "sent";

@@ -85,7 +85,13 @@ export function Backdrop({ act }: { act: "dawn" | "story" | "powers" | "work" | 
       )}
       {act === "story" && <Clouds flip tones={["#bcd9ee", "#d8e9f4", "#f3f8fb"]} />}
       {act === "powers" && <StillCape className="still-cape" />}
-      {act === "work" && <Clouds flip tones={["#8a4a78", "#6b3d78", "#513570"]} />}
+      {act === "work" && (
+        <>
+          <Clouds tones={["#d98a6c", "#e8a076", "#f3bd8d"]} />
+          <Clouds flip tones={["#8d4a70", "#a3587a", "#b96d7f"]} />
+          <Clouds tones={["#5a3a78", "#523571", "#49306f"]} />
+        </>
+      )}
       {act === "signal" && (
         <svg className="stars">
           {STARS.map((s) => (
