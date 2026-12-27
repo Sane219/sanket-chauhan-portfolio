@@ -1,12 +1,13 @@
 import { useRef } from "react";
 import { powers } from "@/content/profile";
 import { Backdrop } from "./Backdrop";
+import type { Dispatch } from "./cloth";
 import { gsap, MOVES, useGSAP } from "./motion";
 
 const DYES = ["crimson", "indigo", "", "gold", "violet", "crimson", ""];
 
 /** Seven ribbons pulled in from the right edge; the cape keeps the left. */
-export function Powers() {
+export function Powers({ dispatch }: { dispatch: Dispatch }) {
   const ref = useRef<HTMLElement>(null);
   useGSAP(
     () => {
@@ -30,7 +31,7 @@ export function Powers() {
       <h2 id="powers-title" className="tape cloth gold">Powers</h2>
       <ul>
         {powers.map((power, i) => (
-          <li key={power.name}>
+          <li key={power.name} data-beat onPointerEnter={() => dispatch({ type: "touch", item: i })}>
             <div className={`ribbon cloth ${DYES[i]}`}>
               <h3>{power.name}</h3>
               <div>

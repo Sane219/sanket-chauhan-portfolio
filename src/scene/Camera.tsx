@@ -1,6 +1,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { PerspectiveCamera, Vector3 } from "three";
+import { filmBout } from "./bout";
 import { HITS } from "./saga";
 import { createFrame, sampleShot } from "./shots";
 import type { SceneProps } from "./world";
@@ -16,10 +17,13 @@ export function CameraRig({ world }: SceneProps) {
   useFrame(({ camera, size }) => {
     const { act, saga, time: t } = world;
     const { p, l, shot } = path;
-    sampleShot(act, saga.hero.at, shot);
+    if (!filmBout(world, shot)) sampleShot(act, saga.hero.at, shot);
     p.fromArray(shot.eye);
     l.fromArray(shot.look);
     p.z -= 0.3 * (0.5 - 0.5 * Math.cos(t * 0.11));
+    // While a section is read he breathes with the scene: a slow drift round the subject.
+    p.x += 0.35 * world.bout.ease * Math.sin(t * 0.19);
+    p.y += 0.12 * world.bout.ease * Math.sin(t * 0.27 + 1);
     const portrait = size.width < size.height;
     /** 1 while a section is read, 0 in the fight. */
     const still = 1 - Math.min(Math.abs(act - Math.round(act)) / 0.12, 1);
@@ -34,6 +38,7 @@ export function CameraRig({ world }: SceneProps) {
     saga.since.forEach((s, n) => {
       if (s < SHAKE) shake = Math.max(shake, HITS[n].power * (1 - s / SHAKE) ** 2);
     });
+    for (const { since, power } of world.bout.clashes) if (since < SHAKE) shake = Math.max(shake, power * 0.5 * (1 - since / SHAKE) ** 2);
     // A camera on a shoulder is never quite still.
     const sway = (0.006 + 0.01 * (1 - still)) * p.distanceTo(l);
     camera.position.set(

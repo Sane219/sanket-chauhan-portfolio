@@ -16,7 +16,16 @@ const linesOf = (project: Project) =>
   (source[project.slug.split("/")[1]] ?? []).filter(({ line }) => line.length > 22 && line.length < 58).slice(0, ROWS);
 
 /** A cloth panel whose rows can be pulled out, leaving the code they are woven from. */
-export function Unravel({ project, dye, children }: { project: Project; dye: string; children: ReactNode }) {
+interface UnravelProps {
+  project: Project;
+  dye: string;
+  /** How far the visitor has pulled it apart, 0..1. The weaving on arrival does not count. */
+  onPull: (amount: number) => void;
+  onTouch: () => void;
+  children: ReactNode;
+}
+
+export function Unravel({ project, dye, onPull, onTouch, children }: UnravelProps) {
   const root = useRef<HTMLDivElement>(null);
   const front = useRef<HTMLDivElement>(null);
   const tag = useRef<HTMLButtonElement>(null);
@@ -60,7 +69,11 @@ export function Unravel({ project, dye, children }: { project: Project; dye: str
       paint();
       return;
     }
-    gsap.to(pull.current, { amount, duration: amount ? 1.1 : 0.9, ease: "power2.inOut", onUpdate: paint });
+    const tell = () => {
+      paint();
+      onPull(pull.current.amount);
+    };
+    gsap.to(pull.current, { amount, duration: amount ? 1.1 : 0.9, ease: "power2.inOut", onUpdate: tell });
     gsap.to(pull.current, { x: 0, y: 0, duration: 1, ease: "elastic.out(1, 0.45)", onUpdate: paint });
   });
 
@@ -79,6 +92,7 @@ export function Unravel({ project, dye, children }: { project: Project; dye: str
     if (!grab.current.moved) return;
     Object.assign(pull.current, { x, y, amount: Math.min((open ? 1 : 0) + far / REACH, 1) });
     paint();
+    onPull(pull.current.amount);
   };
   const onUp = () => {
     if (grab.current?.moved) {
@@ -95,7 +109,7 @@ export function Unravel({ project, dye, children }: { project: Project; dye: str
   };
 
   return (
-    <div className="panel" ref={root} style={{ "--thread": project.thread } as CSSProperties}>
+    <div className="panel" ref={root} onPointerEnter={onTouch} style={{ "--thread": project.thread } as CSSProperties}>
       <div className="lining">
         <ol aria-label={`Code from ${project.title}`} aria-hidden={!open}>
           {lines.map(({ file, line }, i) => (

@@ -1,13 +1,13 @@
 import { useRef } from "react";
 import { jobs, profile, type Job } from "@/content/profile";
 import { Backdrop } from "./Backdrop";
-import { External, Seam } from "./cloth";
+import { External, Seam, type Dispatch } from "./cloth";
 import { gsap, MOVES, useGSAP } from "./motion";
 
 const DYES = ["crimson", "", "indigo"];
 
-const Length = ({ job, dye }: { job: Job; dye: string }) => (
-  <article className={`length cloth ${dye}`}>
+const Length = ({ job, dye, split, onTouch }: { job: Job; dye: string; /** A long job is read in two parts. */ split?: boolean; onTouch: () => void }) => (
+  <article className={`length cloth ${dye}`} onPointerEnter={onTouch} onFocus={onTouch}>
     <div className="job">
       <h3>{job.org}</h3>
       <p className="post">
@@ -17,8 +17,8 @@ const Length = ({ job, dye }: { job: Job; dye: string }) => (
         </span>
       </p>
       <ul>
-        {job.points.map((point) => (
-          <li key={point}>{point}</li>
+        {job.points.map((point, i) => (
+          <li key={point} data-beat={split && i === 4 ? "" : undefined}>{point}</li>
         ))}
       </ul>
       {job.links && (
@@ -33,7 +33,7 @@ const Length = ({ job, dye }: { job: Job; dye: string }) => (
 );
 
 /** Three jobs as three lengths of cloth, unrolled and sewn together by scrolling. */
-export function Story() {
+export function Story({ dispatch }: { dispatch: Dispatch }) {
   const ref = useRef<HTMLElement>(null);
   const { education } = profile;
 
@@ -63,6 +63,7 @@ export function Story() {
     { scope: ref },
   );
 
+  const touch = (item: number) => dispatch({ type: "touch", item });
   const joint = (
     <div className="joint" aria-hidden>
       <Seam />
@@ -77,22 +78,22 @@ export function Story() {
     <section data-act="story" id="story" className="story" ref={ref} tabIndex={-1} aria-labelledby="story-title">
       <Backdrop act="story" />
       <div className="quilt">
-        <h2 id="story-title" className="tape cloth gold">Experience</h2>
+        <h2 id="story-title" className="tape cloth gold" data-beat>Experience</h2>
         <div className="bolt">
-          <Length job={jobs[0]} dye={DYES[0]} />
+          <Length job={jobs[0]} dye={DYES[0]} split onTouch={() => touch(0)} />
           <div className="roll cloth crimson" aria-hidden />
         </div>
         {joint}
-        <div className="pair">
+        <div className="pair" data-beat>
           {jobs.slice(1).map((job, i) => (
             <div className="bolt" key={job.org}>
-              <Length job={job} dye={DYES[i + 1]} />
+              <Length job={job} dye={DYES[i + 1]} onTouch={() => touch(i + 1)} />
               <div className={`roll cloth ${DYES[i + 1]}`} aria-hidden />
             </div>
           ))}
         </div>
         {joint}
-        <div className="selvedge cloth gold">
+        <div className="selvedge cloth gold" data-beat onPointerEnter={() => touch(3)}>
           <h3>{education.degree}</h3>
           <p>
             {education.school}, {education.years}. GPA {education.gpa}.

@@ -37,6 +37,9 @@
 .night-button { display: flex; align-items: center; gap: 0.5rem; align-self: stretch; padding: 0 1.2rem; border: 0; border-radius: 0 3px 3px 0; background: #11161d; color: #ffb04f; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .night-button:hover { background: #05070a; color: #ffc988; }
 .nav .night-button:focus-visible { outline-offset: -4px; outline-color: #ffb04f; }
+.pause-button { display: grid; place-items: center; width: 2.9rem; min-height: 2.9rem; border: 0; border-left: 2px dashed var(--crimson); background: none; color: #8c0f24; cursor: pointer; }
+.pause-button:hover svg { scale: 1.18; }
+.pause-button:active svg { scale: 0.92; }
 .flat-button svg { transition: rotate 0.6s var(--out), scale 0.6s var(--out); }
 .flat-button:hover svg { rotate: -8deg; scale: 1.25 1.05; }
 
@@ -99,6 +102,7 @@ kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 
 .powers { padding: 10svh 0; overflow-x: clip; }
 .powers .tape { margin: 0 0 2rem 40vw; }
 .powers ul { display: grid; gap: clamp(0.9rem, 2.2svh, 1.5rem); justify-items: end; }
+.page[data-story="true"] .powers ul { gap: 9svh; }
 .powers li { width: min(100%, 60vw); }
 .powers li:nth-child(1) { width: min(100%, 64vw); }
 .powers li:nth-child(3), .powers li:nth-child(6) { width: min(100%, 53vw); }
@@ -220,6 +224,7 @@ kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 
   .nav { left: 0.6rem; justify-content: space-between; font-size: 0.97rem; }
   .nav nav { gap: 1rem; padding-inline: 0.95rem 0.6rem; }
   .flat-button { padding-inline: 0.8rem; }
+  .pause-button { width: 2.6rem; }
   .night-button { padding-inline: 0.8rem 0.9rem; }
   .nav button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .hem { grid-template-columns: 1fr; gap: 0.9rem; padding-block: 1.3rem 1rem; }

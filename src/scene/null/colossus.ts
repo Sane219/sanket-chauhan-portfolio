@@ -153,6 +153,9 @@ export function createColossus(gltf: GLTF, photos: Photos, tier: World["tier"]) 
     }
     reach(fist, slam.at(saga, act, target), slam.weight(act));
     reach(claw, grab.at(saga, act, target), grab.weight(act));
+    const { l, r } = foe.fists;
+    if (l.weight > 0) reach(fist, target.fromArray(l.at), l.weight);
+    if (r.weight > 0) reach(claw, target.fromArray(r.at), r.weight);
   };
 
   const scatter = (i: number, broken: number) => {
@@ -186,6 +189,7 @@ export function createColossus(gltf: GLTF, photos: Photos, tier: World["tier"]) 
     heart.setFromMatrixPosition(bones.spine_03.matrixWorld);
     // Stones jump in their sockets when it hits or is hit.
     let jolt = 0;
+    for (const { since: s, power } of world.bout.clashes) if (s < 2) jolt = Math.max(jolt, power * Math.exp(-s * 5) * Math.sin(Math.min(s * 30, Math.PI / 2)));
     for (const s of since) if (s < 2) jolt = Math.max(jolt, Math.exp(-s * 5) * Math.sin(Math.min(s * 30, Math.PI / 2)));
     const strain = world.saga.thread.tight * (1 - foe.broken);
     for (let i = 0; i < blocks.length; i++) {

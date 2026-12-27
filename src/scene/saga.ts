@@ -1,8 +1,8 @@
 import { curve, spanAt, type Key } from "./track";
 
 /**
- * The fight, as data. `act` is the only clock: whole numbers are the five sections, where everyone holds still so
- * the page can be read, and the stretch between two of them is one scene of the fight. The scrollbar plays it in
+ * The fight, as data. `act` is the only clock: whole numbers are the five sections, where they part so
+ * the page can be read, and the stretch between two of them is one scene of the fight. What they do while a section is read is in bout.ts. The scrollbar plays it in
  * either direction, so every value here is a pure function of `act`. Only hits run on real time.
  *
  * Null is a colossus of broken keyboard stone. It wrecked the keyboard the hero stands on.
@@ -13,19 +13,19 @@ import { curve, spanAt, type Key } from "./track";
  *
  * Space: metres, y up, the hero faces -Z when his turn is 0. The cloud sea is at y = -14.
  */
-type Vec3 = [number, number, number];
+export type Vec3 = [number, number, number];
 
-export type HeroPose = "stand" | "brace" | "leap" | "land" | "fly" | "wind" | "punch" | "flip" | "calm" | "caught" | "tumble" | "hover" | "haul" | "behold";
-export type NullPose = "loom" | "reach" | "slam" | "watch" | "guard" | "reel" | "grasp" | "yank" | "gloat" | "bound" | "break" | "sunk";
+export type HeroPose = "stand" | "brace" | "leap" | "land" | "fly" | "wind" | "punch" | "flip" | "calm" | "caught" | "tumble" | "hover" | "haul" | "behold" | "jab" | "hook" | "block" | "glide" | "vault" | "throw" | "blast" | "burst";
+export type NullPose = "loom" | "reach" | "slam" | "watch" | "guard" | "reel" | "grasp" | "yank" | "gloat" | "bound" | "break" | "sunk" | "swat" | "pound" | "roar" | "stagger" | "scratch" | "crouch";
 
-interface HeroKey extends Key {
+export interface HeroKey extends Key {
   /** Feet when upright. */
   at: Vec3;
   /** Pitch forward, yaw to his left, roll to his right, radians, about his hips. */
   turn: Vec3;
   pose: HeroPose;
 }
-interface NullKey extends Key {
+export interface NullKey extends Key {
   /** The point under its chest at cloud level. */
   at: Vec3;
   /** Yaw. 0 faces +Z, towards the hero. */
@@ -128,6 +128,8 @@ export interface Saga {
     heat: number;
     /** 0 whole, 1 in pieces. */
     broken: number;
+    /** Where its fists are pulled to, over whatever its pose does with them. Weight 0 leaves the pose alone. */
+    fists: Record<"l" | "r", { at: Vec3; weight: number }>;
   };
   thread: {
     /** 0..1 how far the gold thread has been pulled from the cape. */
@@ -142,7 +144,7 @@ export interface Saga {
 }
 export const createSaga = (): Saga => ({
   hero: { at: [0, 0, 0], turn: [0, 0, 0], pose: { from: "stand", to: "stand", t: 0 }, air: 0 },
-  foe: { at: [...NULL_KEYS[0].at], yaw: 0, pose: { from: "loom", to: "loom", t: 0 }, heat: 0.5, broken: 0 },
+  foe: { at: [...NULL_KEYS[0].at], yaw: 0, pose: { from: "loom", to: "loom", t: 0 }, heat: 0.5, broken: 0, fists: { l: { at: [0, 0, 0], weight: 0 }, r: { at: [0, 0, 0], weight: 0 } } },
   thread: { loose: 0, wound: 0, tight: 0 },
   since: HITS.map(() => Infinity),
 });
@@ -165,24 +167,34 @@ function mix<P>(keys: (Key & { pose: P })[], i: number, act: number, out: Mix<P>
   out.t = ramp(keys[i].p, keys[i + 1].p, act);
 }
 
+const lift = (y: number) => Math.min(Math.max(y / 0.8, 0), 1);
+
+export function sampleHero(keys: HeroKey[], p: number, { hero }: Saga) {
+  const i = spanAt(keys, p);
+  hero.at[0] = curve(keys, i, p, X);
+  hero.at[1] = curve(keys, i, p, Y);
+  hero.at[2] = curve(keys, i, p, Z);
+  hero.turn[0] = curve(keys, i, p, PITCH);
+  hero.turn[1] = curve(keys, i, p, YAW);
+  hero.turn[2] = curve(keys, i, p, ROLL);
+  hero.air = lift(hero.at[1]);
+  mix(keys, i, p, hero.pose);
+}
+export function sampleNull(keys: NullKey[], p: number, { foe }: Saga) {
+  const i = spanAt(keys, p);
+  foe.at[0] = curve(keys, i, p, X);
+  foe.at[1] = curve(keys, i, p, Y);
+  foe.at[2] = curve(keys, i, p, Z);
+  foe.yaw = curve(keys, i, p, TURN);
+  mix(keys, i, p, foe.pose);
+}
+
 /** Fills `out` for one moment. Allocation-free. Leaves `since` alone. */
 export function sampleSaga(act: number, out: Saga): Saga {
   const { hero, foe, thread } = out;
-  const h = spanAt(HERO_KEYS, act);
-  hero.at[0] = curve(HERO_KEYS, h, act, X);
-  hero.at[1] = curve(HERO_KEYS, h, act, Y);
-  hero.at[2] = curve(HERO_KEYS, h, act, Z);
-  hero.turn[0] = curve(HERO_KEYS, h, act, PITCH);
-  hero.turn[1] = curve(HERO_KEYS, h, act, YAW);
-  hero.turn[2] = curve(HERO_KEYS, h, act, ROLL);
-  mix(HERO_KEYS, h, act, hero.pose);
-
-  const n = spanAt(NULL_KEYS, act);
-  foe.at[0] = curve(NULL_KEYS, n, act, X);
-  foe.at[1] = curve(NULL_KEYS, n, act, Y);
-  foe.at[2] = curve(NULL_KEYS, n, act, Z);
-  foe.yaw = curve(NULL_KEYS, n, act, TURN);
-  mix(NULL_KEYS, n, act, foe.pose);
+  sampleHero(HERO_KEYS, act, out);
+  sampleNull(NULL_KEYS, act, out);
+  foe.fists.l.weight = foe.fists.r.weight = 0;
 
   const round = ramp(KNOT.from, KNOT.from + 0.05, act) * (1 - ramp(KNOT.to - 0.04, KNOT.to + 0.04, act));
   if (round > 0) {
@@ -193,7 +205,7 @@ export function sampleSaga(act: number, out: Saga): Saga {
     hero.turn[1] += (angle - Math.PI / 2) * round;
     hero.turn[2] -= 0.7 * round;
   }
-  hero.air = Math.min(Math.max(hero.at[1] / 0.8, 0), 1);
+  hero.air = lift(hero.at[1]);
 
   foe.heat = 0.45 + 0.55 * ramp(0.05, 0.3, act) - 0.4 * (ramp(0.8, 1, act) - ramp(1.05, 1.2, act)) - 0.4 * (ramp(1.7, 2, act) - ramp(2.05, 2.2, act)) + 0.5 * ramp(3.6, 3.74, act) - 1.1 * ramp(3.76, 3.95, act);
   foe.heat = Math.min(Math.max(foe.heat, 0), 1);

@@ -26,13 +26,37 @@ export type Route = keyof typeof ROUTES;
 
 /** Other projects share this origin, so the key carries the site name. */
 const SHORTCUTS = "sanket-chauhan-portfolio:shortcuts";
+/** Set to "paused" when the visitor stopped motion that runs by itself. Both themes read it. */
+const MOTION = "sanket-chauhan-portfolio:motion";
 /** The same condition that shows the hint, so nobody meets a shortcut they cannot see or switch off. */
 const KEYBOARD = "(pointer: fine) and (min-width: 760px)";
 
 export function Page({ live, story, dispatch, scrollTo, onNight }: PageProps) {
   const [flat, setFlat] = useState(false);
   const [shortcuts, setShortcuts] = useState(true);
+  const [paused, setPaused] = useState(false);
   const main = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!story) return;
+    try {
+      if (localStorage.getItem(MOTION) !== "paused") return;
+    } catch {
+      return;
+    }
+    setPaused(true);
+    dispatch({ type: "pause", on: true });
+  }, [story, dispatch]);
+  const pause = (on: boolean) => {
+    setPaused(on);
+    dispatch({ type: "pause", on });
+    try {
+      if (on) localStorage.setItem(MOTION, "paused");
+      else localStorage.removeItem(MOTION);
+    } catch {
+      // Storage is blocked: the choice lasts for this visit.
+    }
+  };
 
   useEffect(() => {
     try {
@@ -103,6 +127,13 @@ export function Page({ live, story, dispatch, scrollTo, onNight }: PageProps) {
           </svg>
           <span>Lay it flat</span>
         </button>
+        {story && (
+          <button type="button" className="pause-button" onClick={() => pause(!paused)} aria-label={paused ? "Play motion" : "Pause motion"} title={paused ? "Play motion" : "Pause motion"}>
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden>
+              {paused ? <path d="M6 3.5v13l10.5-6.5Z" fill="currentColor" /> : <path d="M5 3.5h3.6v13H5zM11.4 3.5H15v13h-3.6z" fill="currentColor" />}
+            </svg>
+          </button>
+        )}
         <button type="button" className="night-button" onClick={onNight}>
           <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden>
             <path d="M16.8 12.4A7.4 7.4 0 0 1 7.6 3.2a7.4 7.4 0 1 0 9.2 9.2Z" fill="currentColor" />
@@ -112,9 +143,9 @@ export function Page({ live, story, dispatch, scrollTo, onNight }: PageProps) {
       </header>
       <Dawn onResume={pressResume} onProjects={travel("p")} shortcuts={shortcuts} onShortcuts={chooseShortcuts} />
       <Gap says="This is Null. It breaks keyboards." next="#story" onSkip={skip} />
-      <Story />
+      <Story dispatch={dispatch} />
       <Gap says="He hits back." next="#powers" onSkip={skip} />
-      <Powers />
+      <Powers dispatch={dispatch} />
       <Gap says="Null tears a thread out of the cape." next="#projects" onSkip={skip} />
       <Work dispatch={dispatch} />
       <Gap says="One thread is enough to tie it up." next="#contact" onSkip={skip} />

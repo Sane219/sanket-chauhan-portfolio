@@ -65,6 +65,13 @@ export function Signal({ dispatch }: { dispatch: Dispatch }) {
     setMessage(text);
   });
 
+  /** The fight goes one step on for every field that is filled in, and hears each key. */
+  const feel = (e: FormEvent<HTMLFormElement>) => {
+    const fields = [...e.currentTarget.elements].filter((f) => f instanceof HTMLInputElement || f instanceof HTMLTextAreaElement);
+    dispatch({ type: "stroke" });
+    dispatch({ type: "step", beat: fields.filter((f) => f.value.trim() && f.validity.valid).length });
+  };
+
   const words = lastWords(message);
   const copyEmail = () =>
     navigator.clipboard.writeText(profile.email).then(
@@ -76,7 +83,7 @@ export function Signal({ dispatch }: { dispatch: Dispatch }) {
     <section data-act="signal" id="contact" className="signal" tabIndex={-1} ref={ref} aria-labelledby="signal-title">
       <Backdrop act="signal" />
       <div className="desk">
-        <form className="letter cloth" onSubmit={onSubmit}>
+        <form className="letter cloth" onSubmit={onSubmit} onInput={feel}>
           <svg className="gold-thread" viewBox={`0 0 ${WIDTH} 120`} aria-hidden>
             <path d={threadUnder(words.length)} />
             <text x="32" y="52">{words}</text>

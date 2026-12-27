@@ -23,9 +23,9 @@ export const Links = ({ project }: { project: Project }) => (
   </>
 );
 
-const Scene = ({ project, index, dye }: { project: Project; index: number; dye: string }) => (
-  <article className="scene" data-project={index} aria-labelledby={`project-${index}`}>
-    <Unravel project={project} dye={dye}>
+const Scene = ({ project, index, dye, dispatch }: { project: Project; index: number; dye: string; dispatch: Dispatch }) => (
+  <article className="scene" data-beat data-project={index} aria-labelledby={`project-${index}`}>
+    <Unravel project={project} dye={dye} onPull={(amount) => dispatch({ type: "pull", amount })} onTouch={() => dispatch({ type: "touch", item: index })}>
       <h3 id={`project-${index}`}>{project.title}</h3>
       <p className="tagline">{project.tagline}</p>
       <p className="about">{project.description}</p>
@@ -61,14 +61,17 @@ export function Work({ dispatch }: { dispatch: Dispatch }) {
       <Backdrop act="work" />
       <h2 id="work-title" className="tape cloth gold">Projects</h2>
       {featured.map(({ project, index }, i) => (
-        <Scene key={project.slug} project={project} index={index} dye={DYES[i]} />
+        <Scene key={project.slug} project={project} index={index} dye={DYES[i]} dispatch={dispatch} />
       ))}
-      <div className="others cloth">
+      <div className="others cloth" data-beat>
         <Stitch />
         <h3>More projects</h3>
         <ul onPointerLeave={clear} onBlur={clear}>
           {others.map(({ project, index }) => {
-            const focus = () => dispatch({ type: "focus", project: index });
+            const focus = () => {
+              dispatch({ type: "focus", project: index });
+              dispatch({ type: "touch", item: index });
+            };
             return (
               <li key={project.slug} onPointerEnter={focus} onFocus={focus}>
                 <h4>{project.title}</h4>

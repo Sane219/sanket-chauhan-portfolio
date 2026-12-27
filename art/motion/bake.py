@@ -14,7 +14,7 @@ SRC = Path(sys.argv[1])
 OUT = Path(__file__).resolve().parents[2] / "src/scene/motion/clips.json"
 FRAMES = 8
 # In the air there is no ground to measure his hips from.
-AIR = {"leap", "fly", "wind", "punch", "flip", "caught", "tumble", "haul"}
+AIR = {"glide", "vault", "leap", "fly", "wind", "punch", "flip", "caught", "tumble", "haul"}
 LEGS = ("thigh", "calf", "foot", "ball")
 UAL = {
     n: next((SRC / f"ual{n}/x").glob(f"**/Unreal-Godot/UAL{n}_Standard.glb")) for n in (1, 2)
@@ -37,6 +37,14 @@ POSES = {
     "caught": (m2m("freefall"), 0, 0.62, {"upright": True}),
     "tumble": (ual(2, "Hit_Knockback"), 0, 0.23, {}),
     "haul": (m2m("rope-pull"), 0.2, 0.62, {"legs": (m2m("levitate-idle"), 0, 0.55)}),
+    "jab": (ual(1, "Punch_Jab"), 0.05, 0.25, {}),
+    "hook": (ual(2, "Melee_Hook"), 0.1, 0.32, {}),
+    "block": (m2m("sword-block"), 0, 0.4, {}),
+    "glide": (m2m("glide"), 0, 0.4, {"upright": True}),
+    "vault": (ual(2, "NinjaJump_Start"), 0.1, 0.6, {}),
+    "throw": (ual(2, "OverhandThrow"), 0.2, 0.7, {}),
+    "blast": (ual(1, "Spell_Simple_Shoot"), 0, 0.2, {}),
+    "burst": (m2m("power-burst"), 0.3, 1.2, {}),
     "loom": (m2m("walk-large"), 0.6, 0.81, {}),
     "reach": (m2m("two-hand-blast"), 0, 0.18, {}),
     "slam": (m2m("two-handed-overhead-slam"), 0.3, 0.92, {}),
@@ -49,6 +57,12 @@ POSES = {
     "bound": (m2m("shiver"), 0, 0.1, {}),
     "break": (m2m("death-a"), 1, 2.62, {}),
     "sunk": (m2m("tired-kneeling"), 0, 0.3, {}),
+    "swat": (ual(2, "Sword_Regular_A"), 0, 0.25, {}),
+    "pound": (m2m("attack-ground-pound"), 0.4, 1.4, {}),
+    "roar": (m2m("zombie-yell"), 0.3, 1.6, {}),
+    "stagger": (m2m("dizzy"), 0.2, 1, {}),
+    "scratch": (ual(2, "Zombie_Scratch"), 0.2, 0.9, {}),
+    "crouch": (m2m("zombie-idle"), 0, 1.2, {}),
 }
 
 

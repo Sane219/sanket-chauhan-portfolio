@@ -61,5 +61,6 @@ export const bound = (act: number) => window(3.34, 3.56, 3.72, 3.78, act);
 /** How far the fingers are closed: 0 flat, 1 a fist. */
 const CURL: Record<NullPose, number> = {
   loom: 0.72, reach: 0.4, slam: 1.05, watch: 0.6, guard: 1, reel: 0.45, grasp: 0.5, yank: 1, gloat: 0.55, bound: 1, break: 0.3, sunk: 0.5,
+  swat: 0.9, pound: 1.05, roar: 0.35, stagger: 0.4, scratch: 0.3, crouch: 0.6,
 };
 export const curl = ({ from, to, t }: Mix<NullPose>) => CURL[from] + (CURL[to] - CURL[from]) * t ** (to === "grasp" ? 3 : 1);

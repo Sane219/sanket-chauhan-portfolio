@@ -2,7 +2,7 @@ import { HITS } from "./saga";
 import { curve, spanAt, type Key } from "./track";
 
 type Vec3 = [number, number, number];
-interface Shot extends Key {
+export interface Shot extends Key {
   eye: Vec3;
   look: Vec3;
   fov: number;
@@ -91,7 +91,13 @@ export const createFrame = (): Frame => ({ eye: [0, 0, 0], look: [0, 0, 0], fov:
 export function sampleShot(act: number, hero: Readonly<Vec3>, out: Frame) {
   let n = 0;
   while (n < TAKES.length - 1 && act >= TAKES[n + 1][0].p) n++;
-  const take = TAKES[n];
+  sampleTake(TAKES[n], act, hero, out);
+}
+
+/** The shot a section is read in. */
+export const restShot = (act: number): Shot => TAKES.flat().find((shot) => shot.p === act)!;
+
+export function sampleTake(take: Shot[], act: number, hero: Readonly<Vec3>, out: Frame) {
   const i = spanAt(take, act);
   const ride = curve(take, i, act, (k) => k.ride ?? 0);
   for (let axis = 0; axis < 3; axis++) {
