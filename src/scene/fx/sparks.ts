@@ -12,6 +12,10 @@ export const CLASHES = 3;
 /** Light only: it adds to the picture and hides nothing. */
 const GLOW = /* glsl */ `
 void glow(vec3 color, float alpha) {
+#ifdef TONE_MAPPING
+  /* The lite tier: without bloom a strong light only turns white. */
+  color *= 0.3;
+#endif
   gl_FragColor = vec4(color, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

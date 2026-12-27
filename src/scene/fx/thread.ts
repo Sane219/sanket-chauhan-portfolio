@@ -18,8 +18,8 @@ const SETTLE = 0.075;
 const TEAR = 2.66;
 /** While a project is pulled: where along the thread his fist is, and where the noose round Null begins. */
 const PULLED = { hem: 0.07, line: 0.6 };
-/** Height of the noose above Null's place, and the turn at which the thread meets it. */
-const NOOSE = { high: 20, from: 0.5 };
+/** Height of the noose above Null's place, and the turn at which the thread meets it: on the side his cape does not hide. */
+const NOOSE = { high: 22.5, from: -0.8 };
 
 const ramp = (a: number, b: number, x: number) => {
   const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
@@ -152,8 +152,8 @@ export function createThread(tones: Tones, tier: Tier) {
     if (u >= PULLED.line) return out;
     const k = (u - PULLED.hem) / (PULLED.line - PULLED.hem), belly = 4 * k * (1 - k);
     out.lerpVectors(v.fists, out, k);
-    out.y -= belly * 9 * (1 - ramp(0.25, 0.9, pull));
-    const hum = belly * ramp(0.6, 1, pull) * 0.1;
+    out.y -= belly * 6 * (1 - ramp(0.25, 0.9, pull));
+    const hum = belly * ramp(0.6, 1, pull) * 0.03;
     out.x += Math.sin(time * 61 + k * 40) * hum;
     out.y += Math.sin(time * 73 + k * 53) * hum;
     return out;
