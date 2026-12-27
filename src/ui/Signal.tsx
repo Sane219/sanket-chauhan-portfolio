@@ -93,16 +93,16 @@ export function Signal({ dispatch }: { dispatch: Dispatch }) {
           <div className="who">
             <label>
               Your name
-              <input name="name" autoComplete="name" required maxLength={80} />
+              <input name="name" onFocus={() => dispatch({ type: "touch", item: 0 })} autoComplete="name" required maxLength={80} />
             </label>
             <label>
               Your email
-              <input name="email" type="email" autoComplete="email" required maxLength={120} />
+              <input name="email" onFocus={() => dispatch({ type: "touch", item: 1 })} type="email" autoComplete="email" required maxLength={120} />
             </label>
           </div>
           <label>
             Message
-            <textarea name="message" data-lenis-prevent rows={5} required maxLength={1500} value={message} onChange={(e) => write(e.target.value)} />
+            <textarea name="message" onFocus={() => dispatch({ type: "touch", item: 2 })} data-lenis-prevent rows={5} required maxLength={1500} value={message} onChange={(e) => write(e.target.value)} />
           </label>
           <div className="send">
             <button ref={send} type="submit" className="button fabric cloth crimson" aria-disabled={outbox === "rising"}>
