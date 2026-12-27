@@ -9,7 +9,7 @@ import bmesh
 from mathutils import Matrix, Vector
 from mathutils.geometry import tessellate_polygon
 
-from kit import Part
+from kit import PIECES, Part
 
 PI = math.pi
 # Turns an (x, z) outline to face -Y, so a plate grows from its `at` towards -Y.
@@ -762,7 +762,9 @@ def ethernet_port():
         leaf = ribbon(bend([(s * (half - 0.004), -0.7), (s * (half - 0.07), -0.25), (s * (half - 0.004), 0.25)], 0.2, 5), 0.02)
         plate(p, "steel", [leaf], 0.2, at=(0, 0, 0.635), bevel=0.004)
         window = rounded(0.26, 0.15, 0.03, 3, (s * 0.54, 0.185))
+        p.piece = PIECES["led"] + (s > 0)
         plate(p, "glow", [window], 0.05, at=(0, -deep / 2 + 0.03, 0), turn=FRONT, bevel=0.012)
+        p.piece = 0
         shield_spring(p, (s * w / 2, -0.35, 0.8), 1.0, 0.3, (s, 0, 0))
         shield_spring(p, (s * 0.4, -0.35, h), 1.0, 0.3, (0, 0, 1))
     return p.weld(50)

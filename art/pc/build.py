@@ -95,8 +95,17 @@ def write_inside():
             row += [["epi", bed + x, (fin - 3.5) * parts_die.FIN_PITCH, 0, 0] for fin in range(8)]
             # The wires' lowest posts come down on these fins.
             row += [["contact", bed + x, (fin - 3.5) * parts_die.FIN_PITCH, 2.7, 0] for fin in (0, 2, 3, 5, 6)]
+    # What the project blocks are made of, so the site can take them apart and find its way through them.
+    loose = {
+        "pieces": kit.PIECES,
+        "bricks": [[round((c + w / 2 - 4) * 0.57, 3), round((r + d / 2 - 4) * 0.57, 3), level] for c, r, w, d, level, _ in parts_die.BRICKS],
+        "nodes": len(parts_die.NODES),
+        "edges": [[a, b] if parts_die.NODES[a][2] <= parts_die.NODES[b][2] else [b, a] for a, b in parts_die.EDGES],
+        "ways": [[*[round(v, 3) for point in path for v in point], round(z, 3)] for path, z in (parts_die.edge_path(a, b) for a, b in parts_die.EDGES)],
+        "leaves": [[round(v, 4) for v in parts_die.leaf_lean(k)] for k in range(parts_die.LEAVES)],
+    }
     path = HERE.parents[1] / "src/night/die.json"
-    path.write_text(json.dumps({"die": die, "gate": row}, separators=(",", ":")) + "\n")
+    path.write_text(json.dumps({"die": die, "gate": row, **loose}, separators=(",", ":")) + "\n")
 
 
 write_inside()

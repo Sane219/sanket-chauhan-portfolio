@@ -56,12 +56,22 @@ def use_gpu(samples):
     scene.cycles.samples = samples
 
 
+# The first number of every group of loose pieces. The site reads the same table from die.json.
+PIECES = {"brick": 1, "bar": 14, "volume": 22, "node": 30, "edge": 42, "leaf": 60, "cable": 71, "pair": 72, "led": 76, "count": 78}
+# A piece number is stored in the green channel of the shade, in steps wide enough to survive eight bits.
+PIECE_STEP = 3 / 255
+
+
 class Part:
-    """Collects shapes, each with a material, and welds them into one object."""
+    """Collects shapes, each with a material, and welds them into one object.
+
+    `piece` numbers whatever is added next, so the site can move or light it. 0 never moves. PIECES lists the numbers.
+    """
 
     def __init__(self, name):
         self.name = name
         self.shapes = []
+        self.piece = 0
 
     def _add(self, bm, material, bevel=0.0, segments=2, limit=30):
         mesh = bpy.data.meshes.new(self.name)
@@ -78,6 +88,7 @@ class Part:
             mod.angle_limit = math.radians(limit)
             mod.harden_normals = False
             bpy.ops.object.modifier_apply(modifier=mod.name)
+        mesh.attributes.new("piece", "FLOAT", "POINT").data.foreach_set("value", [float(self.piece)] * len(mesh.vertices))
         self.shapes.append(obj)
         return obj
 
@@ -194,6 +205,15 @@ def bake_shade(obj, ground=True, distance=1.2):
     bpy.ops.object.bake(type="AO", target="VERTEX_COLORS")
     if floor:
         bpy.data.objects.remove(floor)
+    # Red is shade, green is the piece.
+    shade = mesh.color_attributes["shade"]
+    colors = [0.0] * (len(shade.data) * 4)
+    shade.data.foreach_get("color", colors)
+    pieces = [0.0] * len(shade.data)
+    mesh.attributes["piece"].data.foreach_get("value", pieces)
+    colors[1::4] = [n * PIECE_STEP for n in pieces]
+    colors[2::4] = [0.0] * len(pieces)
+    shade.data.foreach_set("color", colors)
 
 
 def export(objects, path):
