@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { DataTexture, Group, LinearFilter, LinearMipmapLinearFilter, type Object3D, PerspectiveCamera, RepeatWrapping, SRGBColorSpace, type Texture, TextureLoader, Vector2, Vector3 } from "three";
+import { DataTexture, Group, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, type Object3D, PerspectiveCamera, RepeatWrapping, SRGBColorSpace, type Texture, TextureLoader, Vector2, Vector3, WebGLRenderTarget } from "three";
 import { HITS } from "../saga";
 import { type CreateRig, RigMount } from "../sky/rig";
 import type { BodyProps, HeroBody } from "../world";
@@ -63,7 +63,7 @@ const ramp = (a: number, b: number, x: number) => {
 /** Frames everything is drawn unseen after the textures arrive, so no shader or upload waits for a blow. */
 const REHEARSAL = 3;
 
-const createFx = (body: HeroBody): CreateRig => (gl, tier) => {
+const createFx = (body: HeroBody): CreateRig => (gl, tier, scene) => {
   const full = tier === "full";
   const tones = createTones();
   let rehearse = Infinity;
@@ -169,6 +169,15 @@ const createFx = (body: HeroBody): CreateRig => (gl, tier) => {
       wake.update(world);
       thread.update(world, body);
 
+      if (rehearse === REHEARSAL) {
+        // Things that first appear in mid-fight, such as the signal in the night sky, would stop it to compile.
+        const before = gl.getRenderTarget();
+        // The full tier draws into a buffer without tone mapping, which is a different program.
+        const buffer = full ? new WebGLRenderTarget(1, 1, { type: HalfFloatType }) : null;
+        gl.setRenderTarget(buffer);
+        void gl.compileAsync(scene, camera).then(() => buffer?.dispose());
+        gl.setRenderTarget(before);
+      }
       if (rehearse > 0) {
         // Every part is drawn once with nothing to show, which compiles its shader and sends its data.
         for (const mesh of meshes) mesh.visible = true;

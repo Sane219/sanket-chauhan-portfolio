@@ -46,6 +46,11 @@ in float vFar;
 #else
 #define CLOSE 0.6
 #endif
+#ifdef MIST
+#define LAMP 0.35
+#else
+#define LAMP 1.6
+#endif
 #ifdef CLASH
 #define DUST 0.68
 #else
@@ -101,7 +106,7 @@ void main() {
   c += mix(uCloudGround, uCloudSky, side.g) * (0.35 + 0.75 * side.g);
   c *= stone;
   vec3 lamp = uLampAt - vWorld;
-  c += stone * uLamp * lit(side, body, normalize(lamp)) * 1.6 / (1.0 + dot(lamp, lamp) / (uLampReach * uLampReach));
+  c += stone * uLamp * lit(side, body, normalize(lamp)) * LAMP / (1.0 + dot(lamp, lamp) / (uLampReach * uLampReach));
   /* The fire lights the dust from inside, so near puffs show it round their edges and far ones face it. */
   if (uFire > 0.0) {
     vec3 fire = uFireAt - vWorld;
