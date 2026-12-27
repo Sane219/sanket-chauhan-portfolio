@@ -341,7 +341,7 @@ One page, five sections, in this order: Dawn, Experience, Powers, Projects, Cont
 - **Projects:** four panels, 36rem to 48rem wide, two of them offset by 5vw and 9vw. Each sits in a block at least 118svh tall. "More projects" is a table-like list at most 70rem wide.
 - **Contact:** the letter (at most 30rem) at the left and the contact details at the right, with the signal between them.
 
-The header is fixed at the top right and always has Resume, Projects, Contact, "Lay it flat", a pause button and "Hacker mode". It hides while the visitor reads down a section and comes back on scroll up, on keyboard focus, in the fights and after a jump.
+The header is fixed at the top right and always has Resume, Projects, Contact, "Lay it flat", a pause button and "Hacker mode". It hides while the visitor reads down a section and comes back on scroll up, on keyboard focus, in the fights, after a jump and at the end of the page.
 
 **"Lay it flat"** opens a full-screen dialog. The cape becomes a sewing pattern showing all 11 projects, one piece each. The jobs are a separate list in the sheet header, never between projects, because that would suggest the projects were done at those jobs. The care label holds the resume, degree, email and profiles. A sheet 1000px or wider uses four rows (2, 2, 3 and 4 pieces); a narrower one is a single column of eleven rows.
 

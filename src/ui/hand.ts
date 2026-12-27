@@ -88,7 +88,8 @@ export function useTuck(page: RefObject<HTMLElement | null>, header: RefObject<H
         end: "max",
         onUpdate: (self) => {
           const by = self.scroll() - last;
-          const reading = sections.some((s) => s.isActive);
+          // At the end of the page there is nothing left to read on to.
+          const reading = self.progress < 0.995 && sections.some((s) => s.isActive);
           if (reading && Math.abs(by) < 4) return;
           last += by;
           // A jump lands on a heading, with nothing to uncover yet.
