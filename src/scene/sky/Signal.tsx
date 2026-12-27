@@ -9,12 +9,16 @@ import {
   Vector3,
 } from "three";
 import type { SceneProps } from "../world";
+import { chance } from "../bouts/dawn";
 import { createAir, sampleAir } from "./air";
 import { EMBLEM, ignition, THREADS } from "./emblem";
 import { premultiplied, RigMount, type CreateRig } from "./rig";
 
 /** Among the keycap ruins, down and to the left of the hero. */
 const LAMP = new Vector3(-9.6, -3.6, -16);
+
+/** It is sewn as he lands for the last time, and burns this bright until the message is sent. */
+const GLOW = 0.35;
 
 const THREAD_VERT = /* glsl */ `
 in vec3 stitch;
@@ -156,8 +160,13 @@ const createSignal: CreateRig = () => {
       sampleAir(world.day, air);
       object.visible = air.night > 0.01;
       const { sewn, flare } = ignition(world.signal);
-      uniforms.uSewn.value = sewn;
-      uniforms.uFlare.value = flare;
+      const { act, bout } = world;
+      const landed = Math.min(Math.max((act - 3.8) / 0.19, 0), 1);
+      // Every filled field feeds it, and it flickers with every key. In a blow the beam would lie across the lens.
+      const read = bout.open ? Math.max(1 - Math.abs(bout.beat - Math.round(bout.beat)) / 0.3, 0.15) : 1;
+      const fed = bout.act === 4 && bout.open ? bout.ease * (0.1 * Math.min(bout.beat, 3) + 0.3 * bout.stir * chance(bout.strokes)) : 0;
+      uniforms.uSewn.value = Math.max(sewn, landed);
+      uniforms.uFlare.value = Math.max(flare, (landed * landed * GLOW + fed) * read);
       uniforms.uNight.value = air.night;
       uniforms.uTime.value = world.time;
     },

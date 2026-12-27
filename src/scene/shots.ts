@@ -58,8 +58,8 @@ const TAKES: Shot[][] = [
   [
     { p: key, eye: [10, 5, 2.5], look: [4.9, 6.4, -9], fov: 48, roll: 0.12 },
     { p: 2.76, eye: [1.4, 0.8, 7], look: [-0.3, 0.2, 0], fov: 46, ride: 1, roll: -0.08 },
-    // High and far back: how small he is against the sky.
-    { p: 3, eye: [-6.2, 5.6, 12.4], look: [-2.6, 2.7, -6], fov: 40, rest: true },
+    // From his right, so the letter keys stand clear of him and the giant is between him and the text.
+    { p: 3, eye: [0.9, 1.9, 9], look: [-5.9, 2.7, -9.8], fov: 40, rest: true },
     { p: 3.12, eye: [1.4, -0.4, 4.6], look: [-0.4, 1, -6], fov: 56, ride: 1, roll: 0.16 },
     // A crane shot over the knot while he ties it.
     { p: 3.21, eye: [4.5, 1.6, 7], look: [-0.4, 0.6, -5], fov: 54, ride: 1, roll: -0.16 },
@@ -73,8 +73,8 @@ const TAKES: Shot[][] = [
   [
     { p: knot, eye: [15, 4.5, 6], look: [1, 7.5, -36], fov: 46 },
     { p: 3.85, eye: [8, 2, 9], look: [0, 4.4, -24], fov: 50, roll: -0.05 },
-    // From the ground up into the night.
-    { p: 4, eye: [0.2, 0.45, 7.6], look: [-2.2, 4.3, -8], fov: 48, rest: true },
+    // From over his head: he looks up at the signal, and nothing is in front of it.
+    { p: 4, eye: [-0.4, 2.7, 8.4], look: [-2.5, 3.75, -11.4], fov: 52, rest: true },
   ],
 ];
 const CHEST = 1.3;
