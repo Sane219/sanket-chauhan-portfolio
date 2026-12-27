@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry, DataTexture, FloatType, Mesh, MeshStandardMaterial, NearestFilter, RGBAFormat, Vector3 } from "three";
 import { grab } from "../null/aim";
 import { KNOT, type Saga } from "../saga";
-import type { HeroBody, World } from "../world";
+import type { HeroBody, Tier, World } from "../world";
 import type { Tones } from "./tones";
 
 const POINTS = 260;
@@ -10,7 +10,7 @@ const SIDES = 6;
 const LINE = 70;
 
 /** Null's chest with its arms pinned: heights of the coils above its place, how far it leans out, and half its width and depth. */
-const CHEST = { low: 14.5, high: 23, ahead: 4.5, wide: 11.2, deep: 5.6, slack: 1.4 };
+const CHEST = { low: 14.5, high: 23, ahead: 4.5, wide: 12, deep: 7.4, slack: 1.4 };
 /** Length of the loose thread behind the cape once it is torn. */
 const LOOSE = 6.5;
 /** Acts a stretch of thread takes to settle from his path onto Null. */
@@ -59,10 +59,12 @@ totalEmissiveRadiance += vec3(1.0, 0.4, 0.06) * vGlow * beat * mix(1.0, 0.6 + 0.
 `;
 
 /** The gold thread from the cape. One tube whose middle line is worked out here for every moment of the fight. */
-export function createThread(tones: Tones) {
+export function createThread(tones: Tones, tier: Tier) {
   const beads = new Float32Array(POINTS * 4);
   const path = new DataTexture(beads, POINTS, 1, RGBAFormat, FloatType);
   path.minFilter = path.magFilter = NearestFilter;
+  // Without bloom a strong glow only turns cream.
+  const burn = tier === "full" ? 1 : 0.35;
   /** Thinner under strain. */
   const girth = { value: 1 };
   const span = new Float32Array(POINTS * (SIDES + 1) * 2);
@@ -241,7 +243,7 @@ export function createThread(tones: Tones) {
         beads[o + 2] = v.a.z;
         // The torn end burns.
         const torn = act >= TEAR && tied < 1 ? 4.5 * Math.max((u - 0.86) / 0.14, 0) ** 2 * (1 - tied) : 0;
-        beads[o + 3] = heat + torn * fade;
+        beads[o + 3] = (heat + torn * fade) * burn;
       }
       if (act > KNOT.to) soften(LINE);
       path.needsUpdate = true;

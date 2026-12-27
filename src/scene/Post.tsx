@@ -1,8 +1,8 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { Bloom, DepthOfField, EffectComposer, SMAA, ToneMapping } from "@react-three/postprocessing";
 import { BlendFunction, DepthOfFieldEffect, Effect, EffectAttribute, ToneMappingMode } from "postprocessing";
-import { useEffect, useMemo, useRef } from "react";
-import { HalfFloatType, MathUtils, Uniform, Vector3, type Camera } from "three";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { HalfFloatType, MathUtils, ShaderChunk, Uniform, Vector3, type Camera } from "three";
 import { HITS } from "./saga";
 import { createAir, sampleAir } from "./sky/air";
 import type { SceneProps, World } from "./world";
@@ -67,15 +67,10 @@ class Shafts extends Effect {
   }
 }
 
-/** The film: contrast with cool shadows and warm lights, red kept crimson, dark corners, grain. */
-const GRADE = /* glsl */ `
-uniform float clock;
-uniform float blow;
-uniform float cut;
-float speck(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
-  vec3 c = clamp(inputColor.rgb, 0.0, 1.0);
-  c = pow(c, vec3(1.0 / 2.2));
+/** The film stock: contrast with cool shadows and warm lights, red kept crimson. Both tiers are shot on it. */
+const STOCK = /* glsl */ `
+vec3 stock(vec3 c) {
+  c = pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
   c = mix(c, c * c * (3.0 - 2.0 * c), 0.62);
   c = pow(c, vec3(2.2));
   float grey = dot(c, vec3(0.2126, 0.7152, 0.0722));
@@ -83,7 +78,17 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
   float orange = clamp((c.g - c.b) / max(c.r, 1e-3), 0.0, 1.0);
   c = max(mix(vec3(grey), c, 1.34 + 0.12 * red), 0.0);
   c.g -= c.g * red * 0.2 * (1.0 - smoothstep(0.1, 0.3, orange));
-  c *= mix(vec3(0.90, 0.98, 1.12), vec3(1.05, 1.0, 0.94), smoothstep(0.0, 0.4, grey));
+  return c * mix(vec3(0.90, 0.98, 1.12), vec3(1.05, 1.0, 0.94), smoothstep(0.0, 0.4, grey));
+}`;
+/** The print: dark corners, grain and the impact frame. */
+const GRADE = /* glsl */ `${STOCK}
+uniform float clock;
+uniform float blow;
+uniform float cut;
+float speck(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
+  vec3 c = stock(inputColor.rgb);
+  float grey = dot(c, vec3(0.2126, 0.7152, 0.0722));
   vec2 q = (uv - 0.5) * vec2(min(aspect, 1.6) / 1.6, 1.0);
   c *= 1.0 - 0.42 * smoothstep(0.25, 0.9, length(q));
   if (blow > 0.0) {
@@ -180,5 +185,20 @@ function Stack({ world, shown }: PostProps) {
   );
 }
 
-/** Lens and film. The lite tier skips it, and three tone maps the canvas directly instead. */
-export const Post = ({ world, shown }: PostProps) => (world.tier === "full" ? <Stack world={world} shown={shown} /> : null);
+/** No passes: every material on screen puts the film stock on its own colour, right after the tone curve. */
+function Stock() {
+  // Before the first frame, so before any of them is compiled. The hacker theme has its own look and gets three's back.
+  useLayoutEffect(() => {
+    const { tonemapping_pars_fragment: pars, tonemapping_fragment: main } = ShaderChunk;
+    ShaderChunk.tonemapping_pars_fragment = pars + STOCK;
+    ShaderChunk.tonemapping_fragment = `${main}\n#if defined( TONE_MAPPING )\n\tgl_FragColor.rgb = stock( gl_FragColor.rgb );\n#endif`;
+    return () => {
+      ShaderChunk.tonemapping_pars_fragment = pars;
+      ShaderChunk.tonemapping_fragment = main;
+    };
+  }, []);
+  return null;
+}
+
+/** Lens and film. The lite tier skips the lens, and three tone maps the canvas directly. */
+export const Post = ({ world, shown }: PostProps) => (world.tier === "full" ? <Stack world={world} shown={shown} /> : <Stock />);

@@ -119,7 +119,7 @@ const fragmentBody = /* glsl */ `
 }
 if (vKind > 5.5) {
   diffuseColor.rgb = vec3(0.02);
-  totalEmissiveRadiance += mix(vec3(1.0, 0.34, 0.04), vec3(1.0, 0.5, 0.12), min(uEye * 0.2, 1.0)) * uEye;
+  totalEmissiveRadiance += mix(vec3(1.0, 0.34, 0.04), vec3(1.0, 0.5, 0.12), min(uEye * 0.2, 1.0)) * uEye * FIRE;
 } else {
   vec3 n0 = normalize(vRestNormal);
   vec3 w = pow(abs(n0), vec3(5.0));
@@ -195,7 +195,7 @@ if (vKind > 5.5) {
   normal = normalize(vTurn * n);
   diffuseColor.rgb = clamp(stone * 1.25, 0.0, 0.9);
   roughnessFactor = clamp(rough, 0.05, 1.0);
-  totalEmissiveRadiance += melt;
+  totalEmissiveRadiance += melt * FIRE;
   stoneOpen = mix(0.42, 1.0, open) * mix(0.35, 1.0, cavity);
 }
 `;
@@ -221,7 +221,7 @@ reflectedLight.directSpecular *= vShade.y;
 /** Haze takes the stone only so far, or the giant turns into a ghost, and its fire burns through most of it. */
 const fragmentHaze = /* glsl */ `
 #ifdef USE_FOG
-float haze = min(1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth), 0.42);
+float haze = min(0.65 - 0.65 * exp(-fogDensity * fogDensity * vFogDepth * vFogDepth), 0.32);
 gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, haze) + min(totalEmissiveRadiance, 1.5) * haze * 0.6;
 #endif
 `;
@@ -230,7 +230,8 @@ gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, haze) + min(totalEmissiveRadi
 export function nullStone(tier: Tier, photos: Photos, uniforms: NullUniforms) {
   // Drawn after the clouds, so that it can fade into them.
   const material = new MeshStandardMaterial({ roughness: 1, transparent: true });
-  if (tier === "full") material.defines = { ...material.defines, FULL_STONE: "" };
+  // Without bloom a strong light only burns out to cream.
+  material.defines = { ...material.defines, ...(tier === "full" ? { FULL_STONE: "", FIRE: "1.0" } : { FIRE: "0.4" }) };
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, photos, uniforms);
     shader.vertexShader = vertexHead + shader.vertexShader
