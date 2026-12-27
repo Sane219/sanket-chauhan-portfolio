@@ -283,6 +283,7 @@ function Rig({ world, focus }: { world: NightWorld; focus: Focus }) {
       fan.move(0, s.m.compose(up(layout.cpu[0], layout.cpu[1] - 3.83, 9.39), s.q.multiply(s.spin), ONE));
       fan.touch();
     }
+    built.outside.visible = warming || s.p > 3.5;
     chip.paint.color.setScalar(MathUtils.smoothstep(s.p, 2.22, 2.6));
     chip.mesh.visible = warming || pose.place === "machine" && s.p > 2.2 && s.p < 2.7;
 

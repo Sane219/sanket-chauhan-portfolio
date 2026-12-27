@@ -5,6 +5,7 @@ import {
 import { createCase } from "./case";
 import dieData from "./die.json";
 import { createCopper, createRibbons, type Trace } from "./copper";
+import { createHorizon } from "./horizon";
 import { createArrivals, up } from "./journey";
 import layout from "./layout.json";
 import { createOpening, hangFromLayout, type Seat } from "./opening";
@@ -128,6 +129,10 @@ export function buildMachine(model: Object3D, floors: { board: Texture; supply: 
   const shell = createCase((part, spots) => batch(part, spots, () => -9), materials.get("alu"));
   machine.add(shell.group);
   trash.push(shell);
+  const horizon = createHorizon(uniforms);
+  machine.add(horizon.machine);
+  die.add(horizon.die);
+  trash.push(horizon);
   const plug = batch("net_plug", [new Matrix4()], () => -9);
   machine.add(plug.group);
 
@@ -209,6 +214,6 @@ export function buildMachine(model: Object3D, floors: { board: Texture; supply: 
   for (const [part, spots] of gateSpots) gate.add(batch(part, spots, () => -9).group);
 
   const places = { machine, die, gate };
-  return { places, movers, opening, shell, plug, dispose: () => trash.forEach((t) => t.dispose()) };
+  return { places, movers, opening, shell, plug, outside: horizon.machine, dispose: () => trash.forEach((t) => t.dispose()) };
 }
 export type Built = ReturnType<typeof buildMachine>;
