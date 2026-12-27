@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import corpus from "@/content/corpus.json";
 import type { Project } from "@/content/projects";
-import { Stitch } from "./cloth";
+import { Crease, Stitch } from "./cloth";
 import { canMove, gsap, MOVES, useGSAP } from "./motion";
 
 type Line = { file: string; line: string };
@@ -11,6 +11,8 @@ const ROWS = 14;
 const LOOSE = 3;
 /** Pointer travel, in px, that pulls the whole panel apart. */
 const REACH = 260;
+/** Letting go past this share of the way finishes the job. Before it, the cloth goes back. */
+const ENOUGH = 0.4;
 
 const linesOf = (project: Project) =>
   (source[project.slug.split("/")[1]] ?? []).filter(({ line }) => line.length > 22 && line.length < 58).slice(0, ROWS);
@@ -84,22 +86,31 @@ export function Unravel({ project, dye, onPull, onTouch, children }: UnravelProp
     grab.current = { x: e.clientX, y: e.clientY, moved: false };
   };
   const onMove = (e: PointerEvent) => {
-    if (!grab.current) return;
+    if (!grab.current || !e.buttons) return;
     const x = e.clientX - grab.current.x;
     const y = e.clientY - grab.current.y;
     const far = Math.hypot(x, y);
     if (far > 6) grab.current.moved = true;
     if (!grab.current.moved) return;
-    Object.assign(pull.current, { x, y, amount: Math.min((open ? 1 : 0) + far / REACH, 1) });
+    Object.assign(pull.current, { x, y, amount: Math.abs((open ? 1 : 0) - Math.min(far / REACH, 1)) });
     paint();
     onPull(pull.current.amount);
   };
   const onUp = () => {
-    if (grab.current?.moved) {
-      setOpen(false);
-      settle(0);
-    }
+    if (!grab.current?.moved) return;
+    const next = open ? pull.current.amount > 1 - ENOUGH : pull.current.amount > ENOUGH;
+    setOpen(next);
+    settle(next ? 1 : 0);
   };
+  const onCancel = () => {
+    grab.current = null;
+    settle(open ? 1 : 0);
+  };
+  /** The tag gives a little under the pointer, so it is clear that it can be pulled. */
+  const tug = contextSafe((e: PointerEvent, on: boolean) => {
+    if (e.pointerType === "touch" || grab.current || !canMove()) return;
+    gsap.to(pull.current, { x: on ? 1.5 : 0, y: on ? 5 : 0, duration: on ? 0.4 : 0.9, ease: on ? "back.out(3)" : "elastic.out(1, 0.45)", overwrite: "auto", onUpdate: paint });
+  });
   const onClick = (e: React.MouseEvent) => {
     const dragged = grab.current?.moved && e.detail > 0;
     grab.current = null;
@@ -123,6 +134,7 @@ export function Unravel({ project, dye, onPull, onTouch, children }: UnravelProp
           <i key={i} data-row={i} className={`weft cloth ${dye}`} style={{ top: `${(i * 100) / ROWS}%` }} />
         ))}
         <div className={`front cloth ${dye}`} ref={front} inert={open}>
+          <Crease />
           <Stitch />
           {children}
         </div>
@@ -136,10 +148,12 @@ export function Unravel({ project, dye, onPull, onTouch, children }: UnravelProp
           type="button"
           className="tag cloth"
           aria-pressed={open}
+          onPointerEnter={(e) => tug(e, true)}
+          onPointerLeave={(e) => tug(e, false)}
           onPointerDown={onDown}
           onPointerMove={onMove}
           onPointerUp={onUp}
-          onPointerCancel={onUp}
+          onPointerCancel={onCancel}
           onClick={onClick}
         >
           {open ? "Weave it back" : "Pull the thread"}

@@ -3,6 +3,7 @@ import { profile } from "@/content/profile";
 import type { Command } from "@/scene/world";
 import { Dawn } from "./Dawn";
 import { Gap } from "./Gap";
+import { useHand, useTuck } from "./hand";
 import { Pattern } from "./Pattern";
 import { Powers } from "./Powers";
 import { Signal } from "./Signal";
@@ -36,6 +37,9 @@ export function Page({ live, story, dispatch, scrollTo, onNight }: PageProps) {
   const [shortcuts, setShortcuts] = useState(true);
   const [paused, setPaused] = useState(false);
   const main = useRef<HTMLElement>(null);
+  const header = useRef<HTMLElement>(null);
+  useHand(main);
+  useTuck(main, header);
 
   useEffect(() => {
     if (!story) return;
@@ -114,7 +118,7 @@ export function Page({ live, story, dispatch, scrollTo, onNight }: PageProps) {
 
   return (
     <main className="page" data-live={live} data-story={story} ref={main}>
-      <header className="nav cloth">
+      <header className="nav cloth" ref={header}>
         <nav aria-label="Main">
           <a className="link" href={profile.resume} target="_blank" rel="noreferrer" onClick={pressResume}>Resume</a>
           <a className="link" href="#projects" onClick={travel("p")}>Projects</a>
@@ -125,7 +129,7 @@ export function Page({ live, story, dispatch, scrollTo, onNight }: PageProps) {
             <path d="M7 2.5h6l5 14.5c-5 1.6-11 1.6-16 0Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
             <path d="M10 5v11" stroke="currentColor" strokeWidth="1.7" strokeDasharray="2.4 2" />
           </svg>
-          <span>Lay it flat</span>
+          <b><span>Lay it </span>flat</b>
         </button>
         {story && (
           <button type="button" className="pause-button" onClick={() => pause(!paused)} aria-label={paused ? "Play motion" : "Pause motion"} title={paused ? "Play motion" : "Pause motion"}>
@@ -134,11 +138,11 @@ export function Page({ live, story, dispatch, scrollTo, onNight }: PageProps) {
             </svg>
           </button>
         )}
-        <button type="button" className="night-button" onClick={onNight}>
+        <button type="button" className="night-button" onClick={onNight} title="Hacker mode">
           <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden>
             <path d="M16.8 12.4A7.4 7.4 0 0 1 7.6 3.2a7.4 7.4 0 1 0 9.2 9.2Z" fill="currentColor" />
           </svg>
-          Hacker<span> mode</span>
+          <b>Hacker<span> mode</span></b>
         </button>
       </header>
       <Dawn onResume={pressResume} onProjects={travel("p")} shortcuts={shortcuts} onShortcuts={chooseShortcuts} />

@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { powers } from "@/content/profile";
 import { Backdrop } from "./Backdrop";
-import type { Dispatch } from "./cloth";
+import { Crease, type Dispatch } from "./cloth";
 import { gsap, MOVES, useGSAP } from "./motion";
 
 const DYES = ["crimson", "indigo", "", "gold", "violet", "crimson", ""];
@@ -33,6 +33,7 @@ export function Powers({ dispatch }: { dispatch: Dispatch }) {
         {powers.map((power, i) => (
           <li key={power.name} data-beat onPointerEnter={() => dispatch({ type: "touch", item: i })}>
             <div className={`ribbon cloth ${DYES[i]}`}>
+              <Crease />
               <h3>{power.name}</h3>
               <div>
                 <p>{power.does}</p>

@@ -29,14 +29,8 @@ const WIDE: Layout = {
 };
 const NARROW: Layout = {
   rows: [
-    { ids: [0], share: 15 },
-    { ids: [1], share: 14 },
-    { ids: [2], share: 14 },
-    { ids: [4], share: 14 },
-    { ids: [3, 5], share: 11 },
-    { ids: [6, 7], share: 11 },
-    { ids: [8, 9], share: 11 },
-    { ids: [10], share: 10 },
+    ...[0, 1, 2, 4].map((id) => ({ ids: [id], share: 13 })),
+    ...[3, 5, 6, 7, 8, 9, 10].map((id) => ({ ids: [id], share: id === 10 ? 11 : 10 })),
   ],
   neck: 0.38,
   hem: 0.485,
