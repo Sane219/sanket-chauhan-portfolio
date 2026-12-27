@@ -57,7 +57,7 @@ const TAKES: Shot[][] = [
     // The hand closes and everything stops.
     { p: 2.38, eye: [-2.6, 0.2, 4], look: [0.3, 0.8, -5], fov: 50, ride: 1, roll: -0.06, rest: true },
     // Swung round on the end of the cape.
-    { p: 2.5, eye: [7.5, -0.8, 6.5], look: [-1.2, 1, -4], fov: 56, ride: 1, roll: 0.26 },
+    { p: 2.5, eye: [5, -1, 7], look: [-1, 0.8, -4], fov: 54, ride: 1, roll: 0.26 },
     { p: key, eye: [4.6, 1.4, 5.4], look: [0, 0, 0], fov: 48, ride: 1, roll: -0.34 },
   ],
   [

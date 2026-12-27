@@ -44,8 +44,8 @@ export const HERO_KEYS: HeroKey[] = [
   { p: 1.1, at: [0, 0, 0], turn: [0.05, 0.2, 0], pose: "brace", rest: true },
   { p: 1.22, at: [-2, 6, -7], turn: [0.95, 0.35, 0], pose: "fly" },
   { p: 1.38, at: [-9, 15, -18], turn: [1.3, 0.5, 0.5], pose: "fly" },
-  { p: 1.5, at: [-12.5, 17.5, -25], turn: [0.9, 0.35, -0.2], pose: "wind" },
-  { p: 1.56, at: [-13.9, 17.6, -27.7], turn: [0.6, 0.3, 0.1], pose: "punch" },
+  { p: 1.5, at: [-12.2, 17.2, -23.6], turn: [0.9, 0.35, -0.2], pose: "wind" },
+  { p: 1.56, at: [-13.9, 19.2, -27.7], turn: [0.6, 0.3, 0.1], pose: "punch" },
   { p: 1.68, at: [-9, 21, -19], turn: [-1.5, 0.2, 0], pose: "flip" },
   { p: 1.84, at: [-2, 6, -5], turn: [0.25, 0.1, 0], pose: "hover" },
   { p: 2, at: [0, 0, 0], turn: [0, 0, 0], pose: "calm", rest: true },
@@ -54,8 +54,8 @@ export const HERO_KEYS: HeroKey[] = [
   { p: 2.26, at: [1.5, 6, -7], turn: [1, -0.2, 0], pose: "fly" },
   { p: 2.38, at: [2.5, 9, -13], turn: [0.2, -0.1, 0.1], pose: "caught", rest: true },
   // Hauled back and up by the cape, then thrown.
-  { p: 2.49, at: [-3, 12.5, -18.5], turn: [-0.7, 0.4, 0.6], pose: "caught", rest: true },
-  { p: 2.57, at: [1.2, 11, -14.5], turn: [0.5, 0.6, 1], pose: "caught" },
+  { p: 2.49, at: [-2, 13, -11.5], turn: [-0.7, 0.4, 0.6], pose: "caught", rest: true },
+  { p: 2.57, at: [1.6, 11, -11], turn: [0.5, 0.6, 1], pose: "caught" },
   { p: 2.62, at: [5.6, 7.5, -10], turn: [-1.6, 0.9, 1.4], pose: "tumble" },
   { p: 2.76, at: [4, 4, -3], turn: [-0.5, 0.3, 0.3], pose: "tumble" },
   { p: 3, at: [0, 1.05, 0], turn: [0, 0, 0], pose: "hover", rest: true },
@@ -85,8 +85,9 @@ export const NULL_KEYS: NullKey[] = [
 
   { p: 2.2, at: [-2, -14, -40], yaw: 0, pose: "reach" },
   { p: 2.36, at: [0, -14, -34], yaw: 0, pose: "grasp", rest: true },
-  { p: 2.52, at: [0, -14, -35], yaw: 0, pose: "yank" },
-  { p: 2.7, at: [2, -14, -38], yaw: -0.1, pose: "yank", rest: true },
+  // It bends far over when it pulls, so it steps back to leave him room.
+  { p: 2.46, at: [2, -14, -46], yaw: 0, pose: "yank" },
+  { p: 2.7, at: [2, -14, -47], yaw: -0.1, pose: "yank", rest: true },
   { p: 3, at: [16, -14, -92], yaw: -0.2, pose: "gloat", rest: true },
 
   { p: 3.2, at: [3, -14, -46], yaw: 0, pose: "guard" },
