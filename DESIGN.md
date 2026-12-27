@@ -482,8 +482,8 @@ One still frame per section, wide for landscape and tall for portrait. The still
 
 | File | Origin |
 |---|---|
-| `public/stills/wide-0.webp` to `wide-4.webp` (1680 by 1050) | Frames captured from this site's own 3D scene on 2026-12-26 |
-| `public/stills/tall-0.webp` to `tall-4.webp` (800 by 1500) | Frames captured from this site's own 3D scene on 2026-12-26 |
+| `public/stills/wide-0.webp` to `wide-4.webp` (1680 by 1050) | Frames captured from this site's own 3D scene on 2026-12-27 |
+| `public/stills/tall-0.webp` to `tall-4.webp` (800 by 1500) | Frames captured from this site's own 3D scene on 2026-12-27 |
 | `public/og-image.png` (1200 by 630) | A frame captured from this site's own scene on 2026-12-26, with the name and the introduction cloth in front |
 | `public/textures/*.webp` (1024 px) | Poly Haven rock scans, CC0, scaled and graded. See `public/textures/CREDITS.md` |
 | `public/textures/fx/*.webp` | Dust sheets baked for this site by `art/fx/bake.py` |
