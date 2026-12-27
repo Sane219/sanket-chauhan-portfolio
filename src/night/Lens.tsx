@@ -10,6 +10,8 @@ export interface Focus {
   /** 0 sharp everywhere, 1 shallow. */
   shallow: number;
   veil: number;
+  /** Clock of the film grain. It stands still while motion is paused. */
+  time: number;
   /** How fast the flight is going, 0..1. */
   rush: number;
 }
@@ -46,8 +48,8 @@ class Film extends Effect {
     // A pass of its own, so the streaks read the finished picture.
     super("Film", FILM, { attributes: EffectAttribute.CONVOLUTION, blendFunction: BlendFunction.SET, uniforms: new Map([["clock", new Uniform(0)], ["veil", new Uniform(0)], ["rush", new Uniform(0)]]) });
   }
-  roll(seconds: number, focus: Focus) {
-    this.uniforms.get("clock")!.value = (Math.floor(seconds * 24) % 97) * 1.37;
+  roll(focus: Focus) {
+    this.uniforms.get("clock")!.value = (Math.floor(focus.time * 24) % 97) * 1.37;
     this.uniforms.get("veil")!.value = focus.veil;
     this.uniforms.get("rush")!.value = focus.rush;
   }
@@ -57,8 +59,8 @@ export function Lens({ focus }: { focus: Focus }) {
   const film = useMemo(() => new Film(), []);
   const blur = useRef<DepthOfFieldEffect>(null);
   useEffect(() => () => film.dispose(), [film]);
-  useFrame(({ clock }) => {
-    film.roll(clock.elapsedTime, focus);
+  useFrame(() => {
+    film.roll(focus);
     if (!blur.current) return;
     blur.current.cocMaterial.focusDistance = focus.distance;
     blur.current.cocMaterial.focusRange = focus.distance * 1.15 + 0.6;

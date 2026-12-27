@@ -25,16 +25,29 @@ def capacitor():
 
 
 def choke():
-    """Moulded VRM choke, 10 mm square, with the winding showing at both ends."""
+    """Open VRM choke, 10 mm square: flat wire wound on its edge between two ferrite plates, so the coil can be seen to heat."""
     p = Part("choke")
-    p.box("ferrite", (1.02, 1.02, 0.34), at=(0, 0, 0.03), bevel=0.06, segments=3)
-    p.box("ferrite", (0.98, 0.98, 0.36), at=(0, 0, 0.385), bevel=0.075, segments=3, taper=0.96)
+    p.box("ferrite", (1.02, 1.02, 0.15), at=(0, 0, 0.03), bevel=0.035, segments=2)
+    p.box("ferrite", (1.02, 1.02, 0.19), at=(0, 0, 0.6), bevel=0.05, segments=3)
+    for x in (-1, 1):
+        for y in (-1, 1):
+            p.box("ferrite", (0.15, 0.15, 0.44), at=(x * 0.425, y * 0.425, 0.17), bevel=0.02, segments=1)
+    turns, n = 6, 32
+    for k in range(turns):
+        z = 0.225 + k * 0.066
+        loop = []
+        for i in range(n):
+            a = 2 * PI * i / n
+            # A circle pushed out towards a square.
+            r = 0.4 / max(abs(math.cos(a)), abs(math.sin(a))) ** 0.55
+            loop.append((r * math.cos(a), r * math.sin(a), z))
+        p.tube("copper", loop, 0.04, sides=6, closed=True, squash=0.66)
     for s in (-1, 1):
-        p.box("copper", (0.56, 0.06, 0.44), at=(0, s * 0.515, 0.0), bevel=0.025)
+        p.box("copper", (0.4, 0.05, 0.22), at=(0, s * 0.5, 0.0), bevel=0.015)
         p.box("tin", (0.6, 0.2, 0.03), at=(0, s * 0.56, 0.0), bevel=0.01)
-    p.lathe("mark", [(0.0, 0.0), (0.05, 0.0), (0.05, 0.004), (0, 0.004)], at=(-0.33, 0.33, 0.743), sides=16)
+    p.lathe("mark", [(0.0, 0.0), (0.05, 0.0), (0.05, 0.004), (0, 0.004)], at=(-0.33, 0.33, 0.79), sides=16)
     for k in range(3):
-        p.box("mark", (0.1, 0.24, 0.004), at=(-0.1 + k * 0.17, -0.03, 0.743), bevel=0)
+        p.box("mark", (0.1, 0.24, 0.004), at=(-0.1 + k * 0.17, -0.03, 0.79), bevel=0)
     return p.weld()
 
 

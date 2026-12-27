@@ -9,7 +9,7 @@ from collections import defaultdict
 import bmesh
 from mathutils import Matrix, Vector
 
-from kit import Part
+from kit import PIECES, Part
 
 PI = math.pi
 # Turns a flat outline (y, z) pushed along x into world axes.
@@ -25,7 +25,7 @@ class Etched(Part):
 
     def prism(self, material, rings, under=False):
         """Joins rings that run anticlockwise when seen from the last one."""
-        self.heap[material].append((rings, under))
+        self.heap[material, self.piece].append((rings, under))
 
     def slab(self, material, x, y, z, w, d, h, c=0.015, under=False):
         """`x`, `y` is the centre and `z` the bottom. `c` is the chamfer round the top."""
@@ -69,7 +69,7 @@ class Etched(Part):
             self.slab(material, s * (w - width) / 2, 0, z, width, d - 2 * width, h, c)
 
     def weld(self, smooth=31):
-        for material, prisms in self.heap.items():
+        for (material, self.piece), prisms in self.heap.items():
             bm = bmesh.new()
             for rings, under in prisms:
                 loops = [[bm.verts.new(p) for p in ring] for ring in rings]
@@ -373,25 +373,28 @@ def _plinth(p):
     p.frame("copper", 4.8, 4.8, 0.16, 0.05, 0.04, 0.015)
 
 
+# (column, row, columns, rows, level, metal)
+BRICKS = [
+    (0, 0, 4, 2, 0, "alu"), (5, 0, 2, 4, 0, "steel"), (0, 3, 2, 4, 0, "steel"), (2, 3, 3, 2, 0, "alu"), (3, 5, 4, 2, 0, "alu"), (7, 3, 1, 3, 0, "copper"),
+    (1, 3, 2, 3, 1, "alu"), (3, 3, 2, 4, 1, "steel"), (5, 2, 2, 4, 1, "alu"), (1, 0, 2, 2, 1, "copper"),
+    (2, 3, 4, 2, 2, "alu"), (3, 5, 2, 2, 2, "copper"),
+    (3, 3, 2, 3, 3, "steel"),
+]
+
+
 def block_lego():
     """Workflow system: modules that key into each other, with the last one being lowered onto its pins."""
     p = Etched("block_lego")
     _plinth(p)
     unit, h, floor = 0.57, 0.62, 0.16
-    # (column, row, columns, rows, level, metal)
-    bricks = [
-        (0, 0, 4, 2, 0, "alu"), (5, 0, 2, 4, 0, "steel"), (0, 3, 2, 4, 0, "steel"), (2, 3, 3, 2, 0, "alu"), (3, 5, 4, 2, 0, "alu"), (7, 3, 1, 3, 0, "copper"),
-        (1, 3, 2, 3, 1, "alu"), (3, 3, 2, 4, 1, "steel"), (5, 2, 2, 4, 1, "alu"), (1, 0, 2, 2, 1, "copper"),
-        (2, 3, 4, 2, 2, "alu"), (3, 5, 2, 2, 2, "copper"),
-        (3, 3, 2, 3, 3, "steel"),
-    ]
     lift = 0.34
 
     def at(c):
         return (c - 4) * unit
 
-    covered = {(c + i, r + j, level) for c, r, w, d, level, _ in bricks for i in range(w) for j in range(d)}
-    for c, r, w, d, level, metal in bricks:
+    covered = {(c + i, r + j, level) for c, r, w, d, level, _ in BRICKS for i in range(w) for j in range(d)}
+    for n, (c, r, w, d, level, metal) in enumerate(BRICKS):
+        p.piece = PIECES["brick"] + n
         top = level == 3
         x, y, z = at(c + w / 2), at(r + d / 2), floor + level * h + lift * top
         sx, sy = w * unit - 0.04, d * unit - 0.04
@@ -412,10 +415,13 @@ def block_lego():
                     p.post("gold" if level == 2 else metal, at(c + i + 0.5), at(r + j + 0.5), z + h, 0.15, 0.1, 12, 0.03)
                 if top:
                     p.post("tin", at(c + i + 0.5), at(r + j + 0.5), z - lift + 0.05, 0.06, lift, 8, 0)
+    p.piece = 0
     for i in range(8):
         for j in range(8):
             if (i, j, 0) not in covered:
                 p.post("tin", at(i + 0.5), at(j + 0.5), floor, 0.13, 0.07, 10, 0.02)
+    # The lamps sit on the last brick.
+    p.piece = PIECES["brick"] + len(BRICKS) - 1
     z = floor + 3 * h + lift
     for s in (-1, 1):
         p.slab("glow", at(4), at(4.5) + s * (1.5 * unit - 0.045), z + 0.37, 2 * unit - 0.1, 0.03, 0.03, 0)
@@ -430,7 +436,8 @@ def block_market():
     heights = [0.62, 1.0, 0.8, 1.35, 1.75, 1.45, 2.2, 2.85]
     xs = spread(8, 4.5)
 
-    for x, h in zip(xs, heights):
+    for n, (x, h) in enumerate(zip(xs, heights)):
+        p.piece = PIECES["bar"] + n
         # Each bar is a comb of plates, so it is a clean column from the front and ribbed from above.
         p.slab("dark", x, 0.75, floor, 0.46, 2.95, 0.14, 0.03)
         p.slab("alu", x, 0.75, floor + 0.14, 0.34, 2.6, h - 0.3, 0)
@@ -441,17 +448,39 @@ def block_market():
         p.slab("copper", x, -0.61, floor + 0.3, 0.1, 0.03, h - 0.45, 0.01)
     for k, x in enumerate(xs):
         # The low front row stands for volume.
+        p.piece = PIECES["volume"] + k
         low = 0.1 + 0.24 * abs(math.sin(k * 1.9 + 0.6))
         p.slab("dark", x, -1.55, floor, 0.46, 1.3, 0.07, 0.02)
         for y in spread(11, 1.2):
             p.slab("steel", x, y - 1.55, floor + 0.07, 0.4, 0.055, low, 0.015)
         p.slab("copper", x, -1.55, floor + 0.07 + low, 0.05, 1.16, 0.03, 0.01)
     line = [(x, -0.55, floor + h + 0.24) for x, h in zip(xs, heights)]
-    p.tube("glow", line, 0.022, sides=6)
-    for x, y, z in line:
+    p.piece = 0
+    trend = p.tube("glow", line, 0.022, sides=6)
+    # Every ring of the trend line rides on the bar under it.
+    rides = [PIECES["bar"] + min(range(8), key=lambda k: abs(xs[k] - v.co.x)) for v in trend.data.vertices]
+    trend.data.attributes["piece"].data.foreach_set("value", rides)
+    for n, (x, y, z) in enumerate(line):
+        p.piece = PIECES["bar"] + n
         p.post("tin", x, y, z - 0.25, 0.03, 0.22, 6, 0)
         p.post("gold", x, y, z - 0.05, 0.075, 0.1, 12, 0.03)
     return p.weld()
+
+
+# (x, y, height, radius)
+NODES = [
+    (0.1, 0.1, 2.5, 0.62), (-1.6, 1.4, 1.75, 0.42), (1.7, 1.5, 2.05, 0.44), (-1.75, -0.7, 1.25, 0.38), (1.75, -0.45, 1.5, 0.4), (0.3, -1.75, 1.0, 0.44),
+    (-1.3, -1.95, 0.6, 0.3), (1.8, -1.9, 0.62, 0.3), (0.15, 1.95, 1.3, 0.34), (-2.05, 0.4, 0.62, 0.24), (-0.75, -0.95, 0.75, 0.26), (0.95, 0.95, 0.85, 0.24),
+]
+EDGES = [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 8), (2, 8), (3, 6), (5, 6), (5, 7), (4, 7), (1, 9), (3, 9), (10, 5), (10, 3), (11, 4), (11, 8), (2, 4)]
+
+
+def edge_path(a, b):
+    """From the lower node to the higher one: it leaves straight and arrives on the diagonal, as routed metal does."""
+    (x0, y0, z0, _), (x1, y1, _, _) = sorted((NODES[a], NODES[b]), key=lambda n: n[2])
+    dx, dy = x1 - x0, y1 - y0
+    k = min(abs(dx), abs(dy))
+    return [(x0, y0), (x1 - math.copysign(k, dx), y1 - math.copysign(k, dy)), (x1, y1)], 0.14 + z0
 
 
 def block_graph():
@@ -459,13 +488,8 @@ def block_graph():
     p = Etched("block_graph")
     _plinth(p)
     floor = 0.16
-    # (x, y, height, radius)
-    nodes = [
-        (0.1, 0.1, 2.5, 0.62), (-1.6, 1.4, 1.75, 0.42), (1.7, 1.5, 2.05, 0.44), (-1.75, -0.7, 1.25, 0.38), (1.75, -0.45, 1.5, 0.4), (0.3, -1.75, 1.0, 0.44),
-        (-1.3, -1.95, 0.6, 0.3), (1.8, -1.9, 0.62, 0.3), (0.15, 1.95, 1.3, 0.34), (-2.05, 0.4, 0.62, 0.24), (-0.75, -0.95, 0.75, 0.26), (0.95, 0.95, 0.85, 0.24),
-    ]
-    edges = [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 8), (2, 8), (3, 6), (5, 6), (5, 7), (4, 7), (1, 9), (3, 9), (10, 5), (10, 3), (11, 4), (11, 8), (2, 4)]
-    for k, (x, y, z, r) in enumerate(nodes):
+    for k, (x, y, z, r) in enumerate(NODES):
+        p.piece = PIECES["node"] + k
         hub = k == 0
         p.lathe("tin", [(r * 0.62, 0), (r * 0.6, 0.06), (r * 0.3, 0.1), (r * 0.26, z - 0.18), (r * 0.5, z - 0.1)], at=(x, y, floor), sides=16)
         p.lathe("steel" if k % 3 else "copper", [(0, 0), (r * 0.86, 0), (r, 0.04), (r, 0.15), (r * 0.94, 0.19), (r * 0.76, 0.19), (r * 0.76, 0.13), (r * 0.6, 0.13)], at=(x, y, floor + z - 0.1), sides=24)
@@ -474,19 +498,19 @@ def block_graph():
         for i in range(n):
             a = 2 * PI * i / n
             p.post("gold", x + r * 0.68 * math.cos(a), y + r * 0.68 * math.sin(a), floor + z + 0.02, 0.022, 0.07, 6, 0)
+    p.piece = PIECES["node"]
     p.lathe("glow", [(0.64, 0.04), (0.64, 0.065)], at=(0.1, 0.1, floor + 2.4), sides=28)
-    for a, b in edges:
-        (x0, y0, z0, r0), (x1, y1, z1, _) = sorted((nodes[a], nodes[b]), key=lambda n: n[2])
+    for n, (a, b) in enumerate(EDGES):
+        p.piece = PIECES["edge"] + n
+        path, z = edge_path(a, b)
+        (x0, y0), bend, (x1, y1) = path
         dx, dy = x1 - x0, y1 - y0
-        k = min(abs(dx), abs(dy))
-        # Leave straight, arrive on the diagonal, as routed metal does.
-        bend = (x1 - math.copysign(k, dx), y1 - math.copysign(k, dy))
-        z = floor + z0 - 0.02
         for shift in (-0.055, 0.055):
             side = Vector((-dy, dx)).normalized() * shift
-            p.trace("copper", [(x + side.x, y + side.y) for x, y in ((x0, y0), bend, (x1, y1))], 0.07, z, 0.07, 0.02)
+            p.trace("copper", [(x + side.x, y + side.y) for x, y in path], 0.07, z, 0.07, 0.02)
         p.post("tin", *bend, floor, 0.045, z - floor, 8, 0, 1.5)
         p.post("dark", *bend, z - 0.05, 0.14, 0.05, 8, 0.01)
+    p.piece = 0
     # Low cells under the web keep the ground alive without hiding it.
     for x0, y0, x1, y1 in split(random.Random(5), -2.3, -2.3, 2.3, 2.3, 0.7):
         x, y, w, d = (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0 - 0.07, y1 - y0 - 0.07
@@ -494,6 +518,15 @@ def block_graph():
         for t in spread(max(3, int(w / 0.15)), w - 0.08):
             p.slab("steel", x + t, y, floor + 0.05, 0.05, d - 0.1, 0.05, 0)
     return p.weld()
+
+
+LEAVES = 11
+
+
+def leaf_lean(k):
+    """How far leaf `k` leans, measured from the right, and how far its foot is from the middle of the spine."""
+    t = k / (LEAVES - 1) * 2 - 1
+    return PI / 2 - math.copysign(abs(t) ** 0.75, t) * 1.42, t * 0.17
 
 
 def block_pages():
@@ -504,7 +537,7 @@ def block_pages():
     p.slab("dark", 0, 0, floor, 4.6, 4.3, 0.1, 0.03)
     p.slab("ferrite", 0, 0, floor + 0.1, 0.62, 4.2, 0.26, 0.04)
     p.slab("steel", 0, 0, floor + 0.36, 0.4, 4.1, 0.08, 0.03)
-    leaves, steps = 11, 9
+    steps = 9
 
     def strip(material, spine, y, wide, low, high, first, last):
         """A ribbon that follows the sheet. `low` and `high` are heights off its middle."""
@@ -514,11 +547,12 @@ def block_pages():
             outline.reverse()
         p.prism(material, [[(x, y - wide / 2, z) for x, z in outline], [(x, y + wide / 2, z) for x, z in outline]], True)
 
-    for k in range(leaves):
-        t = k / (leaves - 1) * 2 - 1
-        lean = PI / 2 - math.copysign(abs(t) ** 0.75, t) * 1.42
+    for k in range(LEAVES):
+        p.piece = PIECES["leaf"] + k
+        t = k / (LEAVES - 1) * 2 - 1
+        lean, x = leaf_lean(k)
         # Each sheet leaves the spine steeply and droops outward.
-        x, z = t * 0.17, floor + 0.42
+        z = floor + 0.42
         spine = []
         length = 2.3 - 0.12 * abs(t)
         for i in range(steps + 1):
@@ -531,8 +565,9 @@ def block_pages():
         strip("copper", spine, 0, 3.94, -0.032, 0.032, steps - 1, steps + 1)
         for face in (-1, 1):
             for row, y in enumerate(spread(10, 3.6)):
-                stop = steps - (0, 2, 0, 1, 3)[(row * 2 + k) % 5]
+                stop = steps - (0, 2, 0, 1, 3)[(row * 2 + k % 2) % 5]
                 strip("mark", spine, y, 0.1, *sorted((face * 0.018, face * 0.036)), 3, stop)
+    p.piece = 0
     for s in (-1, 1):
         for x in (-0.14, 0.14):
             p.post("gold", x, s * 2.02, floor + 0.36, 0.06, 0.2, 10)

@@ -67,8 +67,9 @@ export function createCase(make: MakeBatch, steel: Material) {
   // Warm light from inside leaks through the vent. It faces out, so the flight inside never sees it.
   const leak = new PlaneGeometry(36, 8).rotateY(-Math.PI / 2);
   const warm = new ShaderMaterial({
+    uniforms: { uLeak: { value: 0.2 } },
     vertexShader: "varying vec2 vAt; void main() { vAt = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: "varying vec2 vAt; void main() { float a = exp(-pow((vAt.x - 0.52) * 3.4, 2.0)) * smoothstep(1.0, 0.0, vAt.y); gl_FragColor = vec4(vec3(1.0, 0.3, 0.05) * 0.17 * a, 1.0); }",
+    fragmentShader: "uniform float uLeak; varying vec2 vAt; void main() { float a = exp(-pow((vAt.x - 0.52) * 3.4, 2.0)) * smoothstep(1.0, 0.0, vAt.y); gl_FragColor = vec4(vec3(1.0, 0.3, 0.05) * uLeak * a, 1.0); }",
   });
   const inside = new Mesh(leak, warm);
   inside.position.copy(up(REAR + 0.5, 2, 6.6));
@@ -102,6 +103,10 @@ export function createCase(make: MakeBatch, steel: Material) {
   const spin = new Matrix4();
   return {
     group,
+    /** How brightly the machine shines out through its own vent. */
+    leak(light: number) {
+      warm.uniforms.uLeak.value = light;
+    },
     turn(time: number) {
       spots.forEach((spot, i) => rotors.move(i, m.copy(spot).multiply(spin.makeRotationY(time * (2.6 + i * 0.4)))));
       rotors.touch();

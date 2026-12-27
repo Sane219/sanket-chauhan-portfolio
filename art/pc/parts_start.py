@@ -8,7 +8,7 @@ from pathlib import Path
 
 from mathutils import Matrix, Vector
 
-from kit import Part
+from kit import PIECES, Part
 from parts_board import FRONT, bend, boxes, circle, pan_head, plate, ribbon, rounded
 
 PI = math.pi
@@ -251,8 +251,11 @@ def net_plug():
     colours = ("tape", "mark", "copper", "tin", "mark", "tape", "gold", "copper")
     for i, material in enumerate(colours):
         x = (i - 3.5) * 0.102
+        # The four pairs of a network cable. The second one straddles the third.
+        p.piece = PIECES["pair"] + (0, 0, 1, 2, 2, 1, 3, 3)[i]
         boxes(p, "gold", [((0.05, 0.62, 0.26), (x, -0.62, high - 0.24))], bevel=0.008)
         p.tube(material, bend([(x, -0.45, mid), (x, -1.5, mid), (x * 0.42, -2.3, mid - 0.02 + 0.06 * (i % 2))], 0.4, 5), 0.044, sides=8)
+        p.piece = 0
         boxes(p, "glass", [((0.018, 0.7, 0.16), (x + 0.051, -0.62, high - 0.14))])
     latch = ribbon(bend([(-0.5, low), (-0.62, low - 0.06), (-2.3, low - 0.34)], 0.12, 4), 0.05)
     plate(p, "glass", [latch], 0.3, at=(-0.15, 0, 0), turn=ALONG, bevel=0.012)
@@ -264,7 +267,10 @@ def net_plug():
         boot += [(r, z), (r, z + 0.15), (r - 0.09, z + 0.17), (r - 0.09, z + 0.25)]
     p.lathe("epoxy", [(0, 0.0), *boot, (0.27, 2.36), (0.24, 2.36)], at=(0, -2.12, mid), turn=Matrix.Rotation(PI / 2, 3, "X"), sides=32)
     path = bend([(0, -4.3, mid), (0, -7.5, mid - 0.1), (-1.8, -12, -0.7), (-9, -16, -0.75), (-22, -15, -0.75)], 3, 14)
-    p.tube("ferrite", path, 0.25, sides=18)
+    # Close rings, so a packet can swell the jacket as it passes.
+    steps = [Vector(a).lerp(Vector(b), k / n) for a, b in zip(path, path[1:]) for n in (max(1, round((Vector(b) - Vector(a)).length / 0.22)),) for k in range(n)]
+    p.piece = PIECES["cable"]
+    p.tube("ferrite", steps, 0.25, sides=18)
     return p.weld(45)
 
 
