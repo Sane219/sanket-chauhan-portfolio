@@ -85,7 +85,7 @@ const createFx = (body: HeroBody): CreateRig => (gl, tier) => {
   const chips = createShards(heapOf(driftingChips(60), tier), "drift", tones.uniforms, rock);
   const specks = createSpecks(full ? 170 : 60, tones.uniforms);
   const wake = createWake(tones.uniforms);
-  const thread = createThread(tones.uniforms);
+  const thread = createThread(tones.uniforms, tier);
   const mist = createMist(tier, tones.uniforms, look);
   const wishes = createWishes();
   const sparks = createClashSparks(full ? 26 : 12);

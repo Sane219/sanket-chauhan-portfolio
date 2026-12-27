@@ -1,4 +1,4 @@
-import { DataTexture, FloatType, Group, LinearFilter, LinearMipmapLinearFilter, MathUtils, Matrix4, Mesh, NearestFilter, Quaternion, RedFormat, RGBAFormat, Vector3, Vector4 } from "three";
+import { AdditiveBlending, DataTexture, FloatType, Group, LinearFilter, LinearMipmapLinearFilter, MathUtils, Matrix4, Mesh, NearestFilter, Quaternion, RedFormat, RGBAFormat, Sprite, SpriteMaterial, Vector3, Vector4 } from "three";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { ATLAS } from "../keycaps/field";
 import { drawLegends } from "../keycaps/legends";
@@ -57,6 +57,22 @@ const fateOf = ({ kind, at }: Block, i: number, joint: string): Fate => ({
   stays: HEAP.test(joint) && (kind !== "rock" || chance(i, 11) < 0.7),
 });
 
+/** Light round the cursor, for the tier without bloom. */
+function createGlare() {
+  const SIDE = 64;
+  const texels = Uint8Array.from({ length: SIDE * SIDE * 4 }, (_, i) => {
+    const x = ((i >> 2) % SIDE) / (SIDE - 1) * 2 - 1, y = Math.floor((i >> 2) / SIDE) / (SIDE - 1) * 2 - 1;
+    const r = Math.min(Math.hypot(x, y), 1);
+    return i % 4 === 3 ? 255 : 255 * (1 - r) ** 3 * [1, 0.42, 0.08][i % 4];
+  });
+  const map = new DataTexture(texels, SIDE, SIDE);
+  map.magFilter = LinearFilter;
+  map.needsUpdate = true;
+  const glare = new Sprite(new SpriteMaterial({ map, blending: AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }));
+  glare.scale.set(8, 11, 1);
+  return glare;
+}
+
 export function createColossus(gltf: GLTF, photos: Photos, tier: World["tier"]) {
   const body = readBody(gltf);
   const { blocks, joints, bones } = body;
@@ -89,6 +105,8 @@ export function createColossus(gltf: GLTF, photos: Photos, tier: World["tier"]) 
   const material = nullStone(tier, photos, uniforms);
   const mesh = new Mesh(body.geometry, material);
   mesh.frustumCulled = false;
+  const glare = tier === "lite" ? createGlare() : null;
+  if (glare) mesh.add(glare);
 
   const limb = (side: "l" | "r", tip: Vector3): Limb => ({
     chain: [
@@ -103,6 +121,9 @@ export function createColossus(gltf: GLTF, photos: Photos, tier: World["tier"]) 
   const fist = limb("l", knuckles("l").add(new Vector3(1, -3.2, 2)));
   const claw = limb("r", knuckles("r").add(new Vector3(-4.5, -3.6, 0)));
   const jawFromHead = body.jaw.clone().sub(joints.find((j) => j.name === "Head")!.rest);
+
+  /** Before its face, or the brow would cut the glare off. */
+  const brow = body.eye.clone().sub(joints.find((j) => j.name === "Head")!.rest).add(new Vector3(0, 0, 6));
 
   const trunk = [bones.pelvis, bones.spine_01, bones.spine_02, bones.spine_03, bones.neck_01];
   const upright = new Quaternion();
@@ -228,12 +249,18 @@ export function createColossus(gltf: GLTF, photos: Photos, tier: World["tier"]) 
     const beat = MathUtils.smoothstep(Math.sin(world.time * 2.6), -0.25, 0.1);
     const steady = MathUtils.smoothstep(foe.heat, 0.62, 0.8);
     uniforms.uEye.value = alive * (0.12 + (1.6 + 2.4 * foe.heat) * MathUtils.lerp(beat, 1, steady));
+    if (glare) {
+      placeOf(bones.Head, brow, glare.position);
+      glare.material.opacity = Math.min(uniforms.uEye.value * 0.2, 0.7);
+    }
   };
 
   return {
     mesh, update,
     dispose() {
       for (const o of [body.geometry, material, table, legends]) o.dispose();
+      glare?.material.map?.dispose();
+      glare?.material.dispose();
     },
   };
 }
