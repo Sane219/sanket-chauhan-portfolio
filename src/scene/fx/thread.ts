@@ -16,6 +16,10 @@ const LOOSE = 6.5;
 /** Acts a stretch of thread takes to settle from his path onto Null. */
 const SETTLE = 0.075;
 const TEAR = 2.66;
+/** While a project is pulled: where along the thread his fist is, and where the noose round Null begins. */
+const PULLED = { hem: 0.07, line: 0.6 };
+/** Height of the noose above Null's place, and the turn at which the thread meets it. */
+const NOOSE = { high: 20, from: 0.5 };
 
 const ramp = (a: number, b: number, x: number) => {
   const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
@@ -102,7 +106,11 @@ export function createThread(tones: Tones) {
   const findFists = (saga: Saga, body: HeroBody) => {
     // The last two capsules are his forearms.
     const [l, r] = [body.capsules.at(-2), body.capsules.at(-1)];
-    if (l && r) v.fists.fromArray(l.b).add(v.b.fromArray(r.b)).multiplyScalar(0.5).add(v.a.fromArray(saga.hero.at));
+    if (l && r) {
+      // Between them while they are together, and in the right one while his arms are apart.
+      const apart = v.fists.fromArray(l.b).distanceTo(v.b.fromArray(r.b));
+      v.fists.lerp(v.b, 0.5 + 0.5 * ramp(0.3, 0.6, apart)).add(v.a.fromArray(saga.hero.at));
+    }
   };
   /** Where Null holds the other end, until it tears. */
   const findHand = (act: number, saga: Saga) => {
@@ -126,6 +134,23 @@ export function createThread(tones: Tones) {
       v.b.y += (Math.sqrt(gap * gap + 0.05) - gap) / 2;
       out.lerp(v.b, free);
     }
+  };
+
+  /** Pulled by the visitor: from the cape through his fist and round Null's chest, slack at first and then taut. */
+  const taut = (u: number, pull: number, { foe }: Saga, time: number, out: Vector3) => {
+    if (u < PULLED.hem) return out.lerpVectors(v.hem, v.fists, u / PULLED.hem);
+    const turn = NOOSE.from + foe.yaw + Math.max((u - PULLED.line) / (1 - PULLED.line), 0) * Math.PI * 2;
+    const wide = CHEST.wide * Math.sin(turn - foe.yaw), deep = CHEST.ahead + CHEST.deep * Math.cos(turn - foe.yaw);
+    const c = Math.cos(foe.yaw), s = Math.sin(foe.yaw);
+    out.set(foe.at[0] + wide * c + deep * s, foe.at[1] + NOOSE.high + Math.sin(turn * 2) * 0.5, foe.at[2] - wide * s + deep * c);
+    if (u >= PULLED.line) return out;
+    const k = (u - PULLED.hem) / (PULLED.line - PULLED.hem), belly = 4 * k * (1 - k);
+    out.lerpVectors(v.fists, out, k);
+    out.y -= belly * 9 * (1 - ramp(0.25, 0.9, pull));
+    const hum = belly * ramp(0.6, 1, pull) * 0.1;
+    out.x += Math.sin(time * 61 + k * 40) * hum;
+    out.y += Math.sin(time * 73 + k * 53) * hum;
+    return out;
   };
 
   /** A point of the thread he laid at the moment `a`. */
@@ -180,7 +205,7 @@ export function createThread(tones: Tones) {
 
   return {
     mesh,
-    update({ act, saga, time }: World, body: HeroBody) {
+    update({ act, saga, time, bout: { pull } }: World, body: HeroBody) {
       const { thread, since } = saga;
       mesh.visible = thread.loose > 0.002;
       if (!mesh.visible) {
@@ -195,10 +220,12 @@ export function createThread(tones: Tones) {
       const flash = since[3] < 2 ? Math.exp(-since[3] * 4) * 3 : 0;
       const strain = act < TEAR ? ramp(2.46, 2.6, act) : 0;
       // Daylight drowns a glow, so it burns harder before dusk.
-      const heat = (0.45 + 0.75 * (1 - ramp(3, 3.5, act)) + 2.6 * thread.tight + 2 * strain + flash + 0.9 * thread.wound) * fade;
+      const heat = (0.45 + 0.75 * (1 - ramp(3, 3.5, act)) + 2.6 * thread.tight + 2 * strain + flash + 0.9 * thread.wound + 2.4 * pull * (0.85 + 0.15 * Math.sin(time * 19))) * fade;
       for (let i = 0; i < POINTS; i++) {
         const u = i / (POINTS - 1);
         if (tied < 1) loose(u, act, time, v.a);
+        // It runs out from his fist, so the far end arrives last.
+        if (pull > 0 && tied < 1) v.a.lerp(taut(u, pull, saga, time, v.l), ramp(u * 0.2, u * 0.2 + 0.22, pull));
         if (tied > 0) {
           wound(i, act, saga, time, v.l);
           v.a.lerpVectors(v.a, v.l, tied);
@@ -220,7 +247,7 @@ export function createThread(tones: Tones) {
       } else {
         const tip = (POINTS - 1) * 4;
         tones.uLampAt.value.set(beads[tip], beads[tip + 1], beads[tip + 2]);
-        tones.uLampReach.value = 1.6;
+        tones.uLampReach.value = 1.6 + 5.4 * pull;
       }
       tones.uLamp.value.setRGB(1, 0.47, 0.1).multiplyScalar(heat * 0.9);
     },

@@ -181,6 +181,7 @@ class Rig {
     uniforms.uWoven.value = edge;
     uniforms.uTime.value = world.time;
     uniforms.uFlutter.value = air;
+    uniforms.uStir.value = world.bout.stir > 0.003 ? world.bout.stir : 0;
     uniforms.uPixel.value = 2 / (camera.projectionMatrix.elements[5] * pixelsHigh);
 
     this.feelPointer(camera, dt);

@@ -188,5 +188,18 @@ function knot(): Burst {
   };
 }
 
+/** A blow in a section, about its own place, at a scale of 1. Small and quick: there is text on the screen. */
+export const CLASH: Burst = {
+  life: 1.6, eye: [0, 0.5, 8], fire: 0,
+  puffs: list(18, (): Puff => {
+    const [x, y, z] = sphere(), v = between(1.5, 6);
+    return { home: [x * 0.1, y * 0.1, z * 0.1], fly: [x * v, y * v + 0.6, z * v], size: [0.25, between(0.7, 1.5)], delay: between(0, 0.04), life: between(0.7, 1.55), drag: 3.6, rise: between(-0.1, 0.25) };
+  }),
+  chips: list(26, (): Chip => {
+    const [x, y, z] = sphere(), v = between(1.5, 6.5);
+    return { home: [x * 0.12, y * 0.12, z * 0.12], fly: [x * v, y * v + 2, z * v], size: chunk(grain(0.018, 0.13)), delay: 0, spin: spin(between(4, 14)) };
+  }),
+};
+
 /** What each blow in HITS throws into the air, in the same order. */
 export const BURSTS: Burst[] = [stone(), jaw(), key(), knot()];

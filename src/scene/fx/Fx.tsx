@@ -1,11 +1,13 @@
 import { useMemo } from "react";
-import { DataTexture, Group, LinearFilter, LinearMipmapLinearFilter, type Object3D, PerspectiveCamera, RepeatWrapping, SRGBColorSpace, type Texture, TextureLoader, Vector2 } from "three";
+import { DataTexture, Group, LinearFilter, LinearMipmapLinearFilter, type Object3D, PerspectiveCamera, RepeatWrapping, SRGBColorSpace, type Texture, TextureLoader, Vector2, Vector3 } from "three";
 import { HITS } from "../saga";
 import { type CreateRig, RigMount } from "../sky/rig";
 import type { BodyProps, HeroBody } from "../world";
-import { BURSTS, DOOMED } from "./bursts";
+import { BURSTS, CLASH, DOOMED } from "./bursts";
+import { createMist } from "./mist";
 import { createPuffs } from "./puffs";
 import { createShards, doomedKey, driftingChips, heapOf } from "./shards";
+import { CLASHES, createClashSparks, createWishes } from "./sparks";
 import { createThread } from "./thread";
 import { createTones } from "./tones";
 import { createRing, createSpecks, createWake } from "./veils";
@@ -71,7 +73,7 @@ const createFx = (body: HeroBody): CreateRig => (gl, tier) => {
 
   const blows = BURSTS.map((burst, i) => ({
     burst,
-    puffs: createPuffs(burst, HITS[i].at, HITS[i].kind === "stone", tier, tones.uniforms, look),
+    puffs: createPuffs(burst, HITS[i].at, HITS[i].kind === "stone" ? "FLOOR" : null, tier, tones.uniforms, look),
     shards: createShards(heapOf(burst.chips, tier), "thrown", tones.uniforms, rock),
     ring: burst.ring ? createRing(burst.ring, HITS[i].at, tones.uniforms) : null,
   }));
@@ -80,8 +82,17 @@ const createFx = (body: HeroBody): CreateRig => (gl, tier) => {
   const specks = createSpecks(full ? 170 : 60, tones.uniforms);
   const wake = createWake(tones.uniforms);
   const thread = createThread(tones.uniforms);
+  const mist = createMist(tier, tones.uniforms, look);
+  const wishes = createWishes();
+  const sparks = createClashSparks(full ? 26 : 12);
+  const clashes = Array.from({ length: CLASHES }, () => {
+    const shards = createShards(heapOf(CLASH.chips, tier), "thrown", tones.uniforms, rock);
+    shards.uniforms.uGone.value = 0.7;
+    return { puffs: createPuffs(CLASH, [0, 0, 0], "CLASH", tier, tones.uniforms, look), shards, last: Infinity };
+  });
+  const spot = new Vector3();
 
-  const parts = [...blows.flatMap((b) => [b.puffs, b.shards, ...(b.ring ? [b.ring] : [])]), key, chips, specks, wake, thread];
+  const parts = [...blows.flatMap((b) => [b.puffs, b.shards, ...(b.ring ? [b.ring] : [])]), key, chips, specks, wake, thread, mist, wishes, sparks, ...clashes.flatMap((c) => [c.puffs, c.shards])];
   const meshes: Object3D[] = parts.map((p) => p.mesh);
   const object = new Group().add(...meshes);
   const screen = new Vector2();
@@ -92,12 +103,10 @@ const createFx = (body: HeroBody): CreateRig => (gl, tier) => {
       const { act, saga } = world;
       const calm = 1 - Math.min(Math.abs(act - Math.round(act)) / 0.12, 1);
       const busy = 1 - calm;
-      let live = busy > 0 || saga.thread.loose > 0.002;
 
       blows.forEach(({ burst, puffs, shards, ring }, i) => {
         const since = saga.since[i];
         const on = since < burst.life;
-        live ||= on;
         puffs.mesh.visible = shards.mesh.visible = on;
         if (ring) ring.mesh.visible = on;
         if (!on) return;
@@ -106,6 +115,30 @@ const createFx = (body: HeroBody): CreateRig => (gl, tier) => {
         shards.uniforms.uHeat.value = burst.fire * 3 * Math.exp(-since * 1.8);
         ring?.update(since);
       });
+
+      sparks.mesh.visible = false;
+      world.bout.clashes.forEach(({ at, power, since }, i) => {
+        const clash = clashes[i];
+        const { puffs, shards } = clash;
+        const on = since < CLASH.life;
+        puffs.mesh.visible = shards.mesh.visible = on;
+        sparks.mesh.visible ||= on;
+        sparks.ages[i] = on ? since : -1;
+        if (on) {
+          // A blow on the far giant has to be larger to be seen. Measured once, or it would swell as the camera moves.
+          if (since < clash.last) {
+            const far = camera.position.distanceTo(spot.fromArray(at));
+            sparks.places[i].set(at[0], at[1], at[2], (0.35 + 0.65 * power) * Math.min(Math.max(far / 9, 0.6), 4.5));
+            puffs.from.copy(sparks.places[i]);
+            shards.uniforms.uFrom.value.copy(sparks.places[i]);
+          }
+          puffs.update(since);
+          shards.uniforms.uSince.value = since;
+        }
+        clash.last = since;
+      });
+      wishes.update(world, body);
+      mist.update(world);
 
       const burst = saga.since[2];
       const whole = burst === Infinity && act > DOOMED.from;
@@ -117,7 +150,11 @@ const createFx = (body: HeroBody): CreateRig => (gl, tier) => {
 
       chips.mesh.visible = specks.mesh.visible = busy > 0;
       chips.uniforms.uShow.value = busy;
-      if (camera instanceof PerspectiveCamera) specks.update(busy, gl.getDrawingBufferSize(screen).y * 0.5 * camera.projectionMatrix.elements[5]);
+      if (camera instanceof PerspectiveCamera) {
+        const pixels = gl.getDrawingBufferSize(screen).y * 0.5 * camera.projectionMatrix.elements[5];
+        specks.update(busy, pixels);
+        wishes.uniforms.uPixel.value = sparks.uniforms.uPixel.value = 1 / pixels;
+      }
       wake.update(world);
       thread.update(world, body);
 
@@ -129,13 +166,18 @@ const createFx = (body: HeroBody): CreateRig => (gl, tier) => {
           ring?.update(-1);
           shards.uniforms.uSince.value = -1;
         }
+        for (const { puffs, shards } of clashes) {
+          puffs.update(-1);
+          shards.uniforms.uSince.value = -1;
+        }
+        sparks.ages.fill(-1);
         if (!whole) {
           key.uniforms.uSince.value = -1;
           key.uniforms.uHold.value = 0;
         }
         rehearse--;
       }
-      if (live || rehearse > 0) tones.update(world);
+      tones.update(world);
     },
     dispose() {
       for (const part of parts) part.dispose();
