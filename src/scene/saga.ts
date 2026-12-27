@@ -88,13 +88,13 @@ export const NULL_KEYS: NullKey[] = [
   // It bends far over when it pulls, so it steps back to leave him room.
   { p: 2.46, at: [2, -14, -46], yaw: 0, pose: "yank" },
   { p: 2.7, at: [2, -14, -47], yaw: -0.1, pose: "yank", rest: true },
-  { p: 3, at: [16, -14, -92], yaw: -0.2, pose: "gloat", rest: true },
+  { p: 3, at: [-20, -14, -74], yaw: 0.26, pose: "gloat", rest: true },
 
   { p: 3.2, at: [3, -14, -46], yaw: 0, pose: "guard" },
   { p: 3.58, at: [0, -14, -44], yaw: 0, pose: "bound", rest: true },
   { p: 3.7, at: [0, -14, -44], yaw: 0, pose: "bound", rest: true },
   { p: 3.82, at: [0, -20, -46], yaw: 0.05, pose: "break" },
-  { p: 4, at: [16, -14, -66], yaw: -0.3, pose: "sunk", rest: true },
+  { p: 4, at: [18, -14, -64], yaw: -0.3, pose: "sunk", rest: true },
 ];
 
 /** While he ties the knot he circles Null: turns, distance from it, metres climbed. */
