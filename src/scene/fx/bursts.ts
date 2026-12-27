@@ -72,7 +72,7 @@ function stone(): Burst {
   const at = HITS[0].at;
   const eye: Vec3 = [5.5, 1.1, 7.5];
   return {
-    life: 4.6, eye, fire: 0,
+    life: 3.4, eye, fire: 0,
     puffs: [
       ...list(74, (i): Puff => {
         const a = (i / 74) * Math.PI * 2 + spread(0.08), v = between(9, 17);
@@ -81,11 +81,11 @@ function stone(): Burst {
           size: [0.45, between(1.5, 2.7)], delay: between(0, 0.07), life: between(1.5, 3), drag: 2.1, rise: between(0.05, 0.28),
         };
       }),
-      ...list(26, (): Puff => {
+      ...list(14, (): Puff => {
         const a = between(0, Math.PI * 2), v = between(0.5, 3.4);
         return {
           home: [at[0] + spread(0.7), 0.3, at[2] + spread(0.7)], fly: [Math.cos(a) * v, between(2, 11), Math.sin(a) * v],
-          size: [0.8, between(2.2, 4)], delay: between(0, 0.1), life: between(2.4, 4.4), drag: 2.4, rise: between(0.1, 0.4),
+          size: [0.7, between(1.8, 3)], delay: between(0, 0.1), life: between(1.4, 2.4), drag: 2.4, rise: between(0.1, 0.4),
         };
       }),
     ],
@@ -192,8 +192,8 @@ function knot(): Burst {
 export const CLASH: Burst = {
   life: 1.6, eye: [0, 0.5, 8], fire: 0,
   puffs: list(18, (): Puff => {
-    const [x, y, z] = sphere(), v = between(1.5, 6);
-    return { home: [x * 0.1, y * 0.1, z * 0.1], fly: [x * v, y * v + 0.6, z * v], size: [0.25, between(0.7, 1.5)], delay: between(0, 0.04), life: between(0.7, 1.55), drag: 3.6, rise: between(-0.1, 0.25) };
+    const [x, y, z] = sphere(), v = between(0.8, 4);
+    return { home: [x * 0.1, y * 0.1, z * 0.1], fly: [x * v, y * v + 0.6, z * v], size: [0.2, between(0.45, 1)], delay: between(0, 0.04), life: between(0.7, 1.55), drag: 3.6, rise: between(-0.1, 0.25) };
   }),
   chips: list(26, (): Chip => {
     const [x, y, z] = sphere(), v = between(1.5, 6.5);

@@ -76,6 +76,10 @@ const createFx = (body: HeroBody): CreateRig => (gl, tier) => {
     puffs: createPuffs(burst, HITS[i].at, HITS[i].kind === "stone" ? "FLOOR" : null, tier, tones.uniforms, look),
     shards: createShards(heapOf(burst.chips, tier), "thrown", tones.uniforms, rock),
     ring: burst.ring ? createRing(burst.ring, HITS[i].at, tones.uniforms) : null,
+    /** Seconds since it landed, a frame ago. */
+    last: Infinity,
+    /** The page jumped away from it, so what is left in the air is dropped. */
+    stale: false,
   }));
   const key = createShards(doomedKey(), "cap", tones.uniforms, rock);
   const chips = createShards(heapOf(driftingChips(60), tier), "drift", tones.uniforms, rock);
@@ -88,9 +92,10 @@ const createFx = (body: HeroBody): CreateRig => (gl, tier) => {
   const clashes = Array.from({ length: CLASHES }, () => {
     const shards = createShards(heapOf(CLASH.chips, tier), "thrown", tones.uniforms, rock);
     shards.uniforms.uGone.value = 0.7;
-    return { puffs: createPuffs(CLASH, [0, 0, 0], "CLASH", tier, tones.uniforms, look), shards, last: Infinity };
+    return { puffs: createPuffs(CLASH, [0, 0, 0], "CLASH", tier, tones.uniforms, look), shards, last: Infinity, stale: false };
   });
   const spot = new Vector3();
+  let cuts = 0;
 
   const parts = [...blows.flatMap((b) => [b.puffs, b.shards, ...(b.ring ? [b.ring] : [])]), key, chips, specks, wake, thread, mist, wishes, sparks, ...clashes.flatMap((c) => [c.puffs, c.shards])];
   const meshes: Object3D[] = parts.map((p) => p.mesh);
@@ -104,9 +109,14 @@ const createFx = (body: HeroBody): CreateRig => (gl, tier) => {
       const calm = 1 - Math.min(Math.abs(act - Math.round(act)) / 0.12, 1);
       const busy = 1 - calm;
 
-      blows.forEach(({ burst, puffs, shards, ring }, i) => {
+      const jumped = world.cuts !== cuts;
+      cuts = world.cuts;
+      blows.forEach((blow, i) => {
+        const { burst, puffs, shards, ring } = blow;
         const since = saga.since[i];
-        const on = since < burst.life;
+        blow.stale = (blow.stale || jumped) && since >= blow.last;
+        blow.last = since;
+        const on = since < burst.life && !blow.stale;
         puffs.mesh.visible = shards.mesh.visible = on;
         if (ring) ring.mesh.visible = on;
         if (!on) return;
@@ -120,7 +130,8 @@ const createFx = (body: HeroBody): CreateRig => (gl, tier) => {
       world.bout.clashes.forEach(({ at, power, since }, i) => {
         const clash = clashes[i];
         const { puffs, shards } = clash;
-        const on = since < CLASH.life;
+        clash.stale = (clash.stale || jumped) && since >= clash.last;
+        const on = since < CLASH.life && !clash.stale;
         puffs.mesh.visible = shards.mesh.visible = on;
         sparks.mesh.visible ||= on;
         sparks.ages[i] = on ? since : -1;
@@ -128,7 +139,7 @@ const createFx = (body: HeroBody): CreateRig => (gl, tier) => {
           // A blow on the far giant has to be larger to be seen. Measured once, or it would swell as the camera moves.
           if (since < clash.last) {
             const far = camera.position.distanceTo(spot.fromArray(at));
-            sparks.places[i].set(at[0], at[1], at[2], (0.35 + 0.65 * power) * Math.min(Math.max(far / 9, 0.6), 4.5));
+            sparks.places[i].set(at[0], at[1], at[2], (0.3 + 0.6 * power) * Math.min(Math.max(far / 9, 0.6), 4.5));
             puffs.from.copy(sparks.places[i]);
             shards.uniforms.uFrom.value.copy(sparks.places[i]);
           }

@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, PlaneGeometry, Points, ShaderMaterial, Vector3, Vector4 } from "three";
+import { BufferAttribute, BufferGeometry, DoubleSide, MathUtils, Mesh, PlaneGeometry, Points, ShaderMaterial, Vector3, Vector4 } from "three";
 import { random } from "../keycaps/noise";
 import { createSaga, sampleSaga } from "../saga";
 import { premultiplied } from "../sky/rig";
@@ -86,7 +86,9 @@ const WAIST = 1;
 export function createWake(tones: Tones) {
   const path = Array.from({ length: SAMPLES }, () => new Vector4());
   const past = createSaga();
-  const uniforms = { ...tones, uPath: { value: path }, uAct: { value: 0 } };
+  const uniforms = { ...tones, uPath: { value: path }, uAct: { value: 0 }, uFast: { value: 0 } };
+  /** Where the page was a frame ago. */
+  let before = 0;
   const count = STRANDS * SAMPLES * 2;
   const spot = new Float32Array(count * 3);
   const index: number[] = [];
@@ -100,7 +102,7 @@ export function createWake(tones: Tones) {
   geometry.setIndex(index);
   const material = vapour(/* glsl */ `
     uniform vec4 uPath[${SAMPLES}];
-    uniform float uAct;
+    uniform float uAct, uFast;
     out vec2 vAt;
     out float vShow, vFar;
     flat out float vStrand;
@@ -113,11 +115,11 @@ export function createWake(tones: Tones) {
       float a = strand * 2.4 + 0.6, r = (0.28 + 0.62 * fract(strand * 0.618)) * (0.7 + 1.5 * t);
       vec3 p = uPath[i].xyz + (side * cos(a) + cross(way, side) * sin(a)) * r;
       float far = distance(cameraPosition, p);
-      float wide = max((0.03 + 0.11 * fract(strand * 0.37)) * (0.35 + 2.2 * t), far * 0.0011);
+      float wide = max((0.03 + 0.11 * fract(strand * 0.37)) * (0.35 + 2.2 * t) * (1.0 - t), far * 0.0008);
       p += normalize(cross(way, p - cameraPosition)) * position.z * wide;
       vec4 view = viewMatrix * vec4(p, 1.0);
       vAt = vec2((uAct - t * ${WAKE}) * 420.0, position.z);
-      vShow = uPath[i].w * smoothstep(0.0, 0.12, t) * (1.0 - t) * smoothstep(0.6, 2.5, -view.z);
+      vShow = uPath[i].w * uFast * smoothstep(1.5, 5.0, distance(p, uPath[0].xyz)) * (1.0 - t) * (1.0 - t) * smoothstep(0.6, 2.5, -view.z);
       vStrand = strand;
       vFar = -view.z;
       gl_Position = projectionMatrix * view;
@@ -129,7 +131,7 @@ export function createWake(tones: Tones) {
     ${GRAIN}${FINISH}
     void main() {
       float n = grain(vec2(vAt.x * 0.35 + vStrand * 17.0, vAt.y * 1.2 + vStrand)) * 0.65 + grain(vec2(vAt.x * 1.3, vAt.y * 2.5 + vStrand * 3.0)) * 0.35;
-      float alpha = (1.0 - vAt.y * vAt.y) * smoothstep(0.22, 0.75, n) * vShow * 0.72;
+      float alpha = (1.0 - vAt.y * vAt.y) * smoothstep(0.22, 0.75, n) * vShow * 0.42;
       if (alpha < 0.003) discard;
       finish(max(uCloudSky * 1.15 + uCloudSun * 0.9, uHorizon * 1.25), alpha, vFar);
     }`, uniforms);
@@ -138,8 +140,12 @@ export function createWake(tones: Tones) {
   mesh.renderOrder = 15;
   return {
     mesh,
-    update({ act }: World) {
+    update({ act, dt }: World) {
       uniforms.uAct.value = act;
+      // Air is only torn while he moves. When the page stands still in mid-flight he hovers, and it closes again.
+      const fast = dt > 0 ? Math.min(Math.abs(act - before) / dt / 0.12, 1) : 0;
+      before = act;
+      uniforms.uFast.value = MathUtils.damp(uniforms.uFast.value, fast, fast > uniforms.uFast.value ? 8 : 3, dt);
       let any = false;
       for (let i = 0; i < SAMPLES; i++) {
         const step = WAKE / (SAMPLES - 1);
@@ -153,7 +159,7 @@ export function createWake(tones: Tones) {
         any ||= show > 0;
       }
       path[0].w = path[1].w;
-      mesh.visible = any;
+      mesh.visible = any && uniforms.uFast.value > 0.01;
     },
     dispose() {
       geometry.dispose();

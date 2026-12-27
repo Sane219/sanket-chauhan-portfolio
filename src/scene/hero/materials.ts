@@ -49,13 +49,14 @@ const RIM: Patch = ["lights_fragment_end", /* glsl */ `
     vec3 sun = directionalLights[i].direction;
     float behind = saturate(-dot(view, sun) * 0.7 + 0.3);
     float facing = smoothstep(-0.4, 0.3, dot(normal, sun));
-    reflectedLight.directDiffuse += directionalLights[i].color * (diffuseColor.rgb * 1.6 + 0.3 * pow2(1.0 - metalnessFactor)) * edge * behind * facing;
+    reflectedLight.directDiffuse += directionalLights[i].color * (diffuseColor.rgb * 1.7 + 0.15 * pow2(1.0 - metalnessFactor)) * edge * behind * facing;
   }
 }
 #endif`];
 
 /** Thread and hair are thinner than a pixel: hold their glints below the bloom, in their own hue. */
-const GLINT: Patch = ["opaque_fragment", "gl_FragColor.rgb *= min(1.0, 0.95 / max(max(gl_FragColor.r, gl_FragColor.g), max(gl_FragColor.b, 1e-4)));"];
+const glint = (most: string): Patch => ["opaque_fragment", `gl_FragColor.rgb *= min(1.0, ${most} / max(max(gl_FragColor.r, gl_FragColor.g), max(gl_FragColor.b, 1e-4)));`];
+const GLINT = glint("0.95");
 
 const REST_VERTEX: Patch[] = [
   ["common", "attribute vec3 aRest;\nvarying vec3 vRest;"],
@@ -65,7 +66,7 @@ const REST_VERTEX: Patch[] = [
 /** Cloth and skin differ in sheen, which only the full tier pays for. */
 const surface = (tier: Tier, parameters: MeshStandardMaterialParameters) =>
   tier === "full"
-    ? new MeshPhysicalMaterial({ ...parameters, sheen: 0.4, sheenRoughness: 0.42, sheenColor: "#a9a2b4" })
+    ? new MeshPhysicalMaterial({ ...parameters, sheen: 0.22, sheenRoughness: 0.42, sheenColor: "#5c5a80" })
     : new MeshStandardMaterial(parameters);
 
 export function suitMaterial(tier: Tier): MeshStandardMaterial {
@@ -80,9 +81,10 @@ export function suitMaterial(tier: Tier): MeshStandardMaterial {
 float hem = vFabric.w;
 float cloth = 1.0 - smoothstep(0.3, 0.7, vFabric.y);
 float px = fwidth(hem);
-float seam = (1.0 - smoothstep(0.0011, 0.0024 + px, abs(hem - 0.0095))) * cloth;
+// Drawn wider from afar, or the panels melt into one.
+float seam = (1.0 - smoothstep(0.0011 + px * 0.5, 0.0024 + px * 1.4, abs(hem - 0.0095))) * cloth;
 diffuseColor.rgb *= 1.0 + 0.10 * mottle(vRest) * cloth;
-diffuseColor.rgb *= 1.0 - 0.45 * seam;
+diffuseColor.rgb *= 1.0 - 0.55 * seam;
 diffuseColor.rgb *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.004, hem)) * cloth;`],
       ["roughnessmap_fragment", "roughnessFactor = vFabric.x + 0.06 * mottle(vRest * 2.3);"],
       ["metalnessmap_fragment", "metalnessFactor = vFabric.y;"],
@@ -137,7 +139,7 @@ export interface HairUniforms extends Record<string, { value: number }> {
 }
 
 export function hairMaterial(tier: Tier, uniforms: HairUniforms): MeshStandardMaterial {
-  const m = surface(tier, { color: "#1c1216", roughness: 0.5, metalness: 0, side: DoubleSide });
+  const m = surface(tier, { color: "#1c1216", roughness: 0.66, metalness: 0, side: DoubleSide });
   const detail = tier === "full";
   patch(
     m, `hero-hair-${tier}`,
@@ -155,7 +157,7 @@ transformed += vec3(0.010, 0.003, 0.004) * loose * uWind * (1.0 + flutter);`],
 float strand = sin(vLock.x * 17.0 + vLock.z * 3.0) * 0.6 + sin(vLock.x * 31.0) * 0.4;
 diffuseColor.rgb *= mix(0.35, 1.35, smoothstep(0.0, 0.7, vLock.y)) * (1.0 + 0.22 * strand);`],
       RIM,
-      GLINT,
+      glint("0.3"),
       ...(detail ? [["normal_fragment_maps", "normal = relief(-vViewPosition, normal, 0.0003 * strand * (1.0 - smoothstep(0.5, 1.6, fwidth(vLock.x * 17.0))));"] satisfies Patch] : []),
     ],
     uniforms,

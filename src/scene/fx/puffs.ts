@@ -40,6 +40,17 @@ in vec2 vAt;
 in vec3 vWorld;
 flat in float vLife, vAge, vTurn, vTone;
 in float vFar;
+/* Metres from the lens where dust is gone. Close by, a puff is only a blur. */
+#ifdef FLOOR
+#define CLOSE 1.5
+#else
+#define CLOSE 0.6
+#endif
+#ifdef CLASH
+#define DUST 0.68
+#else
+#define DUST 0.9
+#endif
 uniform sampler2D uSide, uBody;
 uniform vec3 uLight, uCloudSun, uCloudSky, uCloudGround, uHorizon, uLampAt, uLamp, uFireAt, uHero;
 uniform float uFire, uLampReach;
@@ -60,7 +71,7 @@ void main() {
   vec2 a = cell(i), b = cell(min(i + 1.0, 15.0));
   vec3 body = mix(texture(uBody, a).rgb, texture(uBody, b).rgb, k);
   vec2 rim = abs(vAt - 0.5);
-  float alpha = body.g * smoothstep(0.5, 0.43, max(rim.x, rim.y)) * smoothstep(0.35, 1.8, vFar) * (1.0 - smoothstep(0.75, 1.0, vLife));
+  float alpha = body.g * smoothstep(0.5, 0.43, max(rim.x, rim.y)) * smoothstep(CLOSE, CLOSE * 4.0, vFar) * (1.0 - smoothstep(0.75, 1.0, vLife));
 #ifdef FLOOR
   /* The dust lies on the stone, so it thins out where it would cut into it. */
   float over = smoothstep(-4.6, -3.8, vWorld.x) * smoothstep(3.6, 2.8, vWorld.x) * smoothstep(1.8, 0.9, vWorld.z);
@@ -71,6 +82,12 @@ void main() {
   alpha *= smoothstep(0.25, 0.8, distance(vWorld, uHero));
 #else
   alpha *= smoothstep(0.7, 2.1, distance(vWorld, uHero));
+#endif
+#ifndef MIST
+  /* Nor hidden behind it: what hangs between him and the lens thins out. */
+  vec3 ray = normalize(vWorld - cameraPosition), him = uHero - cameraPosition;
+  float along = dot(him, ray);
+  alpha *= mix(1.0, smoothstep(0.4, 2.4, length(him - ray * along)), 0.8 * smoothstep(0.0, 1.0, along - distance(vWorld, cameraPosition)));
 #endif
   if (alpha < 0.004) discard;
   vec3 side = mix(texture(uSide, a).rgb, texture(uSide, b).rgb, k);
@@ -91,7 +108,7 @@ void main() {
     float reach = 1.0 / (1.0 + dot(fire, fire) / 70.0);
     c += mix(vec3(1.0, 0.24, 0.04), vec3(1.0, 0.56, 0.18), reach) * uFire * reach * pow(lit(side, body, normalize(fire)), 1.5);
   }
-  finish(c, alpha * 0.9, vFar);
+  finish(c, alpha * DUST, vFar);
 }`;
 
 export interface PuffLook {

@@ -65,6 +65,7 @@ class Rig {
     gust: 0,
     spread: 0,
     axis: [1, 0],
+    back: [0, 0, 1],
     wovenRow: 0,
     push: { p: [0, 1, 0.4], v: [0, 0, 0], radius: 0.34 },
     capsules: [],
@@ -72,7 +73,10 @@ class Rig {
   };
   private readonly ray = new Vector3();
   private readonly hand = new Vector3();
+  private readonly spine = new Vector3();
+  private readonly back = new Vector3();
   private breeze = -1;
+  private cuts = 0;
   private readonly release: (() => void)[] = [];
 
   constructor(
@@ -122,6 +126,9 @@ class Rig {
     const reach = Math.max(COLLAR.width / span, 1);
     this.env.axis[0] = dx / span;
     this.env.axis[1] = dz / span;
+    const [torso] = this.body.capsules;
+    this.spine.fromArray(torso.b).sub(this.back.fromArray(torso.a));
+    this.back.set(dx, r[1] - l[1], dz).cross(this.spine).normalize().toArray(this.env.back);
     for (let i = 0; i < nx; i++) {
       const side = (i / (nx - 1)) * 2 - 1;
       const arch = Math.cos((Math.PI / 2) * side);
@@ -156,8 +163,11 @@ class Rig {
     const { world, body, env, sim, uniforms } = this;
     const { dt } = world;
     const target = Math.max(world.wind, sample(BREEZE_AT_ACT, world.act));
+    /* Cloth dragged along when the page jumps ends up round his neck, so it starts again. */
+    const jumped = world.cuts !== this.cuts;
+    this.cuts = world.cuts;
     /* The body can hand over a broken pose for a frame; start the cloth again instead of keeping it. */
-    const first = this.breeze < 0 || !Number.isFinite(sim.pos[sim.pos.length - 1]);
+    const first = jumped || this.breeze < 0 || !Number.isFinite(sim.pos[sim.pos.length - 1]);
     this.breeze = first ? target : MathUtils.damp(this.breeze, target, 1.8, dt);
     const air = MathUtils.clamp((this.breeze - 0.16) / 0.84, 0, 1);
     const lull = 0.82 + 0.18 * Math.sin(world.time * 0.43) * Math.sin(world.time * 0.29 + 1.1);

@@ -193,7 +193,7 @@ if (uStir > 0.) {
   float seam = min(selvage, under * ${CUT.length.toFixed(3)});
   float line = 1. - smoothstep(.003, .006 + px, abs(seam - .014));
   float run = .55 + .45 * sin(vAt.y * 16. + uTime * 7.);
-  litThread += uStir * run * (line * 1.3 + .3 * exp(-seam * 26.)) * mix(.5, 1., outside) + uStir * stitch.r * outside * .22;
+  litThread += uStir * run * (line * .9 + .2 * exp(-seam * 26.)) * mix(.5, 1., outside) + uStir * stitch.r * outside * .1;
 }
 diffuseColor.rgb = mix(diffuseColor.rgb, SHADE, stitch.g * .82 * outside);
 #ifdef RAISED

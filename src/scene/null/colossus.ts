@@ -119,10 +119,12 @@ export function createColossus(gltf: GLTF, photos: Photos, tier: World["tier"]) 
     // Stone is never quite still, and a blow runs through all of it.
     const breath = Math.sin(time * 0.55);
     const blow = Math.min(since[1], 9);
-    const hurt = Math.exp(-blow * 2.6);
+    const hurt = Math.exp(-blow * 2.2) * Math.min(blow * 14, 1);
     bones.spine_03.rotateX(0.018 * breath);
     bones.Head.rotateZ(0.02 * Math.sin(time * 0.31 + 1) + hurt * 0.22 * Math.cos(blow * 11));
-    bones.Head.rotateX(-hurt * 0.3);
+    bones.Head.rotateX(-hurt * 0.55);
+    bones.neck_01.rotateX(-hurt * 0.2);
+    bones.spine_03.rotateX(-hurt * 0.16);
 
     // It rears up with its arms torn wide, so there is a jaw to hit.
     const wide = open(act);
@@ -144,7 +146,8 @@ export function createColossus(gltf: GLTF, photos: Photos, tier: World["tier"]) 
     stand.rotation.set(heap * 0.3, foe.yaw, heap * -0.42);
     stand.updateMatrixWorld(true);
 
-    const met = chin.weight(act);
+    // The fist lets go of the jaw as the head snaps back.
+    const met = chin.weight(act) * (1 - 0.7 * hurt);
     if (met > 0) {
       chin.at(target).sub(placeOf(bones.Head, jawFromHead, here));
       stand.position.addScaledVector(target, met);

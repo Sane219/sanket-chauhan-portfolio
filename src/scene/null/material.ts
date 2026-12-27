@@ -218,6 +218,14 @@ reflectedLight.directSpecular *= vShade.y;
 #endif
 `;
 
+/** Haze takes the stone only so far, or the giant turns into a ghost, and its fire burns through most of it. */
+const fragmentHaze = /* glsl */ `
+#ifdef USE_FOG
+float haze = min(1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth), 0.42);
+gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, haze) + min(totalEmissiveRadiance, 1.5) * haze * 0.6;
+#endif
+`;
+
 /** The keycaps' photographed rock at thirty metres, with every block moved by its own row of a texture. */
 export function nullStone(tier: Tier, photos: Photos, uniforms: NullUniforms) {
   // Drawn after the clouds, so that it can fade into them.
@@ -231,7 +239,8 @@ export function nullStone(tier: Tier, photos: Photos, uniforms: NullUniforms) {
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <lights_pars_begin>", `#include <lights_pars_begin>\n${fragmentHead}`)
       .replace("#include <normal_fragment_maps>", fragmentBody)
-      .replace("#include <lights_fragment_end>", fragmentLight);
+      .replace("#include <lights_fragment_end>", fragmentLight)
+      .replace("#include <fog_fragment>", fragmentHaze);
   };
   return material;
 }
