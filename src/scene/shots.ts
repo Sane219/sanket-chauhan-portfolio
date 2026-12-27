@@ -31,8 +31,8 @@ const TAKES: Shot[][] = [
     { p: stone, eye: [13, 5, 14], look: [0, 3.4, -8], fov: 40 },
     { p: 0.68, eye: [8.4, 2, 9], look: [0.6, 3, 0], fov: 42, roll: -0.07 },
     { p: 0.78, eye: [3.7, 0.4, 4.2], look: [0.5, 0.95, 0.3], fov: 42, roll: 0.05, rest: true },
-    // Long lens from the side: his profile against the towers.
-    { p: 1, eye: [8.6, 1.25, 6.4], look: [2.05, 1.3, -1.2], fov: 25, rest: true },
+    // From behind his right shoulder, with Null whole beside him.
+    { p: 1, eye: [4.22, 1.21, 7.72], look: [1.82, 1.68, -1.98], fov: 30, rest: true },
     // On his heels, weaving.
     { p: 1.1, eye: [4, 0.7, 5], look: [-0.4, 1.7, -3], fov: 38, roll: 0.03 },
     { p: 1.2, eye: [1.7, -0.9, 3.6], look: [-0.9, 1, -5], fov: 58, ride: 1, roll: -0.2 },
