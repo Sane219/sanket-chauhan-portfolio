@@ -13,7 +13,7 @@ One-page portfolio for Sanket Chauhan. React 19, strict TypeScript, Vite, three.
 - `src/scene/` the 3D scene. `world.ts` is the shared contract, `driver.ts` the only frame loop and the only writer of `world`.
 - `src/scene/saga.ts` (where hero and Null are) and `shots.ts` (where the camera is) are pure functions of `world.act`, so the fight also runs backwards. Whole acts are the sections.
 - `src/scene/bout.ts` and `bouts/` what the two do while a section is read, on a second clock, `world.bout.beat`. Every `data-beat` element in a section is one beat, and the score in `bouts/` has to have as many.
-- `src/night/` the hacker theme.
+- `src/night/` the hacker theme. `journey.ts` is the camera route, `rooms.ts` what each room does while it is read, `blocks.ts` the working blocks of the projects.
 - `src/App.tsx` picks the 3D tier and loads `scene/Stage` lazily.
 - `scripts/prerender.mjs` writes the rendered page into `dist/index.html` and the build id and file list into `dist/sw.js`.
 - `public/` files copied as they are: `sw.js`, `404.html`, manifest, icons, fonts, models, textures (sources in `textures/CREDITS.md`).

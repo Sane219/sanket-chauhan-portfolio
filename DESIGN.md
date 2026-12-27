@@ -547,7 +547,7 @@ The same facts in a second identity: a flight through the inside of a computer, 
 ### Layout
 Five sections, called rooms in the code: Start, Experience, Skills, Projects, Contact. The address bar holds the current one as a hash.
 
-- **Staged** (at least 1000px wide and 660px high, motion allowed): one fixed stage. The panels sit in a column at the left, `min(52vw, 52rem)` wide (Start: `min(62vw, 64rem)`), and the machine fills the right. An invisible track of 3.6 screens per section gives the flight its length. While the camera travels the panels are gone and the machine has the whole screen.
+- **Staged** (at least 1000px wide and 660px high, motion allowed): one fixed stage. The panels sit in a column at the left, `min(52vw, 52rem)` wide (Start: `min(62vw, 64rem)`), and the machine fills the right. An invisible track gives the visit its length: 0.7, 1.5, 1.2, 1.4 and 0.9 screens of rest in the five rooms, in order, and 3 screens of flight between them. While the camera travels the panels are gone and the machine has the whole screen.
 - **Not staged:** a normal scrolling page, one section per screen or more, with 46svh of room at the top of each for the machine behind. Without WebGL2 a still frame, `night-still.webp`, stands in.
 - **999px and down:** the header turns solid, skill tiles use two columns, the project list stacks.
 - **620px and down:** the menu is one row that slides and brings the current section into view, "Back to daylight" reads "Daylight", the form is one column and code file names are hidden.
@@ -557,7 +557,7 @@ Five sections, called rooms in the code: Start, Experience, Skills, Projects, Co
 Panels are metal plates (`.n-plate`): two corners cut off by 18px, a bright machined edge and a matt face. Buttons, tabs and fields have 3px corners.
 
 ### Components
-- **Header:** text links for the five sections and Resume, with a 3px amber bar under the current one, and the bone "Back to daylight" button with a sun icon.
+- **Header:** text links for the five sections and Resume, with a 3px amber bar under the current one, "Pause motion" (an icon on phones, gone with reduced motion) and the bone "Back to daylight" button with a sun icon.
 - **Buttons:** amber for Resume and sending, quiet for Projects. They move 2px down when pressed.
 - **Hour strip:** 24 steel bars of real commits by hour from `src/content/log.json`, India time. The busiest hour is amber. It has a text label for screen readers.
 - **Case files (Experience):** a tab per job over a stack of three plates. The chosen file is dealt to the top, and the two behind are inert.
@@ -580,6 +580,16 @@ One continuous flight through a computer. The scrollbar is the throttle: `Night.
 | Projects | In the streets of the chip, beside one block per project: bricks, market bars, a graph, pages |
 | to Contact | Along a row of transistors under the copper wiring, past the case fans, back to the board and out through the network port |
 | Contact | Outside, at the rear wall with its ports. The network plug slides in as the form is filled |
+
+The rooms go on working while they are read (`rooms.ts`), and the pause button stops that:
+
+- **Start:** current runs in the grooves of the bus bars.
+- **Experience:** the open job's memory stick is unseated and its chips show cells being read. Pointing at a line of the job moves the read along the stick.
+- **Skills:** the chosen skill's coil lifts on its leads and its winding heats up. Fans and pump follow the load.
+- **Projects (`blocks.ts`):** each block does the project's work: bricks rebuild, a market tape runs, a graph traces paths, pages turn. Rows of "7 more projects" raise a district of the chip.
+- **Contact:** every key typed sends a packet down the cable, and every completed field seats the plug further.
+
+`horizon.ts` holds what lies behind the flight: a dim horizon round the chip and a wall of servers at the port.
 
 - **Models** are scripted in Blender (`art/pc/`), 68 parts before instancing. `layout.py` places them and routes the circuits, and writes `src/night/layout.json`. `build.py` bakes contact shade and writes `src/night/die.json`. Each part's materials are only names, which `materials.ts` replaces.
 - **Scale changes:** the board, the chip and the transistors are three scenes with their own scale (`journey.ts`). A picture of the chip scene lies on the bare chip, so the first change has no cut. The other two burn through light.
