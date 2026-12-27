@@ -37,8 +37,9 @@ export function CameraRig({ world }: SceneProps) {
     const still = 1 - Math.min(Math.abs(act - Math.round(act)) / 0.12, 1);
     if (portrait) {
       // A narrow frame: step back and point at the action instead of beside it.
-      l.x += (l.x * 0.1 - l.x) * still;
-      p.x += (p.x * 0.45 - p.x) * still;
+      const h = saga.hero.at[0];
+      l.x -= (l.x - h) * 0.9 * still;
+      p.x -= (p.x - h) * 0.55 * still;
       p.z += 0.8 + 1.8 * still;
       l.y -= 0.7 * still;
     }

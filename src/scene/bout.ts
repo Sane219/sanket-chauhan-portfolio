@@ -1,7 +1,7 @@
 import type { World } from "./world";
 import { dawn } from "./bouts/dawn";
 import { powers } from "./bouts/powers";
-import type { Bout } from "./bouts/score";
+import { type Bout, YIELD } from "./bouts/score";
 import { signal } from "./bouts/signal";
 import { story } from "./bouts/story";
 import { work } from "./bouts/work";
@@ -24,9 +24,10 @@ export function sampleBout(world: World) {
   const calm = bout.ease * (1 - Math.min(Math.abs(bout.beat - Math.round(bout.beat)) / 0.3, 1));
   score.idle(world, calm);
   const { move } = bout;
-  if (!move) return;
+  // The idle pose needs a moment to let go first, or the change of pose would show as a jump.
+  if (!move || move.since < YIELD) return;
   const { hero, foe, lasts } = move.kind;
-  const t = move.since / lasts;
+  const t = (move.since - YIELD) / (lasts - YIELD);
   const lift = bump(t) * bout.ease;
   if (hero) {
     for (let i = 0; i < 3; i++) {

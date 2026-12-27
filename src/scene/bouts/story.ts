@@ -1,7 +1,7 @@
 import type { HeroKey, HeroPose, NullKey, NullPose, Vec3 } from "../saga";
 import type { Shot } from "../shots";
 import type { World } from "../world";
-import { type Bout, ends, type Move, stray } from "./score";
+import { type Bout, ends, type Move, stray, YIELD } from "./score";
 
 const smooth = (from: number, to: number, x: number) => {
   const t = Math.min(Math.max((x - from) / (to - from), 0), 1);
@@ -66,8 +66,6 @@ const chance = (n: number) => {
   const h = Math.sin(n * 127.1) * 43758.5453;
   return h - Math.floor(h);
 };
-/** Seconds in which a gesture makes way for a touch, and comes back after it. */
-const YIELD = 0.2;
 
 /** Null prowls, turns to face him and feints. He shifts his weight and answers. Also puts Null's fists where its blows land. */
 export function prowl({ time, saga, bout }: World, calm: number, seed: number, blows: Blow[], feints: Feint[]) {

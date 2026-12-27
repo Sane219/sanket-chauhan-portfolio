@@ -25,6 +25,8 @@ export interface Bout {
    */
   idle: (world: World, calm: number) => void;
 }
+/** Seconds a move waits while whatever idles lets go of the figures. */
+export const YIELD = 0.2;
 export interface Move {
   /** Seconds from start to rest. */
   lasts: number;
