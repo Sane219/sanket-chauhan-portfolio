@@ -222,10 +222,11 @@ kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 
 }
 @media (max-width: 760px) {
   .nav { left: 0.6rem; justify-content: space-between; font-size: 0.97rem; }
-  .nav nav { gap: 1rem; padding-inline: 0.95rem 0.6rem; }
-  .flat-button { padding-inline: 0.8rem; }
+  .nav nav { gap: 0.75rem; padding-inline: 0.8rem 0.55rem; }
+  .flat-button { padding-inline: 0.7rem; }
   .pause-button { width: 2.6rem; }
-  .night-button { padding-inline: 0.8rem 0.9rem; }
+  .night-button { padding-inline: 0.75rem; }
+  .night-button svg { display: none; }
   .nav button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .hem { grid-template-columns: 1fr; gap: 0.9rem; padding-block: 1.3rem 1rem; }
   .page[data-story="true"] .cue { grid-row: auto; }
@@ -240,4 +241,15 @@ kbd { font: inherit; font-weight: 700; padding: 0 0.42em 0.08em; border-radius: 
   .others li { grid-template-columns: 1fr auto; gap: 0.1rem 1rem; }
   .others li p { grid-row: 2; grid-column: 1 / -1; }
   .who { grid-template-columns: 1fr; }
+}
+@media (max-width: 380px) {
+  .nav { font-size: 0.85rem; }
+  .nav nav { gap: 0.6rem; }
+}
+@media (max-width: 340px) {
+  .nav { font-size: 0.78rem; }
+  .nav nav { gap: 0.45rem; padding-inline: 0.55rem 0.45rem; }
+  .flat-button { padding-inline: 0.4rem; }
+  .pause-button { width: 2rem; }
+  .night-button { padding-inline: 0.55rem; }
 }
