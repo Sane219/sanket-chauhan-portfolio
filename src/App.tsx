@@ -1,12 +1,11 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { gsap } from "gsap";
+import Night from "./night/Night";
 import { startDriver, type Driver } from "./scene/driver";
 import { createWorld, type Command, type Tier } from "./scene/world";
 import { Page } from "./ui/Page";
 
 const Stage = lazy(() => import("./scene/Stage"));
-const loadNight = () => import("./night/Night");
-const Night = lazy(loadNight);
 
 type Theme = "day" | "night";
 /** Other projects share this origin, so the key carries the site name. */
@@ -98,13 +97,14 @@ type Change = { kind: "settled" } | { kind: "closing"; to: Theme } | { kind: "op
 
 /** Two identities, one engineer. Armoured shutters close over one and open on the other. */
 export default function App() {
-  const [theme, setTheme] = useState<Theme>("day");
-  const [night, setNight] = useState<{ tier: Tier | null; moving: boolean }>({ tier: null, moving: true });
+  const [theme, setTheme] = useState<Theme>("night");
+  /** The prerendered page is the hacker theme asleep: no machine, and nothing read from the browser yet. */
+  const [night, setNight] = useState<{ awake: boolean; tier: Tier | null; moving: boolean }>({ awake: false, tier: null, moving: true });
   const [change, setChange] = useState<Change>({ kind: "settled" });
   const shutters = useRef<HTMLDivElement>(null);
 
   const become = useCallback((to: Theme) => {
-    if (to === "night") setNight({ tier: pickTier(), moving: !stillness() });
+    if (to === "night") setNight({ awake: true, tier: pickTier(), moving: !stillness() });
     setTheme(to);
     try {
       localStorage.setItem(THEME, to);
@@ -113,12 +113,14 @@ export default function App() {
     }
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    let saved: string | null = null;
     try {
-      if (localStorage.getItem(THEME) === "night") become("night");
+      saved = localStorage.getItem(THEME);
     } catch {
-      // Storage is blocked: start in daylight.
+      // Storage is blocked: start in the hacker theme.
     }
+    become(saved === "day" ? "day" : "night");
   }, [become]);
 
   const swap = useCallback(
@@ -129,7 +131,6 @@ export default function App() {
         become(to);
         return;
       }
-      if (to === "night") loadNight().catch(() => {});
       setChange((now) => (now.kind === "settled" ? { kind: "closing", to } : now));
     },
     [become],
@@ -172,9 +173,7 @@ export default function App() {
       {theme === "day" ? (
         <Day onNight={() => swap("night")} />
       ) : (
-        <Suspense fallback={null}>
-          <Night tier={night.tier} moving={night.moving} onReady={open} onLeave={() => swap("day")} />
-        </Suspense>
+        <Night key={night.awake ? "awake" : "asleep"} {...night} onReady={open} onLeave={() => swap("day")} />
       )}
       <div className="shutters" ref={shutters} aria-hidden>
         {Array.from({ length: 16 }, (_, i) => <i key={i} />)}

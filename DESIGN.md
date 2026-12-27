@@ -231,7 +231,7 @@ Recorded on 2026-12-26 from the code. Where this file and the code disagree, the
 
 ## Overview
 
-The site has two themes. The superhero ("day") theme is the default and the one that is prerendered. The hacker ("night") theme is a second page behind the "Hacker mode" button. The sections from here to "Do's and Don'ts" describe the day theme. The hacker theme has its own section at the end.
+The site has two themes. The hacker ("night") theme is the default and the one that is prerendered. The superhero ("day") theme is a second page behind the "Back to daylight" button. The sections from here to "Do's and Don'ts" describe the day theme. The hacker theme has its own section at the end.
 
 **Creative North Star: "The Woven Day"**
 
@@ -525,7 +525,7 @@ The same facts in a second identity: a flight through the inside of a computer, 
 **The No Borrowed Marks Rule.** The theme carries no Batman, Superman or Iron Man marks or characters. Keep it that way.
 
 ### Switching
-"Hacker mode" in the day header and "Back to daylight" in the night header swap themes. Sixteen armoured shutters (eight columns, two rows) close over one theme and open on the other. They close in 0.46s (`power4.in`) and open in 0.7s (`expo.inOut`), from the centre out. With reduced motion the swap is instant. The choice is kept in `localStorage` under `sanket-chauhan-portfolio:theme`. The day theme is what gets prerendered, so the night theme needs JavaScript.
+"Hacker mode" in the day header and "Back to daylight" in the night header swap themes. Sixteen armoured shutters (eight columns, two rows) close over one theme and open on the other. They close in 0.46s (`power4.in`) and open in 0.7s (`expo.inOut`), from the centre out. With reduced motion the swap is instant. The choice is kept in `localStorage` under `sanket-chauhan-portfolio:theme`. The night theme is the default and what gets prerendered, so the day theme needs JavaScript.
 
 ### Colors
 - **Void** (#07090d): the page. **Plate** (#11161d) with an **Edge** (#2c3641) border: panels, drawn as a 168 degree gradient from #1a212a to #0d1117.

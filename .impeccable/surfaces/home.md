@@ -2,7 +2,7 @@
 
 Mode: Experience. Audience and job: see PRODUCT.md.
 
-## Direction contract (superhero theme, the default)
+## Direction contract (superhero theme)
 
 - THESIS: The cape is the portfolio. A caped figure wears cloth woven from Sanket's own source code, and each part of the page weaves more of it. It refuses the black page with one neon accent and the floating laptop.
 - OWN-WORLD: One day of open sky. Dawn is peach over slate blue, noon is cerulean over milk-white cloud, dusk is violet and copper, night is deep indigo with stars, never black. Crimson cloth and gold thread are constant. Weathered stone keycaps. Text sits on cloth: woven labels with stitched hems. Hanken Grotesk for names, titles and everything read, at 800 to 850 when large; IBM Plex Mono only for real code. The sky is a physical model of the atmosphere, filmed through a lens with grain.
@@ -16,7 +16,7 @@ Signature interactions: the cape grows with scroll and settles when scrolling st
 
 ## Hacker theme
 
-Reached by the "Hacker mode" button; "Back to daylight" returns. Armoured shutters hide the swap and the choice is remembered. Same facts, second identity.
+The default. "Back to daylight" leaves it and "Hacker mode" returns. Armoured shutters hide the swap and the choice is remembered. Same facts, second identity.
 
 - THESIS: The portfolio is a flight through a computer: power supply, memory, power stage, processor, chip, transistors, and out through the network port.
 - OWN-WORLD: The inside of a machine, lit like a product film. Wound copper, brushed and scratched metal, amber current, steel blue shadow. Sofia Sans Extra Condensed for titles, Hanken Grotesk for text, IBM Plex Mono only for real code. No Batman, Superman or Iron Man marks or characters.

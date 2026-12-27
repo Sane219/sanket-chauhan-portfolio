@@ -321,6 +321,8 @@ const wasPaused = () => {
 };
 
 export interface NightProps {
+  /** False in the prerendered page and its hydration, which must not depend on the browser. */
+  awake: boolean;
   /** null when there is no usable WebGL2. */
   tier: "full" | "lite" | null;
   moving: boolean;
@@ -328,16 +330,16 @@ export interface NightProps {
   onLeave: () => void;
 }
 
-export default function Night({ tier, moving, onReady, onLeave }: NightProps) {
-  const [room, setRoom] = useState<Room>(roomFromHash);
+export default function Night({ awake, tier, moving, onReady, onLeave }: NightProps) {
+  const [room, setRoom] = useState<Room>(() => (awake ? roomFromHash() : "intro"));
   /** The room whose panels are out. None while the camera is on its way. */
-  const [stage, setStage] = useState<Room | null>(roomFromHash);
+  const [stage, setStage] = useState<Room | null>(room);
   const [chosen, setChosen] = useState(0);
-  const [staged, setStaged] = useState(() => matchMedia(STAGE).matches);
+  const [staged, setStaged] = useState(() => awake && matchMedia(STAGE).matches);
   const [machine, setMachine] = useState(tier !== null);
   /** True once the machine has drawn, so its own letters can take over from the printed name. */
   const [drawn, setDrawn] = useState(false);
-  const [paused, setPaused] = useState(wasPaused);
+  const [paused, setPaused] = useState(() => awake && wasPaused());
   const pause = () => {
     setPaused(!paused);
     try {
@@ -353,8 +355,8 @@ export default function Night({ tier, moving, onReady, onLeave }: NightProps) {
   /** The room whose heading takes focus as soon as it can be seen. */
   const wanted = useRef<Room | null>(null);
   const world = useMemo<NightWorld>(
-    () => ({ name: [], tier: tier ?? "lite", target: ROOMS.indexOf(roomFromHash()), play: 0, job: 0, lines: jobs[0].points.length, skill: 0, tools: powers[0].tools.length, project: 0, point: NOTHING, strokes: 0, filled: [], sent: 0, beside: true, moving, arrive: setStage, paused: false }),
-    [tier, moving],
+    () => ({ name: [], tier: tier ?? "lite", target: awake ? ROOMS.indexOf(roomFromHash()) : 0, play: 0, job: 0, lines: jobs[0].points.length, skill: 0, tools: powers[0].tools.length, project: 0, point: NOTHING, strokes: 0, filled: [], sent: 0, beside: true, moving, arrive: setStage, paused: false }),
+    [awake, tier, moving],
   );
   world.project = chosen;
   world.paused = paused;
@@ -453,9 +455,10 @@ export default function Night({ tier, moving, onReady, onLeave }: NightProps) {
     };
   }, [travel, staged]);
   useEffect(() => {
+    if (!awake) return; // The address still has to say where to start.
     const hash = room === "intro" ? " " : `#${room}`;
     if (location.hash !== hash.trim()) history.replaceState(null, "", hash === " " ? location.pathname + location.search : hash);
-  }, [room]);
+  }, [awake, room]);
 
   // On a phone the menu is one row that slides, so the current room is brought into view.
   useEffect(() => {

@@ -1,6 +1,6 @@
 # Sanket Chauhan, portfolio
 
-The site at <https://sane219.github.io/sanket-chauhan-portfolio/>. It is one page about my work as an AI engineer, told as one day of sky. A caped figure wears cloth woven from lines of my own source code, and between the sections he fights Null, a colossus built from broken keyboard stone. Scrolling plays the fight forwards and backwards, and it goes on beside the text while a section is read. "Hacker mode" in the header switches to a second theme: a flight through the inside of a computer, from a copper coil in the power supply down to a single transistor and out through the network port. The text, resume and contact links work without the 3D scene and without JavaScript.
+The site at <https://sane219.github.io/sanket-chauhan-portfolio/>. It is one page about my work as an AI engineer, told as a flight through the inside of a computer, from a copper coil in the power supply down to a single transistor and out through the network port. "Back to daylight" in the header switches to a second theme, one day of sky: a caped figure wears cloth woven from lines of my own source code, and between the sections he fights Null, a colossus built from broken keyboard stone. Scrolling plays the fight forwards and backwards, and it goes on beside the text while a section is read. The text, resume and contact links work without the 3D scene and without JavaScript.
 
 Built with React, TypeScript, Vite and three.js. Static files only, no server.
 
