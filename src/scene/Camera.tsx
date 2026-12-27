@@ -40,8 +40,9 @@ export function CameraRig({ world }: SceneProps) {
       const h = saga.hero.at[0];
       l.x -= (l.x - h) * 0.9 * still;
       p.x -= (p.x - h) * 0.55 * still;
+      // Room for the text under him, but not in a close shot, where his head would leave the frame.
+      l.y -= 0.7 * still * Math.min(Math.max((p.distanceTo(l) - 3) / 4, 0), 1);
       p.z += 0.8 + 1.8 * still;
-      l.y -= 0.7 * still;
     }
     let shake = 0;
     saga.since.forEach((s, n) => {
