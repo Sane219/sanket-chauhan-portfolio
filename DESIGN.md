@@ -341,15 +341,15 @@ One page, five sections, in this order: Dawn, Experience, Powers, Projects, Cont
 - **Projects:** four panels, 36rem to 48rem wide, two of them offset by 5vw and 9vw. Each sits in a block at least 118svh tall. "More projects" is a table-like list at most 70rem wide.
 - **Contact:** the letter (at most 30rem) at the left and the contact details at the right, with the signal between them.
 
-The header is fixed at the top right and always has Resume, Projects, Contact, "Lay it flat" and "Hacker mode".
+The header is fixed at the top right and always has Resume, Projects, Contact, "Lay it flat", a pause button and "Hacker mode". It hides while the visitor reads down a section and comes back on scroll up, on keyboard focus, in the fights and after a jump.
 
-**"Lay it flat"** opens a full-screen dialog. The cape becomes a sewing pattern showing all 11 projects, one piece each. The jobs are a separate list in the sheet header, never between projects, because that would suggest the projects were done at those jobs. The care label holds the resume, degree, email and profiles. A sheet 1000px or wider uses four rows (2, 2, 3 and 4 pieces); a narrower one uses eight rows.
+**"Lay it flat"** opens a full-screen dialog. The cape becomes a sewing pattern showing all 11 projects, one piece each. The jobs are a separate list in the sheet header, never between projects, because that would suggest the projects were done at those jobs. The care label holds the resume, degree, email and profiles. A sheet 1000px or wider uses four rows (2, 2, 3 and 4 pieces); a narrower one is a single column of eleven rows.
 
 ### Breakpoints
 - **1081px and up:** the Experience title hangs 4rem to the left of the quilt.
 - **1080px and down:** ribbons stack their two columns, the contact cards stack, and "More projects" drops the language column.
 - **999px and down:** the pattern sheet becomes a scrolling column with a 1290px cape, at most 620px wide.
-- **760px and down:** the header spans the width, "Lay it flat" shows its icon only and "Hacker mode" reads "Hacker", jobs stack, panels go full width, ribbons are 94% wide, file paths are hidden and the name and email fields stack.
+- **760px and down:** the header spans the width, "Lay it flat" reads "Flat" and "Hacker mode" shows its icon only, Experience, Powers and Contact open on 45svh of clear stage, jobs stack, panels go full width, ribbons are 94% wide, file paths are hidden and the name and email fields stack.
 - **Portrait** selects the tall stills.
 - **1000px and up with height 800px or less:** the pattern sheet uses tighter text.
 - **Fine pointer and 760px or wider:** key hints show and key shortcuts work.
@@ -434,10 +434,13 @@ A plain h1 in Hanken Grotesk 880, set straight on the sky in Name Cream with a s
 - **Cape:** a cloth simulation. Its bands hold real lines from the repositories: gold thread for two rows of every three and darker crimson for the middle one. It is 25% woven at dawn and 100% at night. When a project is in focus and has a band, that band glows and the others go quiet.
 - **Keys:** pressing R, P or C sinks the matching keycap. So do the links to the same places.
 - **Signal:** curly braces around an S in gold thread. It lights when a message is sent.
-- **Fight (`saga.ts`):** where hero and Null are is a pure function of `world.act`, 0 to 4, so scrolling back rewinds it. Whole numbers are the sections, where everyone rests and the text can be read. Only the dust and sparks of a blow run on their own clock.
+- **Fight (`saga.ts`):** where hero and Null are is a pure function of `world.act`, 0 to 4, so scrolling back rewinds it. Whole numbers are the sections. Only the dust and sparks of a blow run on their own clock.
+- **Bouts (`bout.ts`, `bouts/`):** the fight goes on while a section is read. `act` stands still there and a second clock, `beat`, runs: each item of the section (`data-beat` in the page) is a whole beat, and one exchange of blows lies between two beats. Scrolling moves it both ways, and an exchange left halfway finishes by itself. Every bout starts and ends exactly where `saga.ts` has the two of them.
+- **Answers:** pointing at an item starts a move. Pulling a project's thread drags Null towards the hero. In Contact each valid field is one beat, and each key typed sends a spark. While nothing happens Null prowls and feints every 5 to 9 seconds.
+- **Pause:** the header button stops everything that moves by itself. Scrolling still plays the fight. Both themes remember the choice under `sanket-chauhan-portfolio:motion`.
 - **Poses:** community clips baked to `motion/clips.json`, mixed by `clips.ts`. The standing poses are written by hand.
-- **Camera (`shots.ts`):** five takes, cut exactly on the four blows. The camera rides with the hero, ducks under the arms and banks through the turns. `Camera.tsx` adds sway, shake and room for portrait screens. `npm run check:shots` fails when the hero leaves the frame.
-- **Impact frame:** each blow flashes the picture in two inks, crimson and cream, for a moment.
+- **Camera (`shots.ts`):** six takes, cut on the blows or just after them, and once to a wide shot of the knot. Inside a section the camera is one take. It rides with the hero, ducks under the arms and banks through the turns. `Camera.tsx` adds sway and shake, and turns to keep him in the frame on any screen shape. `npm run check:shots` fails when the hero leaves the frame.
+- **Impact frame:** each of the four big blows flashes the picture in two inks, crimson and cream, for a moment.
 - **Lens and film (`Post.tsx`, `full` only):** light shafts, lens flare, depth of field focused on the figure, bloom, AgX tone mapping, a film grade with cool shadows and warm lights, dark corners, grain at 24 frames a second and SMAA. The depth of field closes from day 0.76 to 0.9, so the stars stay points.
 - **Tiers:** `full` for most laptops, with the lens and film stack and a pixel ratio up to 1.5. `lite` for coarse pointers, widths under 760px, or four cores or fewer, at pixel ratio 1 without that stack. It still tone maps with AgX. `full` lowers its resolution when frames run long and raises it again when they are smooth.
 - **One loop, one writer:** `driver.ts` owns the frame loop and is the only writer of `world`. Scene modules read it.
@@ -448,8 +451,8 @@ A plain h1 in Hanken Grotesk 880, set straight on the sky in Name Cream with a s
 |---|---|---|
 | Dawn and Experience | Null rises behind the stone and brings its fist down. He dives clear. | This is Null. It breaks keyboards. |
 | Experience and Powers | He flies between its arms and hits it on the jaw. | He hits back. |
-| Powers and Projects | It catches him by the cape and swings him onto his key. A gold thread tears loose. | Null tears a thread out of the cape. |
-| Projects and Contact | He circles it three times with the thread, pulls, and it breaks apart. | One thread is enough to tie it up. |
+| Powers and Projects | It catches him by the cape and throws him through a key. A gold thread tears loose. | Null tears a thread out of the cape. |
+| Projects and Contact | He circles it twice with the thread, pulls, and it breaks apart. | One thread is enough to tie it up. |
 
 Null is an original character: blocks of limestone with carved keycaps in them, embers in the cracks, and a text cursor for an eye.
 
@@ -491,7 +494,7 @@ One still frame per section, wide for landscape and tall for portrait. The still
 
 | `public/models/null.glb` | Not a raster. Built for this site by `art/null/build.py` |
 
-The numbers 0 to 4 follow the section order: dawn, story, powers, work, signal. No capture script is in the repository. In development, `?act=0` to `?act=4` holds the scene at one section. After a visible change to the scene, capture the stills and the share image again.
+The numbers 0 to 4 follow the section order: dawn, story, powers, work, signal. No capture script is in the repository. In development, `?act=0` to `?act=4` holds the scene at one section, and `?act=2&beat=3.4` at one moment of it. After a visible change to the scene, capture the stills and the share image again.
 
 ## Do's and Don'ts
 
