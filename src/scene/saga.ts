@@ -76,7 +76,7 @@ export const NULL_KEYS: NullKey[] = [
   { p: 0.48, at: [-2, -14, -34], yaw: 0.05, pose: "reach", rest: true },
   { p: 0.58, at: [-3, -14, -33], yaw: 0, pose: "slam", rest: true },
   { p: 0.72, at: [-6, -14, -34], yaw: 0, pose: "slam" },
-  { p: 1, at: [-60, -14, -90], yaw: 0.66, pose: "watch", rest: true },
+  { p: 1, at: [-26, -14, -72], yaw: 0.34, pose: "watch", rest: true },
 
   { p: 1.2, at: [-26, -14, -40], yaw: 0.55, pose: "guard" },
   { p: 1.5, at: [-16, -14, -36], yaw: 0.3, pose: "guard", rest: true },
