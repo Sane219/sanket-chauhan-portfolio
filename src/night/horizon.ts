@@ -40,8 +40,7 @@ export function createHorizon(uniforms: Uniforms) {
     fragmentShader: `varying vec3 vWay; void main() {
         float tall = max(vWay.y + 13.0, 0.0);
         float ahead = pow(max(normalize(vWay.xz).x, 0.0), 14.0);
-        float fine = 0.75 + 0.25 * sin(atan(vWay.z, vWay.x) * 420.0);
-        vec3 color = vec3(0.03, 0.05, 0.075) * exp(-tall * 0.3) + vec3(1.0, 0.36, 0.08) * ahead * exp(-tall * 0.42) * fine * 0.5;
+        vec3 color = vec3(0.03, 0.05, 0.075) * exp(-tall * 0.3) + vec3(1.0, 0.36, 0.08) * ahead * exp(-tall * 0.5) * 0.17;
         gl_FragColor = vec4(color, 1.0);
       }`,
     side: BackSide,
