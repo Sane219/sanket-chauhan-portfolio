@@ -16,6 +16,8 @@ export interface SimEnv {
   /** Sideways pull (m/s2) that fans the cloth out from its centre line, along `axis`. */
   spread: number;
   axis: [number, number];
+  /** Unit vector out of his back. The top of the cloth never goes round to the other side. */
+  back: [number, number, number];
   /** Last woven row. Rows below it are loose warp threads with no weft holding them together. */
   wovenRow: number;
   push: { p: [number, number, number]; v: [number, number, number]; radius: number };
@@ -30,6 +32,9 @@ const GRAVITY = -9.81;
 const MAX_SPEED = 11;
 const SKIN = 0.018;
 const FLOOR = 0.03;
+/** Share of the cloth, from the collar down, that is kept behind his shoulders, and how far past them it may go, in metres. */
+const KEPT = 0.36;
+const SLACK = 0.03;
 const LOOSE_COMPLIANCE = 4e-3;
 
 /**
@@ -207,6 +212,8 @@ export class CapeSim {
     const softness = 1 / (h * h);
     const pinned = nx * 3;
     const floor = FLOOR - env.origin[1];
+    const kept = nx * Math.round(this.o.ny * KEPT);
+    const [bx, by, bz] = env.back;
     for (let s = substeps; s >= 1; s--) {
       for (let k = pinned; k < p.length; k++) {
         const v = Math.max(-MAX_SPEED, Math.min(MAX_SPEED, (q[k] + acc[k] * h) * damp));
@@ -251,6 +258,15 @@ export class CapeSim {
           p[i + 2] = p[r + 2] + dz * f;
         }
         if (p[i + 1] < floor) p[i + 1] = floor;
+        if (k < kept) {
+          // Softly, so it slides back over the shoulder and does not snap.
+          const past = (p[i] - p[r]) * bx + (p[i + 1] - p[r + 1]) * by + (p[i + 2] - p[r + 2]) * bz + SLACK;
+          if (past < 0) {
+            p[i] -= past * bx * 0.3;
+            p[i + 1] -= past * by * 0.3;
+            p[i + 2] -= past * bz * 0.3;
+          }
+        }
       }
       for (const capsule of env.capsules) this.collide(capsule);
       for (let k = pinned; k < p.length; k++) q[k] = (p[k] - prev[k]) / h;

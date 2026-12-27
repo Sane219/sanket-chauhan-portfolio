@@ -29,6 +29,8 @@ export const createUniforms = (sim: CapeSim, textile: Texture, bands: number) =>
     uPixel: { value: 1 / 900 },
     uGlow: { value: new Array<number>(bands).fill(0) },
     uQuiet: { value: 0 },
+    /** How busy the visitor's hands are: the seams glow. */
+    uStir: { value: 0 },
     uCapA: { value: Array.from({ length: MAX_CAPSULES }, () => new Vector4()) },
     uCapB: { value: Array.from({ length: MAX_CAPSULES }, () => new Vector4()) },
     uCaps: { value: 0 },
@@ -147,7 +149,7 @@ ${VARYINGS}
 ${EDGE}
 uniform sampler2D uTextile;
 uniform float uGlow[BANDS];
-uniform float uQuiet;
+uniform float uQuiet, uStir, uTime;
 const vec3 CRIMSON = vec3(.40, .006, .022);
 const vec3 SHADE = vec3(.085, .002, .010);
 const vec3 GOLD = vec3(.96, .57, .19);
@@ -185,6 +187,14 @@ float quiet = uQuiet * (1. - glow);
 float outside = gl_FrontFacing ? 1. : 0.;
 gold = stitch.r * mix(.12, 1., outside);
 litThread = glow * outside * (stitch.r + stitch.g * .35);
+if (uStir > 0.) {
+  /* Light runs up the side seams and the working edge, towards his shoulders, and soaks a little into the cloth. */
+  float selvage = (.5 - abs(vAt.x - .5)) * mix(${CUT.topWidth.toFixed(3)}, ${CUT.hemWidth.toFixed(3)}, vAt.y);
+  float seam = min(selvage, under * ${CUT.length.toFixed(3)});
+  float line = 1. - smoothstep(.003, .006 + px, abs(seam - .014));
+  float run = .55 + .45 * sin(vAt.y * 16. + uTime * 7.);
+  litThread += uStir * run * (line * .9 + .2 * exp(-seam * 26.)) * mix(.5, 1., outside) + uStir * stitch.r * outside * .1;
+}
 diffuseColor.rgb = mix(diffuseColor.rgb, SHADE, stitch.g * .82 * outside);
 #ifdef RAISED
 {

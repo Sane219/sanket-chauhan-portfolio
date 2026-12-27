@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, Matrix4, Mesh, MeshStandardMaterial, type Texture, Vector3 } from "three";
+import { BufferAttribute, BufferGeometry, Matrix4, Mesh, MeshStandardMaterial, type Texture, Vector3, Vector4 } from "three";
 import { ConvexGeometry } from "three/examples/jsm/geometries/ConvexGeometry.js";
 import { random } from "../keycaps/noise";
 import type { Tier } from "../world";
@@ -149,7 +149,8 @@ export function doomedKey(): BufferGeometry {
 const vertexHead = /* glsl */ `
 in vec3 aRest, aHome, aSpin;
 in vec4 aFly;
-uniform float uSince, uHold, uRise, uShow, uTime;
+uniform float uSince, uHold, uRise, uShow, uTime, uGone;
+uniform vec4 uFrom;
 out vec3 vRest, vPlace;
 /** Turns v by the angle |w| about w. */
 vec3 whirl(vec3 v, vec3 w) {
@@ -176,8 +177,10 @@ float near = length(there);
 float grow = uShow * smoothstep(4.4, 3.4, near) * smoothstep(1.0, 1.7, near);
 there += cameraPosition;
 #else
-float grow = uSince < 0.0 ? uHold : 1.0 - smoothstep(2.4, 3.3, age);
+float grow = uSince < 0.0 ? uHold : 1.0 - smoothstep(uGone, uGone + 0.9, age);
 vec3 there = aHome + aFly.xyz * (1.0 - exp(-0.35 * age)) / 0.35 - vec3(0.0, ${(GRAVITY / 2).toFixed(2)} * age * age + uRise, 0.0);
+grow *= uFrom.w;
+there = uFrom.xyz + there * uFrom.w;
 #endif
 vec3 transformed = whirl(position, swing) * grow + there;
 vRest = aRest;
@@ -234,6 +237,10 @@ export type HeapKind = "thrown" | "cap" | "drift";
 export function createShards(geometry: BufferGeometry, kind: HeapKind, tones: Tones, rock: Rock) {
   const uniforms = {
     uSince: { value: -1 }, uHold: { value: 0 }, uRise: { value: 0 }, uShow: { value: 0 }, uHeat: { value: 0 },
+    /** Seconds until the stones shrink away. */
+    uGone: { value: 2.4 },
+    /** Place and scale of a burst that can land anywhere. */
+    uFrom: { value: new Vector4(0, 0, 0, 1) },
     uTime: tones.uTime, uLampAt: tones.uLampAt, uLamp: tones.uLamp, uLampReach: tones.uLampReach, ...rock,
   };
   const material = new MeshStandardMaterial({ roughness: 0.94 });

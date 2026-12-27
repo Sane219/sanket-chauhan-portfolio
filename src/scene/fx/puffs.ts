@@ -1,4 +1,4 @@
-import { InstancedBufferAttribute, InstancedBufferGeometry, Mesh, PlaneGeometry, ShaderMaterial, type Texture } from "three";
+import { InstancedBufferAttribute, InstancedBufferGeometry, Mesh, PlaneGeometry, ShaderMaterial, type Texture, Vector4 } from "three";
 import { random } from "../keycaps/noise";
 import { premultiplied } from "../sky/rig";
 import type { Tier } from "../world";
@@ -9,6 +9,8 @@ const VERT = /* glsl */ `
 in vec3 aHome, aFly;
 in vec4 aSize, aTime;
 uniform float uSince;
+/* Place and scale of a burst that can land anywhere. */
+uniform vec4 uFrom;
 out vec2 vAt;
 out vec3 vWorld;
 flat out float vLife, vAge, vTurn, vTone;
@@ -17,7 +19,8 @@ void main() {
   float age = max(uSince - aTime.x, 0.0), life = age / aTime.y;
   vec3 p = aHome + aFly * (1.0 - exp(-aTime.z * age)) / aTime.z;
   p.y += aTime.w * age;
-  float size = mix(aSize.x, aSize.y, 1.0 - exp(-3.2 * life)) * (uSince < aTime.x || life >= 1.0 ? 0.0 : 1.35);
+  p = uFrom.xyz + p * uFrom.w;
+  float size = mix(aSize.x, aSize.y, 1.0 - exp(-3.2 * life)) * (uSince < aTime.x || life >= 1.0 ? 0.0 : 1.35) * uFrom.w;
   vTurn = aSize.z + aSize.w * (1.0 - exp(-1.5 * age));
   float c = cos(vTurn), s = sin(vTurn);
   vec4 view = viewMatrix * vec4(p, 1.0);
@@ -31,11 +34,23 @@ void main() {
   gl_Position = projectionMatrix * view;
 }`;
 
-const FRAG = /* glsl */ `
+/** Six-way lit dust. With MIST it is white cloud. */
+export const PUFF_FRAG = /* glsl */ `
 in vec2 vAt;
 in vec3 vWorld;
 flat in float vLife, vAge, vTurn, vTone;
 in float vFar;
+/* Metres from the lens where dust is gone. Close by, a puff is only a blur. */
+#ifdef FLOOR
+#define CLOSE 1.5
+#else
+#define CLOSE 0.6
+#endif
+#ifdef CLASH
+#define DUST 0.68
+#else
+#define DUST 0.9
+#endif
 uniform sampler2D uSide, uBody;
 uniform vec3 uLight, uCloudSun, uCloudSky, uCloudGround, uHorizon, uLampAt, uLamp, uFireAt, uHero;
 uniform float uFire, uLampReach;
@@ -56,17 +71,32 @@ void main() {
   vec2 a = cell(i), b = cell(min(i + 1.0, 15.0));
   vec3 body = mix(texture(uBody, a).rgb, texture(uBody, b).rgb, k);
   vec2 rim = abs(vAt - 0.5);
-  float alpha = body.g * smoothstep(0.5, 0.43, max(rim.x, rim.y)) * smoothstep(0.35, 1.8, vFar) * (1.0 - smoothstep(0.75, 1.0, vLife));
+  float alpha = body.g * smoothstep(0.5, 0.43, max(rim.x, rim.y)) * smoothstep(CLOSE, CLOSE * 4.0, vFar) * (1.0 - smoothstep(0.75, 1.0, vLife));
 #ifdef FLOOR
   /* The dust lies on the stone, so it thins out where it would cut into it. */
   float over = smoothstep(-4.6, -3.8, vWorld.x) * smoothstep(3.6, 2.8, vWorld.x) * smoothstep(1.8, 0.9, vWorld.z);
   alpha *= mix(1.0, smoothstep(-0.02, 0.4, vWorld.y), over);
 #endif
   /* He is never buried, and the dust has no hard edge where it would cut through him. */
+#ifdef CLASH
+  alpha *= smoothstep(0.25, 0.8, distance(vWorld, uHero));
+#else
   alpha *= smoothstep(0.7, 2.1, distance(vWorld, uHero));
+#endif
+#ifndef MIST
+  /* Nor hidden behind it: what hangs between him and the lens thins out. */
+  vec3 ray = normalize(vWorld - cameraPosition), him = uHero - cameraPosition;
+  float along = dot(him, ray);
+  alpha *= mix(1.0, smoothstep(0.4, 2.4, length(him - ray * along)), 0.8 * smoothstep(0.0, 1.0, along - distance(vWorld, cameraPosition)));
+#endif
   if (alpha < 0.004) discard;
   vec3 side = mix(texture(uSide, a).rgb, texture(uSide, b).rgb, k);
+#ifdef MIST
+  vec3 stone = vec3(0.92 + 0.08 * vTone);
+  alpha *= 0.62;
+#else
   vec3 stone = mix(vec3(0.55, 0.47, 0.39), vec3(0.75, 0.69, 0.60), vTone);
+#endif
   vec3 c = uCloudSun * lit(side, body, uLight) * 2.1;
   c += mix(uCloudGround, uCloudSky, side.g) * (0.35 + 0.75 * side.g);
   c *= stone;
@@ -78,7 +108,7 @@ void main() {
     float reach = 1.0 / (1.0 + dot(fire, fire) / 70.0);
     c += mix(vec3(1.0, 0.24, 0.04), vec3(1.0, 0.56, 0.18), reach) * uFire * reach * pow(lit(side, body, normalize(fire)), 1.5);
   }
-  finish(c, alpha * 0.9, vFar);
+  finish(c, alpha * DUST, vFar);
 }`;
 
 export interface PuffLook {
@@ -86,8 +116,8 @@ export interface PuffLook {
   uBody: { value: Texture };
 }
 
-/** The dust of one blow, in one call. */
-export function createPuffs(burst: Burst, at: [number, number, number], floor: boolean, tier: Tier, tones: Tones, look: PuffLook) {
+/** The dust of one blow, in one call. `ground`: it lies on his key, or it is a blow of a section and may come close to him. */
+export function createPuffs(burst: Burst, at: [number, number, number], ground: "FLOOR" | "CLASH" | null, tier: Tier, tones: Tones, look: PuffLook) {
   const { eye } = burst;
   // Where a puff is after a moment decides who is in front.
   const depth = (p: Burst["puffs"][number]) => Math.hypot(...p.home.map((h, k) => h + (p.fly[k] / p.drag) * 0.7 - eye[k]));
@@ -104,15 +134,16 @@ export function createPuffs(burst: Burst, at: [number, number, number], floor: b
   add("aSize", 4, (p) => [...p.size, next() * 6.283, (next() - 0.5) * 1.6]);
   add("aTime", 4, (p) => [p.delay, p.life, p.drag, p.rise]);
   geometry.instanceCount = puffs.length;
-  const uniforms = { ...tones, ...look, uSince: { value: -1 }, uFire: { value: 0 }, uFireAt: { value: at } };
+  const uniforms = { ...tones, ...look, uSince: { value: -1 }, uFire: { value: 0 }, uFireAt: { value: at }, uFrom: { value: new Vector4(0, 0, 0, 1) } };
   const material = new ShaderMaterial({
-    vertexShader: VERT, fragmentShader: FRAG, uniforms, defines: floor ? { FLOOR: "" } : {}, transparent: true, depthWrite: false, ...premultiplied,
+    vertexShader: VERT, fragmentShader: PUFF_FRAG, uniforms, defines: ground ? { [ground]: "" } : {}, transparent: true, depthWrite: false, ...premultiplied,
   });
   const mesh = new Mesh(geometry, material);
   mesh.frustumCulled = false;
   mesh.renderOrder = 14;
   return {
     mesh,
+    from: uniforms.uFrom.value,
     update(since: number) {
       uniforms.uSince.value = since;
       uniforms.uFire.value = since < 0 ? 0 : burst.fire * 13 * Math.exp(-since * 1.5);

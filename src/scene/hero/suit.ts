@@ -17,8 +17,8 @@ const fabric = (color: string, roughness: number, metalness: number, rib: number
   color: new Color(color), roughness, metalness, rib,
 });
 const FABRIC = {
-  slate: fabric("#666b7e", 0.56, 0.12, 0.013),
-  indigo: fabric("#474264", 0.62, 0.06, 0.011),
+  slate: fabric("#4b4d6b", 0.56, 0.12, 0.013),
+  indigo: fabric("#362f5a", 0.62, 0.06, 0.011),
   leather: fabric("#3a3046", 0.46, 0.08, 0),
   sole: fabric("#241d2c", 0.8, 0, 0),
   lining: fabric("#8c1228", 0.8, 0, 0),
@@ -378,7 +378,7 @@ const PANELS: Panel[] = [
     },
     thickness: () => 0.007,
     fabric: FABRIC.slate,
-    cord: (p) => (p.y < 1.5 ? 0.0042 : 0),
+    cord: (p) => (p.y < 1.5 ? 0.0058 : 0),
   },
   { // torso, split by a channel along the spine and the sternum
     mask: (p) => {
@@ -395,7 +395,7 @@ const PANELS: Panel[] = [
     mask: (p) => (Math.abs(p.x) > 0.3 ? -1 : 0.021 - Math.abs(p.y - 1.032 - 0.04 * p.z)),
     thickness: () => 0.011,
     fabric: FABRIC.leather,
-    cord: () => 0.0032,
+    cord: () => 0.0046,
   },
   { // outer thigh
     fine: true,
@@ -418,7 +418,7 @@ const PANELS: Panel[] = [
     },
     thickness: (p) => 0.007 + 0.009 * smoothstep(p.y, 0.3, 0.4),
     fabric: FABRIC.leather,
-    cord: (p) => (p.y > 0.2 ? 0.0042 : 0),
+    cord: (p) => (p.y > 0.2 ? 0.0056 : 0),
   },
   { // gauntlet, flared to a point at the elbow
     mask: (p) => {

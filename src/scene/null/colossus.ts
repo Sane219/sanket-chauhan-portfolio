@@ -1,4 +1,4 @@
-import { DataTexture, FloatType, Group, LinearFilter, LinearMipmapLinearFilter, MathUtils, Matrix4, Mesh, NearestFilter, Quaternion, RedFormat, RGBAFormat, Vector3 } from "three";
+import { DataTexture, FloatType, Group, LinearFilter, LinearMipmapLinearFilter, MathUtils, Matrix4, Mesh, NearestFilter, Quaternion, RedFormat, RGBAFormat, Vector3, Vector4 } from "three";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { ATLAS } from "../keycaps/field";
 import { drawLegends } from "../keycaps/legends";
@@ -7,7 +7,7 @@ import { playClips } from "../motion/clips";
 import type { World } from "../world";
 import { aside, bound, chin, curl, grab, open, slam } from "./aim";
 import { type Block, KINDS, readBody } from "./body";
-import { nullStone, type NullUniforms } from "./material";
+import { MASSES, nullStone, type NullUniforms } from "./material";
 import { type Limb, placeOf, reach } from "./reach";
 
 /** Scale of the model. Any larger and there is no room left between its arms for him to fly in. */
@@ -18,6 +18,14 @@ const HIPS = 22 - 31 * SIZE;
 const CROUCH = 9;
 /** Metres added to the hips once it is a heap, so that half of it clears the clouds. */
 const RUIN = -4;
+/** What it shades itself with: a joint, how far towards the next one, and the radius, all at full size. */
+const MASS: [from: string, to: string, along: number, radius: number][] = [
+  ["Head", "Head", 0, 4.6], ["spine_03", "neck_01", 0.35, 7.6], ["spine_02", "spine_03", 0.4, 6.6], ["pelvis", "spine_01", 0.3, 6.4],
+  ...(["l", "r"] as const).flatMap((s): [string, string, number, number][] => [
+    [`upperarm_${s}`, `lowerarm_${s}`, 0.05, 5.6], [`upperarm_${s}`, `lowerarm_${s}`, 0.6, 3.8], [`lowerarm_${s}`, `hand_${s}`, 0.45, 4.2], [`hand_${s}`, `middle_01_${s}`, 0.8, 3.6],
+  ]),
+  ["thigh_l", "thigh_r", 0.5, 7],
+];
 const FINGERS = ["index", "middle", "ring", "pinky"];
 
 /** A steady value in 0..1 for a block. */
@@ -76,7 +84,7 @@ export function createColossus(gltf: GLTF, photos: Photos, tier: World["tier"]) 
 
   const uniforms: NullUniforms = {
     uBlocks: { value: table }, uLegends: { value: legends }, uEyeAt: { value: body.eye },
-    uEye: { value: 0 }, uHeat: { value: 0 }, uTime: { value: 0 },
+    uEye: { value: 0 }, uHeat: { value: 0 }, uTime: { value: 0 }, uMass: { value: Array.from({ length: MASSES }, () => new Vector4()) },
   };
   const material = nullStone(tier, photos, uniforms);
   const mesh = new Mesh(body.geometry, material);
@@ -111,10 +119,12 @@ export function createColossus(gltf: GLTF, photos: Photos, tier: World["tier"]) 
     // Stone is never quite still, and a blow runs through all of it.
     const breath = Math.sin(time * 0.55);
     const blow = Math.min(since[1], 9);
-    const hurt = Math.exp(-blow * 2.6);
+    const hurt = Math.exp(-blow * 2.2) * Math.min(blow * 14, 1);
     bones.spine_03.rotateX(0.018 * breath);
     bones.Head.rotateZ(0.02 * Math.sin(time * 0.31 + 1) + hurt * 0.22 * Math.cos(blow * 11));
-    bones.Head.rotateX(-hurt * 0.3);
+    bones.Head.rotateX(-hurt * 0.55);
+    bones.neck_01.rotateX(-hurt * 0.2);
+    bones.spine_03.rotateX(-hurt * 0.16);
 
     // It rears up with its arms torn wide, so there is a jaw to hit.
     const wide = open(act);
@@ -136,7 +146,8 @@ export function createColossus(gltf: GLTF, photos: Photos, tier: World["tier"]) 
     stand.rotation.set(heap * 0.3, foe.yaw, heap * -0.42);
     stand.updateMatrixWorld(true);
 
-    const met = chin.weight(act);
+    // The fist lets go of the jaw as the head snaps back.
+    const met = chin.weight(act) * (1 - 0.7 * hurt);
     if (met > 0) {
       chin.at(target).sub(placeOf(bones.Head, jawFromHead, here));
       stand.position.addScaledVector(target, met);
@@ -187,6 +198,11 @@ export function createColossus(gltf: GLTF, photos: Photos, tier: World["tier"]) 
     pose(world);
     joints.forEach(({ bone }, j) => posed[j].multiplyMatrices(bone.matrixWorld, back[j]));
     heart.setFromMatrixPosition(bones.spine_03.matrixWorld);
+    MASS.forEach(([from, to, along, radius], i) => {
+      here.setFromMatrixPosition(bones[from].matrixWorld).lerp(target.setFromMatrixPosition(bones[to].matrixWorld), along);
+      // In pieces it shades nothing.
+      uniforms.uMass.value[i].set(here.x, here.y, here.z, radius * SIZE * Math.max(1 - foe.broken * 2, 0.01));
+    });
     // Stones jump in their sockets when it hits or is hit.
     let jolt = 0;
     for (const { since: s, power } of world.bout.clashes) if (s < 2) jolt = Math.max(jolt, power * Math.exp(-s * 5) * Math.sin(Math.min(s * 30, Math.PI / 2)));
