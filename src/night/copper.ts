@@ -57,7 +57,7 @@ export function createCopper(uniforms: Uniforms) {
       "#include <begin_vertex>",
       "#include <begin_vertex>\nvRun = aRun; vWorld = (modelMatrix * vec4(position, 1.0)).xyz;",
     );
-    shader.fragmentShader = `uniform float uTime, uPower, uHotSize, uFront; uniform vec3 uAmber, uHot, uHotShape; varying vec4 vRun; varying vec3 vWorld;\n${shader.fragmentShader}`
+    shader.fragmentShader = `uniform float uTime, uPower, uHotSize, uFront, uSurgeGain; uniform vec4 uSurge; uniform vec3 uAmber, uHot, uHotShape; varying vec4 vRun; varying vec3 vWorld;\n${shader.fragmentShader}`
       .replace("#include <color_fragment>", `
         float power = step(0.5, vRun.w) - step(1.5, vRun.w);
         float ink = step(1.5, vRun.w) - step(2.5, vRun.w);
@@ -76,7 +76,9 @@ export function createCopper(uniforms: Uniforms) {
         float busy = step(0.45, fract(vRun.z * 13.7));
         float load = exp(-pow(length((vWorld - uHot) * uHotShape) / (uHotSize * 1.6), 2.0));
         float live = uPower * seen * (1.0 - ink) * (1.0 - smoothstep(uFront - 1.0, uFront, vRun.x));
-        totalEmissiveRadiance += uAmber * live * (tail * (busy * 3.4 * (1.0 - groove) + power * 1.6 + groove * 5.0) + 0.02 + load * 0.35);
+        totalEmissiveRadiance += uAmber * live * (tail * (busy * 3.4 * (1.0 - groove) + power * 1.6 + groove * 11.0) + 0.02 + groove * 0.8 + load * 0.35);
+        float wave = distance(vWorld, uSurge.xyz) - uSurge.w;
+        totalEmissiveRadiance += uAmber * live * uSurgeGain * exp(-wave * wave * 0.9) * 1.6;
         totalEmissiveRadiance += vec3(1.0, 0.8, 0.55) * live * pow(head, 160.0) * busy * 5.0;`);
   };
   return material;

@@ -14,6 +14,8 @@ type Spot = [part: string, x: number, y: number, z: number, turn: number, zone: 
 const UP = new Vector3(0, 1, 0);
 const ONE = new Vector3(1, 1, 1);
 const small = new Set(["ceramic", "resistor"]);
+/** A wave through the machine makes these hop. */
+const LOOSE = new Set([...small, "capacitor", "choke", "mosfet", "chip", "crystal", "screw", "core_tile", "core_tile_b", "cache_bank", "gpu_slice", "via_tower", "solder_bump"]);
 /** These move on their own later, so they are not part of the crowd that locks in. */
 const MOVERS = new Set(["cpu_lid", "cooler_fins", "cooler_pipes", "memory", "fan_rotor", "fan_frame"]);
 
@@ -44,13 +46,14 @@ export function buildMachine(model: Object3D, floors: { board: Texture; supply: 
   const batch = (part: string, spots: Matrix4[], land: (at: Vector3, i: number) => number, casts = true): Batch => {
     const list = shapes.get(part);
     if (!list) throw new Error(`machine.glb has no part called "${part}"`);
-    const lock = new Float32Array(spots.length * 2);
+    const lock = new Float32Array(spots.length * 3);
     const at = new Vector3();
     spots.forEach((m, i) => {
-      lock[i * 2] = land(at.setFromMatrixPosition(m), i);
-      lock[i * 2 + 1] = (i * 0.618034 + part.length * 0.137) % 1;
+      lock[i * 3] = land(at.setFromMatrixPosition(m), i);
+      lock[i * 3 + 1] = (i * 0.618034 + part.length * 0.137) % 1;
+      lock[i * 3 + 2] = LOOSE.has(part) ? 1 : 0;
     });
-    const aLock = new InstancedBufferAttribute(lock, 2);
+    const aLock = new InstancedBufferAttribute(lock, 3);
     const group = new Group();
     const meshes = list.map(({ geometry, material }) => {
       // Every batch needs its own lock times, but the vertices are shared.
@@ -164,9 +167,9 @@ export function buildMachine(model: Object3D, floors: { board: Texture; supply: 
   (tin as { vertexColors?: boolean }).vertexColors = false;
   const rims = new InstancedMesh(dots, tin, layout.vias.length);
   const pits = new InstancedMesh(dots, materials.get("pcb"), layout.vias.length);
-  const quiet = new InstancedBufferAttribute(new Float32Array(layout.vias.length * 2).fill(-9), 2);
+  const quiet = new InstancedBufferAttribute(Float32Array.from({ length: layout.vias.length * 3 }, (_, i) => (i % 3 ? 0 : -9)), 3);
   dots.setAttribute("aLock", quiet);
-  dots.setAttribute("color", new InstancedBufferAttribute(new Float32Array(layout.vias.length * 3).fill(0.2), 3));
+  dots.setAttribute("color", new InstancedBufferAttribute(Float32Array.from({ length: layout.vias.length * 3 }, (_, i) => (i % 3 ? 0 : 0.2)), 3));
   layout.vias.forEach(([x, y, r], i) => {
     rims.setMatrixAt(i, new Matrix4().makeScale(r, 1, r).setPosition(up(x, y, 0.009)));
     pits.setMatrixAt(i, new Matrix4().makeScale(r * 0.5, 1, r * 0.5).setPosition(up(x, y, 0.011)));

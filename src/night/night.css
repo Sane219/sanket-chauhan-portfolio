@@ -1,7 +1,7 @@
 /* The night theme. Everything is scoped to .night so the two themes never touch. */
 @font-face { font-family: "Sofia Condensed"; src: url("/fonts/sofia-sans-extra-condensed-latin.woff2") format("woff2"); font-weight: 1 1000; font-display: swap; }
 .night {
-  --void: #07090d; --plate: #11161d; --edge: #2c3641; --bone: #e9e5db; --dim: #aeb7c1; --amber: #ff9d2e; --steel: #8fc7d9;
+  --void: #07090d; --plate: #11161d; --edge: #2c3641; --bone: #e9e5db; --dim: #aeb7c1; --amber: #ff9d2e; --steel: #8fc7d9; --quiet: #27303b;
   --label: "Sofia Condensed", "Arial Narrow", sans-serif;
   display: block; min-height: 100svh; color: var(--bone); background: var(--void);
   font: 430 1.09rem/1.55 var(--body);
@@ -22,6 +22,10 @@ html:has(.night) { background: #07090d; scrollbar-color: #ff9d2e #11161d; }
 .n-bar nav a { position: relative; padding: 0.6rem 0; color: var(--dim); text-decoration: none; font-weight: 600; font-size: 1.02rem; transition: color 0.2s; }
 .n-bar nav a:hover, .n-bar nav a[aria-current] { color: var(--bone); }
 .n-bar nav a[aria-current]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0.3rem; height: 3px; background: var(--amber); }
+.n-keys { display: flex; gap: 0.6rem; }
+.n-pause { display: flex; align-items: center; gap: 0.5rem; min-height: 2.8rem; padding: 0 1rem; border: 0; border-radius: 3px; background: var(--quiet); color: var(--bone); font-weight: 650; cursor: pointer; white-space: nowrap; }
+.n-pause:hover { background: #364250; }
+.n-pause:active { translate: 0 1px; }
 .n-switch { display: flex; align-items: center; gap: 0.55rem; min-height: 2.8rem; padding: 0 1.15rem; border: 0; border-radius: 3px; background: var(--bone); color: #11161d; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .n-switch:hover { background: #fff; }
 .n-switch:active { translate: 0 1px; }
@@ -53,7 +57,7 @@ html:has(.night) { background: #07090d; scrollbar-color: #ff9d2e #11161d; }
 .n-button { display: inline-flex; align-items: center; min-height: 3.2rem; padding: 0 1.8rem; border: 0; border-radius: 3px; background: var(--amber); color: #170c00; font-weight: 750; font-size: 1.12rem; text-decoration: none; cursor: pointer; transition: background 0.15s; }
 .n-button:hover { background: #ffb45f; }
 .n-button:active { translate: 0 2px; }
-.n-quiet { background: #27303b; color: var(--bone); }
+.n-quiet { background: var(--quiet); color: var(--bone); }
 .n-quiet:hover { background: #364250; }
 
 .n-hours { margin: 0; max-width: 54rem; --unit: 2.35px; }
@@ -84,6 +88,10 @@ html:has(.night) { background: #07090d; scrollbar-color: #ff9d2e #11161d; }
 .n-file[inert] > * { visibility: hidden; }
 .n-post { margin: 0.45rem 0 0.9rem; font-weight: 600; }
 .n-file ul { padding: 0; list-style: none; display: grid; gap: 0.62rem; line-height: 1.45; }
+/* One light a line. It comes on when the memory chip that holds the line has been read. */
+.n-file li { position: relative; }
+.n-file li::before { content: ""; position: absolute; left: -0.95rem; top: 0.52em; width: 0.42rem; height: 0.42rem; background: var(--amber); opacity: clamp(0.22, calc((var(--play, 0) * (var(--n) + 0.4) - var(--i) - 0.5) * 9), 1); }
+.n-file li:hover::before { opacity: 1; }
 .n-file li strong { color: #ffc078; font-weight: 700; }
 .n-file .n-links { margin-top: 0.9rem; }
 
@@ -109,15 +117,18 @@ html:has(.night) { background: #07090d; scrollbar-color: #ff9d2e #11161d; }
 .n-code figcaption { color: var(--dim); font-size: 1rem; margin-bottom: 0.4rem; }
 .n-code ol { list-style: none; padding: 0; font: 400 0.9rem/1.75 var(--code); }
 .n-code li { display: flex; justify-content: space-between; gap: 1.4rem; }
+.n-code li:hover code { color: #ffc078; }
 .n-code code { font: inherit; color: #d9ecf2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .n-code span { color: #93a1ad; white-space: nowrap; }
 .n-more { margin-top: 0.75rem; }
 .n-more summary { padding: 0.75rem 1.2rem; cursor: pointer; font-weight: 650; }
 .n-more ul { list-style: none; padding: 0 1.2rem 1rem; }
+.n-more li:is(:hover, :focus-within) strong { color: #ffc078; }
 .n-more li { display: grid; grid-template-columns: 11rem 1fr auto; gap: 0.2rem 1rem; align-items: baseline; padding: 0.4rem 0; border-top: 1px solid var(--edge); font-size: 1.02rem; }
 
 .n-form { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.1rem; padding: 1.6rem 1.8rem; margin-bottom: 1.1rem; }
 .n-form label { font-weight: 650; }
+.n-reach { width: fit-content; padding: 0.15rem 1rem; margin-left: -1rem; border-radius: 3px; background: rgb(7 9 13 / 0.84); }
 .n-wide { grid-column: 1 / -1; }
 .n-form :is(input, textarea) { display: block; width: 100%; margin-top: 0.35rem; padding: 0.7rem 0.85rem; border: 1px solid #66737f; border-radius: 3px; background: #080b0f; color: var(--bone); font: inherit; resize: vertical; }
 .n-form :is(input, textarea):focus-visible { outline-offset: 0; }
@@ -152,8 +163,6 @@ html:has(.night) { background: #07090d; scrollbar-color: #ff9d2e #11161d; }
   .night[data-staged] #intro .n-follow { grid-row: 3; justify-self: center; margin: 0; padding: 0.35rem 0.9rem 0.35rem 1.1rem; background: rgb(7 9 13 / 0.84); }
 }
 
-.night[data-staged="true"] .n-track > div { height: 360vh; }
-.night[data-staged="true"] .n-track > div:last-child { height: 100vh; }
 .night[data-staged="true"] .n-stage { position: fixed; inset: 0; perspective: 1500px; pointer-events: none; }
 .night[data-staged="true"] .n-room {
   position: absolute; inset: 0 auto 0 0; width: min(52vw, 52rem); padding: 5.4rem 2.6rem 2rem clamp(1rem, 3.4vw, 3.4rem);
@@ -194,6 +203,8 @@ html:has(.night) { background: #07090d; scrollbar-color: #ff9d2e #11161d; }
   .n-bar { padding-right: 0.6rem; }
   .n-bar nav { position: relative; flex-wrap: nowrap; gap: 1.1rem; overflow-x: auto; scrollbar-width: none; mask: linear-gradient(90deg, #000 88%, transparent); padding-right: 2rem; }
   .n-bar nav a { flex: none; }
+  .n-pause { padding-inline: 0.75rem; }
+  .n-pause span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
   .n-switch { flex: none; text-transform: capitalize; padding-inline: 0.8rem; }
   .n-long { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
   .n-dial i { margin-inline: 1.5px; }

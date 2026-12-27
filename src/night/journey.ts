@@ -125,9 +125,13 @@ export function frameStart({ at, look, fov }: StartPose) {
   Object.assign(LEGS[0].keys[0], { at, look, fov });
 }
 
-/** Project blocks stand beside the corridor on the chip, on alternate sides. */
-const BLOCK_X = [-12, -4, 4, 12];
-const sideOf = (project: number) => (project % 2 ? -1 : 1);
+/** Project blocks stand beside the corridor on the chip, on alternate sides. This is where the camera rests for each. */
+export const BLOCKS = [-12, -4, 4, 12].map((x, i) => {
+  const side = i % 2 ? -1 : 1;
+  return { at: new Vector3(x - 6.6, 3.3, side * 1.7), look: new Vector3(x, 1.1, -side * 3.6) };
+});
+/** Middle of the memory sticks, which stand side by side. */
+export const MEMORY_Y = layout.places.find(([part]) => part === "memory")![2] as number;
 
 export interface Pose {
   place: Place;
@@ -149,11 +153,9 @@ export function sampleJourney(p: number, project: number, out: Pose): Pose {
   const leg = LEGS.find((l) => at < l.to) ?? LEGS[LEGS.length - 1];
   const { keys } = leg;
   if (leg.place === "die") {
-    const i = Math.min(Math.floor(project), BLOCK_X.length - 2);
-    const x = MathUtils.lerp(BLOCK_X[i], BLOCK_X[i + 1], project - i);
-    const side = MathUtils.lerp(sideOf(i), sideOf(i + 1), project - i);
-    keys[2].at.set(x - 6.6, 3.3, side * 1.7);
-    keys[2].look.set(x, 1.1, -side * 3.6);
+    const i = Math.min(Math.floor(project), BLOCKS.length - 2);
+    keys[2].at.lerpVectors(BLOCKS[i].at, BLOCKS[i + 1].at, project - i);
+    keys[2].look.lerpVectors(BLOCKS[i].look, BLOCKS[i + 1].look, project - i);
   }
   const i = spanAt(keys, at);
   for (const axis of ["x", "y", "z"] as const) {
