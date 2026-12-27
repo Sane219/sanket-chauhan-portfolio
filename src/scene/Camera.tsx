@@ -10,13 +10,21 @@ import type { SceneProps } from "./world";
 const SHAKE = 0.9;
 /** Widest lens on a tall screen. */
 const WIDEST = 80;
+/** How far from the middle his chest may get, as a part of half the frame: [across, up and down]. */
+const SAFE = { tall: [0.55, 0.62], wide: [0.88, 0.85] };
+
+/** How far to turn so that something `side` off the axis at `depth` stays inside `edge`. */
+const follow = (side: number, depth: number, edge: number) => {
+  const angle = Math.atan2(side, depth);
+  return angle - Math.min(Math.max(angle, -Math.atan(edge)), Math.atan(edge));
+};
 
 /** The operator: takes the frame from shots.ts and adds breath, nerves and blows. */
 export function CameraRig({ world }: SceneProps) {
-  const path = useMemo(() => ({ p: new Vector3(), l: new Vector3(), shot: createFrame() }), []);
+  const path = useMemo(() => ({ p: new Vector3(), l: new Vector3(), shot: createFrame(), chest: new Vector3() }), []);
   useFrame(({ camera, size }) => {
     const { act, saga, time: t } = world;
-    const { p, l, shot } = path;
+    const { p, l, shot, chest } = path;
     if (!filmBout(world, shot)) sampleShot(act, saga.hero.at, shot);
     p.fromArray(shot.eye);
     l.fromArray(shot.look);
@@ -31,7 +39,7 @@ export function CameraRig({ world }: SceneProps) {
       // A narrow frame: step back and point at the action instead of beside it.
       l.x += (l.x * 0.1 - l.x) * still;
       p.x += (p.x * 0.45 - p.x) * still;
-      p.z += 2.6;
+      p.z += 0.8 + 1.8 * still;
       l.y -= 0.7 * still;
     }
     let shake = 0;
@@ -49,11 +57,18 @@ export function CameraRig({ world }: SceneProps) {
     l.x += sway * (Math.sin(t * 0.47) + 0.4 * Math.sin(t * 1.31));
     l.y += sway * 0.6 * (Math.sin(t * 0.59 + 2) + 0.4 * Math.sin(t * 1.53));
     camera.lookAt(l);
-    camera.rotateZ(shot.roll + shake * 0.035 * Math.sin(t * 71));
-    camera.rotateX(shake * 0.03 * Math.sin(t * 83 + 1));
     const cam = camera as PerspectiveCamera;
     // A blow knocks the lens wide for a moment.
-    cam.fov = Math.min(shot.fov * (portrait ? 1 + 0.4 * (1 - still) : 1) + 7 * shake, WIDEST);
+    cam.fov = Math.min(shot.fov * (portrait ? 1 + 0.25 * (1 - still) : 1) + 7 * shake, WIDEST);
+    // Whatever the shape of the screen, the operator never loses him.
+    const half = Math.tan((cam.fov * Math.PI) / 360);
+    const [across, up] = portrait ? SAFE.tall : SAFE.wide;
+    camera.updateMatrixWorld();
+    camera.worldToLocal(chest.fromArray(saga.hero.at).setY(saga.hero.at[1] + 1.2));
+    camera.rotateY(-follow(chest.x, -chest.z, half * (size.width / size.height) * across));
+    camera.rotateX(follow(chest.y, Math.hypot(chest.x, chest.z), half * up));
+    camera.rotateZ(shot.roll + shake * 0.035 * Math.sin(t * 71));
+    camera.rotateX(shake * 0.03 * Math.sin(t * 83 + 1));
     cam.updateProjectionMatrix();
   });
   return null;

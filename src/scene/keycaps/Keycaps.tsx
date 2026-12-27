@@ -124,7 +124,7 @@ function quarry(tier: Tier, { onBatch, onDone, onFailed }: QuarryEvents) {
   };
 }
 
-const at = new Vector3(), sway = new Quaternion(), scale = new Vector3(), tilt = new Euler();
+const at = new Vector3(), sway = new Quaternion(), knock = new Quaternion(), scale = new Vector3(), tilt = new Euler();
 
 /** On a tall screen the caps behind the platform shrink and close in, or they would be out of frame. */
 const BEHIND = -4.8;
@@ -147,6 +147,13 @@ function animate({ mesh, pieces }: Batch, world: World, tall: boolean) {
     at.y += Math.sin(t) * cap.bob;
     const roll = cap.bob === 0 ? 0 : 0.018;
     sway.setFromEuler(tilt.set(Math.sin(t * 0.8 + 1) * roll, 0, Math.cos(t * 0.7) * roll)).multiply(p.spin);
+    if (cap.key === "Enter") {
+      // The key he stands on gives under the fist and swings back.
+      const since = world.saga.since[0];
+      const give = since < 3 ? Math.exp(-since * 3.2) * Math.cos(since * 7) * Math.min(since * 25, 1) : 0;
+      at.y -= 0.5 * give;
+      sway.premultiply(knock.setFromEuler(tilt.set(-0.07 * give, 0, 0.05 * give)));
+    }
     p.place.compose(at, sway, scale.setScalar(cap.scale * (squeeze ? 0.72 : 1)));
     mesh.setMatrixAt(i, p.place);
     if (cap.key) look.setY(i, p.sunk);

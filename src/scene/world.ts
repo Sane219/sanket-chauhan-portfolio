@@ -52,6 +52,8 @@ export interface World {
   /** Where the fight stands at this act. See saga.ts. */
   saga: Saga;
   bout: BoutState;
+  /** Goes up when the page jumps. What was in the air or in motion before a jump belongs to another place. */
+  cuts: number;
   /** True when the visitor stopped motion that runs by itself. `time` stands still then. */
   paused: boolean;
   /** Time of day: 0 dawn, 0.4 noon, 0.75 dusk, 1 night. */
@@ -90,6 +92,7 @@ export const createWorld = (tier: Tier): World => ({
   act: 0,
   saga: createSaga(),
   bout: { open: false, act: 0, beat: 0, ease: 0, move: null, clashes: Array.from({ length: 3 }, () => ({ at: [0, 0, 0], power: 0, since: Infinity })), stir: 0, strokes: 0, pull: 0 },
+  cuts: 0,
   paused: false,
   day: 0,
   weave: 0.25,

@@ -257,6 +257,8 @@ export function startDriver(world: World, render: (seconds: number) => void): Dr
           lenis.scrollTo(target, { immediate: true });
           world.act = readAct();
           settled = false;
+          world.cuts++;
+          for (const c of bout.clashes) c.since = Infinity;
         })
         .to(".page, .stage", { opacity: 1, duration: 0.45, ease: "power1.out", clearProps: "opacity" });
     },
