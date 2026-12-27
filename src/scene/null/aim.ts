@@ -27,18 +27,14 @@ export const slam = {
 /** Its right hand from the moment it closes on him until the thread tears. */
 export const grab = {
   weight: (act: number) => window(2.2, 2.36, 2.68, 2.84, act),
-  at: (saga: Saga, act: number, out: Vector3) => {
-    const { at } = saga.foe;
-    const pull = ramp(2.4, 2.52, act), swing = ramp(2.52, 2.66, act);
-    // Behind him, where the cape is.
-    const { hero } = saga;
-    out.set(hero.at[0] - 1.6, hero.at[1] + 0.8, hero.at[2] - 3.4);
-    out.x += (at[0] - 5 - out.x) * pull;
-    out.y += (at[1] + 25 - out.y) * pull;
-    out.z += (at[2] + 11 - out.z) * pull;
-    out.x += (at[0] - 7 - out.x) * swing;
-    out.y += (at[1] + 17 - out.y) * swing;
-    out.z += (at[2] + 13 - out.z) * swing;
+  at: ({ hero, foe }: Saga, act: number, out: Vector3) => {
+    // Behind him, where the cape is, and it stays there: he hangs from this hand, so it can never run through him.
+    out.set(hero.at[0] - 1.8, hero.at[1] + 1.2, hero.at[2] - 5);
+    // It lets go and follows through.
+    const done = ramp(2.57, 2.7, act);
+    out.x += (foe.at[0] + 1 - out.x) * done;
+    out.y += (foe.at[1] + 20 - out.y) * done;
+    out.z += (foe.at[2] + 15 - out.z) * done;
     return out;
   },
 };
