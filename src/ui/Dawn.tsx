@@ -1,7 +1,11 @@
-import type { MouseEvent } from "react";
+import { useRef, type MouseEvent } from "react";
 import { profile } from "@/content/profile";
 import { Backdrop } from "./Backdrop";
 import { Stitch, useMagnet } from "./cloth";
+import { gsap, MOVES, useGSAP } from "./motion";
+
+/** The gold thread that leaves the hem and leads down into the fight, in px. */
+const THREAD = "M30 0C30 60 6 84 10 140S52 220 48 290 24 350 30 420";
 
 const words = profile.name.split(" ");
 
@@ -15,8 +19,22 @@ interface DawnProps {
 export function Dawn({ onResume, onProjects, shortcuts, onShortcuts }: DawnProps) {
   const resume = useMagnet<HTMLAnchorElement>();
   const projects = useMagnet<HTMLAnchorElement>();
+  const ref = useRef<HTMLElement>(null);
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOVES, () => {
+        // Scrolling sews: the needle runs ahead, and both are gone before the hem reaches the header.
+        gsap
+          .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ref.current, start: 0, end: () => innerHeight * 0.78, scrub: 0.3, invalidateOnRefresh: true } })
+          .fromTo(".cue-thread", { "--sewn": 12 }, { "--sewn": 100, duration: 0.7 })
+          .to(".cue-thread", { opacity: 0, duration: 0.2 }, 0.8);
+      });
+    },
+    { scope: ref },
+  );
   return (
-    <section data-act="dawn" id="top" className="dawn">
+    <section data-act="dawn" id="top" className="dawn" ref={ref}>
       <Backdrop act="dawn" />
       <div className="first">
         <h1 className="name">
@@ -48,9 +66,16 @@ export function Dawn({ onResume, onProjects, shortcuts, onShortcuts }: DawnProps
             </button>
           </p>
           <p className="cue">Scroll for the fight</p>
-          <svg className="cue-thread" viewBox="0 0 60 600" preserveAspectRatio="none" aria-hidden>
-            <path d="M30 0c0 60-22 80-22 150s44 90 44 170-30 90-30 160 8 80 8 120" />
-          </svg>
+          <div className="cue-thread" aria-hidden>
+            <svg width="60" height="420">
+              <path d={THREAD} pathLength="100" />
+              <path className="ply" d={THREAD} pathLength="100" />
+            </svg>
+            <svg className="cue-needle" viewBox="0 0 64 12" width="64" height="12" style={{ offsetPath: `path("${THREAD}")` }}>
+              <path d="M1 6C14 2.4 36 3.4 63 6 36 8.6 14 9.6 1 6Z" />
+              <path d="M6 6h9" />
+            </svg>
+          </div>
         </div>
       </div>
     </section>

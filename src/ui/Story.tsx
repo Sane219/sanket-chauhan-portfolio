@@ -1,13 +1,14 @@
 import { useRef } from "react";
 import { jobs, profile, type Job } from "@/content/profile";
 import { Backdrop } from "./Backdrop";
-import { External, Seam, type Dispatch } from "./cloth";
+import { Crease, External, Seam, type Dispatch } from "./cloth";
 import { gsap, MOVES, useGSAP } from "./motion";
 
 const DYES = ["crimson", "", "indigo"];
 
 const Length = ({ job, dye, split, onTouch }: { job: Job; dye: string; /** A long job is read in two parts. */ split?: boolean; onTouch: () => void }) => (
   <article className={`length cloth ${dye}`} onPointerEnter={onTouch} onFocus={onTouch}>
+    <Crease />
     <div className="job">
       <h3>{job.org}</h3>
       <p className="post">
@@ -94,6 +95,7 @@ export function Story({ dispatch }: { dispatch: Dispatch }) {
         </div>
         {joint}
         <div className="selvedge cloth gold" data-beat onPointerEnter={() => touch(3)}>
+          <Crease />
           <h3>{education.degree}</h3>
           <p>
             {education.school}, {education.years}. GPA {education.gpa}.

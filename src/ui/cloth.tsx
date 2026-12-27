@@ -10,6 +10,13 @@ export const Stitch = () => (
   </svg>
 );
 
+/** The fold of light that follows the hand. See hand.ts. */
+export const Crease = () => (
+  <span className="crease" aria-hidden>
+    <i />
+  </span>
+);
+
 /** Cross-stitch joining two pieces of cloth. */
 export function Seam({ className = "", color = "var(--gold)" }: { className?: string; color?: string }) {
   const id = useId();
